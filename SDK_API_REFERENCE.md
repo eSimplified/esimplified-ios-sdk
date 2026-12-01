@@ -6,6 +6,8 @@ The reference sections below are generated from the SDK source, so they match th
 
 For a shorter tour with worked examples, see [README.md](README.md). This document is the complete reference.
 
+For the same journey as slides, see the [Integration guide (PDF)](docs/eSimplified-iOS-SDK-integration-guide.pdf).
+
 ---
 
 ## Contents
@@ -262,7 +264,7 @@ case .pending: break
 
 The SDK hands you the credentials; iOS does the install. You need three things.
 
-**1. The entitlement.** eSIM installation requires `com.apple.CommCenter.fine-grained` with the `public-cellular-plan` value, which Apple grants on request for your app's bundle ID. Without it the API below does nothing. Request it early — it is not instant.
+**1. The entitlement.** eSIM installation requires `com.apple.CommCenter.fine-grained` with the `public-cellular-plan` value, which Apple grants on request for your app's bundle ID. Without it the API below does nothing. Request it early — it is not instant. Until it is granted, use [Apple's install link](#without-the-entitlement-apples-install-link) instead.
 
 ```xml
 <key>com.apple.CommCenter.fine-grained</key>
@@ -291,6 +293,24 @@ CTCellularPlanProvisioning().addPlan(with: request) { result in
 ```
 
 Always offer a manual fallback as well. Render `order.qrCode` as a QR image for scanning on another device, and show `smDpAddress` and `activationCode` as text so the customer can type them into Settings. Some customers install on a second phone, and some devices refuse the direct install.
+
+### Without the entitlement: Apple's install link
+
+On iOS 17.4 and newer your app can open Apple's eSIM install link. It needs no entitlement. The phone leaves your app and shows its own install screen.
+
+```swift
+guard let address = order.smDpAddress,
+      let code = order.activationCode else { return }
+
+let link = "https://esimsetup.apple.com/esim_qrcode_provisioning?carddata=LPA:1$\(address)$\(code)"
+if let url = URL(string: link) {
+    await UIApplication.shared.open(url)
+}
+```
+
+The `carddata` value is what a printed eSIM QR code holds: the literal `LPA:1`, the SM-DP+ address and the activation code, separated by `$`.
+
+Your app is not told whether the install finished, so keep the QR code and the text credentials on screen as well. On iOS versions older than 17.4, show the manual fallback only.
 
 ## 6d. Signing out
 
