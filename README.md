@@ -12,8 +12,8 @@ Swift SDK for integrating the eSIMplified eSIM platform into iOS applications. P
 
 ## Requirements
 
-- iOS 17.5+
-- Swift 5.0+
+- iOS 17.0+
+- Swift 5.9+
 - Xcode 16+
 
 ## Prerequisites
@@ -40,7 +40,7 @@ Add via Swift Package Manager in Xcode:
 2. Enter: `https://github.com/eSimplified/esimplified-ios-sdk.git`
 3. Select version rule: **Up to Next Major Version** from `2.0.0`
 
-This resolves to the newest 1.x release, so the instructions never go stale. The badge above links to the release you will get.
+This resolves to the newest 2.x release, so the instructions never go stale. The badge above links to the release you will get.
 
 Or add to your `Package.swift`:
 
@@ -735,7 +735,7 @@ swift package clean && swift build
 
 | Library | Purpose |
 |---|---|
-| Swift 5.0 | Language |
+| Swift 5.9 | Language |
 | Foundation | JSON encoding/decoding, URLSession networking |
 | Swift Concurrency | async/await for all API calls |
 | URLSession | HTTP transport |

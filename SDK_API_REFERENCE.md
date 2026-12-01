@@ -34,7 +34,7 @@ For a shorter tour with worked examples, see [README.md](README.md). This docume
 |---|---|
 | Platforms | iOS 17.0+ |
 | Swift | 5.9+ |
-| Xcode | 15.0+ |
+| Xcode | 16.0+ |
 | Dependencies | None. The SDK is pure Swift with no third-party packages |
 
 ## 2. What you need from eSimplified
@@ -140,10 +140,10 @@ customHeadersProvider: {
 
 ## 5. Keeping the customer signed in
 
-The SDK holds tokens in memory for the lifetime of the process. To keep a customer signed in across launches, give it somewhere durable to read and write:
+The SDK keeps the customer signed in for you. With no extra set-up it saves the session to the iOS Keychain, so it survives app launches and restarts. Supply your own store only when you need something different:
 
 - **`SessionProvider`** — your app already owns the session and hands tokens to the SDK.
-- **`StorageProvider`** — the SDK owns the session but persists it wherever you say, normally the Keychain. This is the simpler of the two and what most integrations want.
+- **`StorageProvider`** — the SDK owns the session but persists it wherever you say, for example a Keychain access group shared across an App Group. This is the simpler of the two.
 
 `StorageProvider` is four methods over a string store:
 
@@ -171,7 +171,7 @@ public protocol SessionProvider {
 }
 ```
 
-Pass either to `EsimplifiedSdk.initialize` as `storageProvider:` or `sessionProvider:`. Supply neither and the SDK uses its in-memory defaults, so the customer is signed out on every cold launch.
+Pass either to `EsimplifiedSdk.initialize` as `storageProvider:` or `sessionProvider:`. Supply neither and the SDK uses its own defaults, `DefaultSessionProvider` over the Keychain-backed `DefaultStorageProvider`, so the customer stays signed in across launches.
 
 Token refresh is automatic: an expiring access token is refreshed before the request goes out, and a 401, or a 403 with no `code` in the body, triggers one refresh-and-retry. A 403 whose body carries a `code` is a server decision and is thrown back after a single request, with no refresh. Concurrent calls share a single refresh rather than racing. A rejected refresh token ends the session; a network failure during refresh does not.
 
