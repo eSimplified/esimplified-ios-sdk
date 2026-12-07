@@ -10,12 +10,18 @@ import Foundation
 // MARK: Tracked Order Response
 
 public struct TrackedOrderResponse: Codable {
-    public var detail: String
+    public var detail: String?
     public var conversionTracked: Bool
 
-    public init(detail: String, conversionTracked: Bool) {
+    public init(detail: String? = nil, conversionTracked: Bool = false) {
         self.detail = detail
         self.conversionTracked = conversionTracked
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        detail = try container.decodeIfPresent(String.self, forKey: .detail)
+        conversionTracked = try container.decodeIfPresent(Bool.self, forKey: .conversionTracked) ?? false
     }
 
     enum CodingKeys: String, CodingKey {

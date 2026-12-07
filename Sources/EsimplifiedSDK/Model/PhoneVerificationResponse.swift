@@ -34,14 +34,20 @@ public struct PhoneOtpSendRequest: Codable {
 
 public struct PhoneOtpSendResponse: Codable {
     public let phoneNumber: String
-    public let channel: PhoneOtpChannel
+    public let channel: PhoneOtpChannel?
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        phoneNumber = try container.decodeIfPresent(String.self, forKey: .phoneNumber) ?? ""
+        channel = try container.decodeIfPresent(PhoneOtpChannel.self, forKey: .channel)
+    }
 
     enum CodingKeys: String, CodingKey {
         case phoneNumber = "phone_number"
         case channel
     }
 
-    public init(phoneNumber: String, channel: PhoneOtpChannel) {
+    public init(phoneNumber: String = "", channel: PhoneOtpChannel? = nil) {
         self.phoneNumber = phoneNumber
         self.channel = channel
     }
@@ -50,15 +56,15 @@ public struct PhoneOtpSendResponse: Codable {
 // MARK: Phone OTP Verify Response
 
 public struct PhoneOtpVerifyResponse: Codable {
-    public let phoneNumber: String
-    public let phoneVerified: Bool
+    public let phoneNumber: String?
+    public let phoneVerified: Bool?
 
     enum CodingKeys: String, CodingKey {
         case phoneNumber = "phone_number"
         case phoneVerified = "phone_verified"
     }
 
-    public init(phoneNumber: String, phoneVerified: Bool) {
+    public init(phoneNumber: String? = nil, phoneVerified: Bool? = nil) {
         self.phoneNumber = phoneNumber
         self.phoneVerified = phoneVerified
     }

@@ -25,7 +25,7 @@ public enum MokafaaEnrollmentState: String, Codable {
 }
 
 public struct MokafaaEnrollment: Codable, Equatable {
-    public let state: MokafaaEnrollmentState
+    public let state: MokafaaEnrollmentState?
     public let sessionExpiresAt: String?
 
     enum CodingKeys: String, CodingKey {
@@ -33,15 +33,15 @@ public struct MokafaaEnrollment: Codable, Equatable {
         case sessionExpiresAt = "session_expires_at"
     }
 
-    public init(state: MokafaaEnrollmentState, sessionExpiresAt: String? = nil) {
+    public init(state: MokafaaEnrollmentState? = nil, sessionExpiresAt: String? = nil) {
         self.state = state
         self.sessionExpiresAt = sessionExpiresAt
     }
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        let rawState = try container.decode(String.self, forKey: .state)
-        state = MokafaaEnrollmentState(rawValue: rawState) ?? .notElected
+        let rawState = try container.decodeIfPresent(String.self, forKey: .state)
+        state = rawState.map { MokafaaEnrollmentState(rawValue: $0) ?? .notElected }
         sessionExpiresAt = try container.decodeIfPresent(String.self, forKey: .sessionExpiresAt)
     }
 }

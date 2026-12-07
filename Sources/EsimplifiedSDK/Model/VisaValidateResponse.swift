@@ -10,7 +10,7 @@ import Foundation
 // MARK: Visa Validate Response
 
 public struct VisaValidateResponse: Codable, Hashable {
-    public var eligible: Bool = false
+    public var eligible: Bool
     public var usedCount: Int? = 0
     public var rewardType: RewardType? = .unknown
     public var rewardTypeValue: String?
@@ -58,7 +58,7 @@ public struct VisaValidateResponse: Codable, Hashable {
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        eligible = try container.decode(Bool.self, forKey: .eligible)
+        eligible = try container.decodeIfPresent(Bool.self, forKey: .eligible) ?? false
         usedCount = try container.decodeIfPresent(Int.self, forKey: .usedCount)
         rewardType = try container.decodeIfPresent(RewardType.self, forKey: .rewardType)
         rewardTypeValue = try container.decodeIfPresent(String.self, forKey: .rewardType)

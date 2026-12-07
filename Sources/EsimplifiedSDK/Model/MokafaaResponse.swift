@@ -36,11 +36,11 @@ public struct MokafaaOtpInitiateRequest: Codable {
 // MARK: Mokafaa OTP Initiate Response
 
 public struct MokafaaOtpInitiateResponse: Codable {
-    public let sessionId: String
-    public let expiresAt: String
+    public let sessionId: String?
+    public let expiresAt: String?
     public let maskedPhoneNumber: String?
 
-    public init(sessionId: String, expiresAt: String, maskedPhoneNumber: String? = nil) {
+    public init(sessionId: String? = nil, expiresAt: String? = nil, maskedPhoneNumber: String? = nil) {
         self.sessionId = sessionId
         self.expiresAt = expiresAt
         self.maskedPhoneNumber = maskedPhoneNumber
@@ -79,11 +79,11 @@ public struct MokafaaOtpValidateRequest: Codable {
 // MARK: Mokafaa OTP Validate Response
 
 public struct MokafaaOtpValidateResponse: Codable {
-    public let status: MokafaaOtpStatus
+    public let status: MokafaaOtpStatus?
     public let pointsRedeemed: Int?
     public let pointsBalance: Int?
 
-    public init(status: MokafaaOtpStatus, pointsRedeemed: Int? = nil, pointsBalance: Int? = nil) {
+    public init(status: MokafaaOtpStatus? = nil, pointsRedeemed: Int? = nil, pointsBalance: Int? = nil) {
         self.status = status
         self.pointsRedeemed = pointsRedeemed
         self.pointsBalance = pointsBalance

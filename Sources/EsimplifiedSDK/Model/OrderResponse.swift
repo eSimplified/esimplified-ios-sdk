@@ -15,11 +15,19 @@ public struct OrdersResponse: Codable {
     public let previous: String?
     public let orders: [Order]
 
-    public init(count: Int, next: String? = nil, previous: String? = nil, orders: [Order]) {
+    public init(count: Int = 0, next: String? = nil, previous: String? = nil, orders: [Order]) {
         self.count = count
         self.next = next
         self.previous = previous
         self.orders = orders
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        count = try container.decodeIfPresent(Int.self, forKey: .count) ?? 0
+        next = try container.decodeIfPresent(String.self, forKey: .next)
+        previous = try container.decodeIfPresent(String.self, forKey: .previous)
+        orders = try container.decode([Order].self, forKey: .orders)
     }
 
     enum CodingKeys: String, CodingKey {
@@ -33,23 +41,23 @@ public struct OrdersResponse: Codable {
 public struct Order: Codable, Identifiable {
     public var id: String { orderUUID }
     public let user: String
-    public let esim: EsimInfo
-    public let orderNumber: Int
+    public let esim: EsimInfo?
+    public let orderNumber: Int?
     public let orderUUID: String
     public let orderType: String
     public let packageID: String
-    public let finalPrice: String
+    public let finalPrice: String?
     public let conversionTracked: Bool
     public let packageName: String
     public let purchaseDate: String
-    public let purchasePrice: String
+    public let purchasePrice: String?
     public let discountCode: String
-    public let discountAmount: String
+    public let discountAmount: String?
     public let purchaseCurrency: String
-    public let purchaseCurrencyObject: Currency
+    public let purchaseCurrencyObject: Currency?
     public let paymentMethod: PaymentMethod
     public let purchaseCountry: PurchaseCountry?
-    public let packageTypeID: Int
+    public let packageTypeID: Int?
     public let paymentStatus: String
     public let country: Country?
     public let loyaltyPointsEarned: LoyaltyPointsDetail?
@@ -83,25 +91,25 @@ public struct Order: Codable, Identifiable {
     }
 
     public init(
-        user: String,
-        esim: EsimInfo,
-        orderNumber: Int,
+        user: String = "",
+        esim: EsimInfo? = nil,
+        orderNumber: Int? = nil,
         orderUUID: String,
-        orderType: String,
-        packageID: String,
-        finalPrice: String,
-        conversionTracked: Bool,
-        packageName: String,
-        purchaseDate: String,
-        purchasePrice: String,
-        discountCode: String,
-        discountAmount: String,
-        purchaseCurrency: String,
-        purchaseCurrencyObject: Currency,
-        paymentMethod: PaymentMethod,
+        orderType: String = "",
+        packageID: String = "",
+        finalPrice: String? = nil,
+        conversionTracked: Bool = false,
+        packageName: String = "",
+        purchaseDate: String = "",
+        purchasePrice: String? = nil,
+        discountCode: String = "",
+        discountAmount: String? = nil,
+        purchaseCurrency: String = "",
+        purchaseCurrencyObject: Currency? = nil,
+        paymentMethod: PaymentMethod = .unknown,
         purchaseCountry: PurchaseCountry? = nil,
-        packageTypeID: Int,
-        paymentStatus: String,
+        packageTypeID: Int? = nil,
+        paymentStatus: String = "",
         country: Country?,
         loyaltyPointsEarned: LoyaltyPointsDetail? = nil,
         loyaltyPointsSpent: LoyaltyPointsDetail? = nil
@@ -132,25 +140,25 @@ public struct Order: Codable, Identifiable {
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        user = try container.decode(String.self, forKey: .user)
-        esim = try container.decode(EsimInfo.self, forKey: .esim)
-        orderNumber = try container.decode(Int.self, forKey: .orderNumber)
+        user = try container.decodeIfPresent(String.self, forKey: .user) ?? ""
+        esim = try container.decodeIfPresent(EsimInfo.self, forKey: .esim)
+        orderNumber = try container.decodeIfPresent(Int.self, forKey: .orderNumber)
         orderUUID = try container.decode(String.self, forKey: .orderUUID)
-        orderType = try container.decode(String.self, forKey: .orderType)
-        packageID = try container.decode(String.self, forKey: .packageID)
-        finalPrice = try container.decode(String.self, forKey: .finalPrice)
-        conversionTracked = try container.decode(Bool.self, forKey: .conversionTracked)
-        packageName = try container.decode(String.self, forKey: .packageName)
-        purchaseDate = try container.decode(String.self, forKey: .purchaseDate)
-        purchasePrice = try container.decode(String.self, forKey: .purchasePrice)
-        discountCode = try container.decode(String.self, forKey: .discountCode)
-        discountAmount = try container.decode(String.self, forKey: .discountAmount)
-        purchaseCurrency = try container.decode(String.self, forKey: .purchaseCurrency)
-        purchaseCurrencyObject = try container.decode(Currency.self, forKey: .purchaseCurrencyObject)
-        paymentMethod = try container.decode(PaymentMethod.self, forKey: .paymentMethod)
+        orderType = try container.decodeIfPresent(String.self, forKey: .orderType) ?? ""
+        packageID = try container.decodeIfPresent(String.self, forKey: .packageID) ?? ""
+        finalPrice = try container.decodeIfPresent(String.self, forKey: .finalPrice)
+        conversionTracked = try container.decodeIfPresent(Bool.self, forKey: .conversionTracked) ?? false
+        packageName = try container.decodeIfPresent(String.self, forKey: .packageName) ?? ""
+        purchaseDate = try container.decodeIfPresent(String.self, forKey: .purchaseDate) ?? ""
+        purchasePrice = try container.decodeIfPresent(String.self, forKey: .purchasePrice)
+        discountCode = try container.decodeIfPresent(String.self, forKey: .discountCode) ?? ""
+        discountAmount = try container.decodeIfPresent(String.self, forKey: .discountAmount)
+        purchaseCurrency = try container.decodeIfPresent(String.self, forKey: .purchaseCurrency) ?? ""
+        purchaseCurrencyObject = try container.decodeIfPresent(Currency.self, forKey: .purchaseCurrencyObject)
+        paymentMethod = try container.decodeIfPresent(PaymentMethod.self, forKey: .paymentMethod) ?? .unknown
         purchaseCountry = try container.decodeIfPresent(PurchaseCountry.self, forKey: .purchaseCountry)
-        packageTypeID = try container.decode(Int.self, forKey: .packageTypeID)
-        paymentStatus = try container.decode(String.self, forKey: .paymentStatus)
+        packageTypeID = try container.decodeIfPresent(Int.self, forKey: .packageTypeID)
+        paymentStatus = try container.decodeIfPresent(String.self, forKey: .paymentStatus) ?? ""
         country = try container.decodeIfPresent(Country.self, forKey: .country)
         loyaltyPointsEarned = try container.decodeIfPresent(LoyaltyPointsDetail.self, forKey: .loyaltyPointsEarned)
         loyaltyPointsSpent = try container.decodeIfPresent(LoyaltyPointsDetail.self, forKey: .loyaltyPointsSpent)
@@ -172,12 +180,12 @@ public struct EsimInfo: Codable {
 
     public init(
         iccid: String,
-        country: String,
-        matchingID: String,
-        androidSha: Bool,
-        smDpAddress: String,
-        assignedDate: String,
-        premium: Bool,
+        country: String = "",
+        matchingID: String = "",
+        androidSha: Bool = false,
+        smDpAddress: String = "",
+        assignedDate: String = "",
+        premium: Bool = false,
         esimName: String? = nil,
         isUniversal: Bool = false
     ) {
@@ -190,6 +198,19 @@ public struct EsimInfo: Codable {
         self.premium = premium
         self.esimName = esimName
         self.isUniversal = isUniversal
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        iccid = try container.decode(String.self, forKey: .iccid)
+        country = try container.decodeIfPresent(String.self, forKey: .country) ?? ""
+        matchingID = try container.decodeIfPresent(String.self, forKey: .matchingID) ?? ""
+        androidSha = try container.decodeIfPresent(Bool.self, forKey: .androidSha) ?? false
+        smDpAddress = try container.decodeIfPresent(String.self, forKey: .smDpAddress) ?? ""
+        assignedDate = try container.decodeIfPresent(String.self, forKey: .assignedDate) ?? ""
+        premium = try container.decodeIfPresent(Bool.self, forKey: .premium) ?? false
+        esimName = try container.decodeIfPresent(String.self, forKey: .esimName)
+        _isUniversal = DefaultFalse(wrappedValue: try container.decodeIfPresent(Bool.self, forKey: .isUniversal) ?? false)
     }
 
     enum CodingKeys: String, CodingKey {
@@ -212,12 +233,21 @@ public struct PurchaseCountry: Codable {
     public let flag: String
     public let isRegion: Bool
 
-    public init(iso: String, name: String, iso3: String, flag: String, isRegion: Bool) {
+    public init(iso: String, name: String = "", iso3: String = "", flag: String = "", isRegion: Bool = false) {
         self.iso = iso
         self.name = name
         self.iso3 = iso3
         self.flag = flag
         self.isRegion = isRegion
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        iso = try container.decode(String.self, forKey: .iso)
+        name = try container.decodeIfPresent(String.self, forKey: .name) ?? ""
+        iso3 = try container.decodeIfPresent(String.self, forKey: .iso3) ?? ""
+        flag = try container.decodeIfPresent(String.self, forKey: .flag) ?? ""
+        isRegion = try container.decodeIfPresent(Bool.self, forKey: .isRegion) ?? false
     }
 
     enum CodingKeys: String, CodingKey {

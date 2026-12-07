@@ -50,7 +50,7 @@ extension NetworkSuite {
         #expect(request?.url?.path.hasSuffix("/customer/phone/otp/verify") == true)
         #expect(request?.httpMethod == "POST")
         #expect(capturedJsonBody() == ["code": "123456"])
-        #expect(response.phoneVerified)
+        #expect(response.phoneVerified == true)
     }
 
     @Test("Phone: a wrong code surfaces the API's error code and translated detail")

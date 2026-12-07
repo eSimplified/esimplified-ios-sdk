@@ -25,12 +25,21 @@ public struct GiftCardPackage: Codable, Hashable {
     public let data: String?
     public let validityDays: Int?
 
-    public init(packageTypeId: Int, name: String, country: String? = nil, data: String? = nil, validityDays: Int? = nil) {
+    public init(packageTypeId: Int, name: String = "", country: String? = nil, data: String? = nil, validityDays: Int? = nil) {
         self.packageTypeId = packageTypeId
         self.name = name
         self.country = country
         self.data = data
         self.validityDays = validityDays
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        packageTypeId = try container.decode(Int.self, forKey: .packageTypeId)
+        name = try container.decodeIfPresent(String.self, forKey: .name) ?? ""
+        country = try container.decodeIfPresent(String.self, forKey: .country)
+        data = try container.decodeIfPresent(String.self, forKey: .data)
+        validityDays = try container.decodeIfPresent(Int.self, forKey: .validityDays)
     }
 
     enum CodingKeys: String, CodingKey {
@@ -45,9 +54,9 @@ public struct GiftCardPackage: Codable, Hashable {
 // MARK: Gift Card Preview Response
 
 public struct GiftCardPreviewResponse: Codable {
-    public let package: GiftCardPackage
+    public let package: GiftCardPackage?
 
-    public init(package: GiftCardPackage) {
+    public init(package: GiftCardPackage? = nil) {
         self.package = package
     }
 }

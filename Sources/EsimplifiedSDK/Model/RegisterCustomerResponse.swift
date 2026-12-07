@@ -11,13 +11,13 @@ import Foundation
 
 public struct RegisterCustomerResponse: Codable {
     public var message: String?
-    public var success: Bool = false
-    public var email: String = ""
+    public var success: Bool?
+    public var email: String?
     public var referralCode: String?
     public var customerId: String?
     public var mokafaa: MokafaaElection?
 
-    public init(message: String? = nil, success: Bool = false, email: String = "", referralCode: String? = nil, customerId: String? = nil, mokafaa: MokafaaElection? = nil) {
+    public init(message: String? = nil, success: Bool? = nil, email: String? = nil, referralCode: String? = nil, customerId: String? = nil, mokafaa: MokafaaElection? = nil) {
         self.message = message
         self.success = success
         self.email = email
@@ -36,9 +36,9 @@ public struct RegisterCustomerResponse: Codable {
 // MARK: Mokafaa Election
 
 public struct MokafaaElection: Codable {
-    public let elected: Bool
+    public let elected: Bool?
 
-    public init(elected: Bool) {
+    public init(elected: Bool? = nil) {
         self.elected = elected
     }
 }

@@ -10,10 +10,10 @@ import Foundation
 // MARK: Payment Response
 
 public struct PaymentResponse: Codable {
-    public let detail: String
+    public let detail: String?
     public let paymentData: PaymentData
 
-    public init(detail: String, paymentData: PaymentData) {
+    public init(detail: String? = nil, paymentData: PaymentData) {
         self.detail = detail
         self.paymentData = paymentData
     }
@@ -97,12 +97,21 @@ public struct SavedPaymentMethod: Codable, Equatable {
     public let cardExpMonth: Int?
     public let cardExpYear: Int?
 
-    public init(paymentMethodID: String, cardBrand: String, cardLast4: String, cardExpMonth: Int? = nil, cardExpYear: Int? = nil) {
+    public init(paymentMethodID: String, cardBrand: String = "", cardLast4: String = "", cardExpMonth: Int? = nil, cardExpYear: Int? = nil) {
         self.paymentMethodID = paymentMethodID
         self.cardBrand = cardBrand
         self.cardLast4 = cardLast4
         self.cardExpMonth = cardExpMonth
         self.cardExpYear = cardExpYear
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        paymentMethodID = try container.decode(String.self, forKey: .paymentMethodID)
+        cardBrand = try container.decodeIfPresent(String.self, forKey: .cardBrand) ?? ""
+        cardLast4 = try container.decodeIfPresent(String.self, forKey: .cardLast4) ?? ""
+        cardExpMonth = try container.decodeIfPresent(Int.self, forKey: .cardExpMonth)
+        cardExpYear = try container.decodeIfPresent(Int.self, forKey: .cardExpYear)
     }
 
     enum CodingKeys: String, CodingKey {
@@ -144,11 +153,11 @@ public struct KredsQuoteResponse: Codable {
     public let packageTypeID: Int?
     public let currency: Currency?
     public let preferredCurrency: Currency?
-    public let pricing: KredsQuotePricing
-    public let points: KredsQuotePoints
+    public let pricing: KredsQuotePricing?
+    public let points: KredsQuotePoints?
     public let notices: [KredsQuoteNotice]?
 
-    public init(packageTypeID: Int? = nil, currency: Currency? = nil, preferredCurrency: Currency? = nil, pricing: KredsQuotePricing, points: KredsQuotePoints, notices: [KredsQuoteNotice]? = nil) {
+    public init(packageTypeID: Int? = nil, currency: Currency? = nil, preferredCurrency: Currency? = nil, pricing: KredsQuotePricing? = nil, points: KredsQuotePoints? = nil, notices: [KredsQuoteNotice]? = nil) {
         self.packageTypeID = packageTypeID
         self.currency = currency
         self.preferredCurrency = preferredCurrency
@@ -165,21 +174,21 @@ public struct KredsQuoteResponse: Codable {
 }
 
 public struct KredsQuoteNotice: Codable {
-    public let code: String
-    public let message: String
+    public let code: String?
+    public let message: String?
 
-    public init(code: String, message: String) {
+    public init(code: String? = nil, message: String? = nil) {
         self.code = code
         self.message = message
     }
 }
 
 public struct KredsQuotePricing: Codable {
-    public let orderCurrency: KredsQuoteOrderCurrency
-    public let usd: KredsQuoteUsdPricing
-    public let preferredCurrency: KredsQuotePreferredPricing
+    public let orderCurrency: KredsQuoteOrderCurrency?
+    public let usd: KredsQuoteUsdPricing?
+    public let preferredCurrency: KredsQuotePreferredPricing?
 
-    public init(orderCurrency: KredsQuoteOrderCurrency, usd: KredsQuoteUsdPricing, preferredCurrency: KredsQuotePreferredPricing) {
+    public init(orderCurrency: KredsQuoteOrderCurrency? = nil, usd: KredsQuoteUsdPricing? = nil, preferredCurrency: KredsQuotePreferredPricing? = nil) {
         self.orderCurrency = orderCurrency
         self.usd = usd
         self.preferredCurrency = preferredCurrency
@@ -198,10 +207,10 @@ public struct KredsQuoteOrderCurrency: Codable {
     public let packageDiscount: String?
     public let promoDiscount: String?
     public let pointsApplied: String?
-    public let total: String
+    public let total: String?
     public let currency: Currency?
 
-    public init(exchangeRateToUsd: String? = nil, subtotal: String? = nil, packageDiscount: String? = nil, promoDiscount: String? = nil, pointsApplied: String? = nil, total: String, currency: Currency? = nil) {
+    public init(exchangeRateToUsd: String? = nil, subtotal: String? = nil, packageDiscount: String? = nil, promoDiscount: String? = nil, pointsApplied: String? = nil, total: String? = nil, currency: Currency? = nil) {
         self.exchangeRateToUsd = exchangeRateToUsd
         self.subtotal = subtotal
         self.packageDiscount = packageDiscount
@@ -227,10 +236,10 @@ public struct KredsQuoteUsdPricing: Codable {
     public let packageDiscount: String?
     public let promoDiscount: String?
     public let pointsApplied: String?
-    public let total: String
-    public let currency: Currency
+    public let total: String?
+    public let currency: Currency?
 
-    public init(subtotal: String? = nil, packageDiscount: String? = nil, promoDiscount: String? = nil, pointsApplied: String? = nil, total: String, currency: Currency) {
+    public init(subtotal: String? = nil, packageDiscount: String? = nil, promoDiscount: String? = nil, pointsApplied: String? = nil, total: String? = nil, currency: Currency? = nil) {
         self.subtotal = subtotal
         self.packageDiscount = packageDiscount
         self.promoDiscount = promoDiscount
@@ -250,10 +259,10 @@ public struct KredsQuoteUsdPricing: Codable {
 }
 
 public struct KredsQuotePreferredPricing: Codable {
-    public let total: String
-    public let currency: Currency
+    public let total: String?
+    public let currency: Currency?
 
-    public init(total: String, currency: Currency) {
+    public init(total: String? = nil, currency: Currency? = nil) {
         self.total = total
         self.currency = currency
     }
@@ -284,10 +293,10 @@ public struct KredsQuotePoints: Codable {
 }
 
 public struct KredsQuoteValue: Codable {
-    public let amount: String
-    public let currency: Currency
+    public let amount: String?
+    public let currency: Currency?
 
-    public init(amount: String, currency: Currency) {
+    public init(amount: String? = nil, currency: Currency? = nil) {
         self.amount = amount
         self.currency = currency
     }

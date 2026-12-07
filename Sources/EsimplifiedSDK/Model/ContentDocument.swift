@@ -19,7 +19,7 @@ public struct ContentDocument: Codable, Hashable, Sendable {
     public let children: [ContentNode]
 
     public init(
-        language: String,
+        language: String = "",
         id: String? = nil,
         title: String? = nil,
         description: String? = nil,
@@ -34,6 +34,17 @@ public struct ContentDocument: Codable, Hashable, Sendable {
         self.updatedAt = updatedAt
         self.blocks = blocks
         self.children = children
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        language = try container.decodeIfPresent(String.self, forKey: .language) ?? ""
+        id = try container.decodeIfPresent(String.self, forKey: .id)
+        title = try container.decodeIfPresent(String.self, forKey: .title)
+        description = try container.decodeIfPresent(String.self, forKey: .description)
+        updatedAt = try container.decodeIfPresent(String.self, forKey: .updatedAt)
+        blocks = try container.decodeIfPresent([ContentBlock].self, forKey: .blocks) ?? []
+        children = try container.decodeIfPresent([ContentNode].self, forKey: .children) ?? []
     }
 }
 
@@ -62,6 +73,16 @@ public struct ContentNode: Codable, Hashable, Sendable {
         self.updatedAt = updatedAt
         self.blocks = blocks
         self.children = children
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decodeIfPresent(String.self, forKey: .id)
+        title = try container.decodeIfPresent(String.self, forKey: .title)
+        description = try container.decodeIfPresent(String.self, forKey: .description)
+        updatedAt = try container.decodeIfPresent(String.self, forKey: .updatedAt)
+        blocks = try container.decodeIfPresent([ContentBlock].self, forKey: .blocks) ?? []
+        children = try container.decodeIfPresent([ContentNode].self, forKey: .children) ?? []
     }
 }
 
@@ -115,13 +136,20 @@ public enum ContentBlock: Codable, Hashable, Sendable {
 public struct ContentList: Codable, Hashable, Sendable {
 
     public let ordered: Bool
-    public let marker: ContentListMarker
+    public let marker: ContentListMarker?
     public let items: [ContentListItem]
 
-    public init(ordered: Bool, marker: ContentListMarker, items: [ContentListItem]) {
+    public init(ordered: Bool = false, marker: ContentListMarker? = nil, items: [ContentListItem] = []) {
         self.ordered = ordered
         self.marker = marker
         self.items = items
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        ordered = try container.decodeIfPresent(Bool.self, forKey: .ordered) ?? false
+        marker = try container.decodeIfPresent(ContentListMarker.self, forKey: .marker)
+        items = try container.decodeIfPresent([ContentListItem].self, forKey: .items) ?? []
     }
 }
 
@@ -148,7 +176,7 @@ public struct ContentListItem: Codable, Hashable, Sendable {
     public let marker: ContentListMarker?
 
     public init(
-        text: String,
+        text: String = "",
         items: [ContentListItem] = [],
         ordered: Bool? = nil,
         marker: ContentListMarker? = nil
@@ -157,5 +185,13 @@ public struct ContentListItem: Codable, Hashable, Sendable {
         self.items = items
         self.ordered = ordered
         self.marker = marker
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        text = try container.decodeIfPresent(String.self, forKey: .text) ?? ""
+        items = try container.decodeIfPresent([ContentListItem].self, forKey: .items) ?? []
+        ordered = try container.decodeIfPresent(Bool.self, forKey: .ordered)
+        marker = try container.decodeIfPresent(ContentListMarker.self, forKey: .marker)
     }
 }

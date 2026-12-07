@@ -15,11 +15,19 @@ public struct CountryResponse: Codable {
     public let previous: String?
     public let countries: [Country]
 
-    public init(count: Int, next: String? = nil, previous: String? = nil, countries: [Country]) {
+    public init(count: Int = 0, next: String? = nil, previous: String? = nil, countries: [Country]) {
         self.count = count
         self.next = next
         self.previous = previous
         self.countries = countries
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        count = try container.decodeIfPresent(Int.self, forKey: .count) ?? 0
+        next = try container.decodeIfPresent(String.self, forKey: .next)
+        previous = try container.decodeIfPresent(String.self, forKey: .previous)
+        countries = try container.decode([Country].self, forKey: .countries)
     }
 
     enum CodingKeys: String, CodingKey {
@@ -43,12 +51,12 @@ public struct Country: Codable, Hashable, Identifiable {
     public let currencyObject: Currency?
 
     public init(
-        countryName: String,
-        countryNameSlug: String,
+        countryName: String = "",
+        countryNameSlug: String = "",
         countryCode: String,
-        countryFlag: String,
-        countryFlagCss: String,
-        isRegion: Bool,
+        countryFlag: String = "",
+        countryFlagCss: String = "",
+        isRegion: Bool = false,
         fromPrice: String? = nil,
         currency: String? = nil,
         currencyObject: Currency? = nil
@@ -62,6 +70,19 @@ public struct Country: Codable, Hashable, Identifiable {
         self.fromPrice = fromPrice
         self.currency = currency
         self.currencyObject = currencyObject
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        countryName = try container.decodeIfPresent(String.self, forKey: .countryName) ?? ""
+        countryNameSlug = try container.decodeIfPresent(String.self, forKey: .countryNameSlug) ?? ""
+        countryCode = try container.decode(String.self, forKey: .countryCode)
+        countryFlag = try container.decodeIfPresent(String.self, forKey: .countryFlag) ?? ""
+        countryFlagCss = try container.decodeIfPresent(String.self, forKey: .countryFlagCss) ?? ""
+        isRegion = try container.decodeIfPresent(Bool.self, forKey: .isRegion) ?? false
+        fromPrice = try container.decodeIfPresent(String.self, forKey: .fromPrice)
+        currency = try container.decodeIfPresent(String.self, forKey: .currency)
+        currencyObject = try container.decodeIfPresent(Currency.self, forKey: .currencyObject)
     }
 
     enum CodingKeys: String, CodingKey {

@@ -24,10 +24,10 @@ public struct VoucherRedeemRequest: Codable {
 // MARK: Voucher Redeem Response
 
 public struct VoucherRedeemResponse: Codable {
-    public let redeemed: Bool
+    public let redeemed: Bool?
     public let redirectUrl: String?
 
-    public init(redeemed: Bool, redirectUrl: String? = nil) {
+    public init(redeemed: Bool? = nil, redirectUrl: String? = nil) {
         self.redeemed = redeemed
         self.redirectUrl = redirectUrl
     }

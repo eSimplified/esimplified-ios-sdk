@@ -20,9 +20,15 @@ public struct RestrictedFor: Codable {
     public let countryCode: String
     public let countryName: String
 
-    public init(countryCode: String, countryName: String) {
+    public init(countryCode: String, countryName: String = "") {
         self.countryCode = countryCode
         self.countryName = countryName
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        countryCode = try container.decode(String.self, forKey: .countryCode)
+        countryName = try container.decodeIfPresent(String.self, forKey: .countryName) ?? ""
     }
 
     enum CodingKeys: String, CodingKey {

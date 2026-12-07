@@ -44,12 +44,12 @@ struct OrderStatusProbe: Decodable {
 enum SettlementRules {
     private static let terminal: Set<String> = ["failed", "cancelled", "canceled", "declined", "expired"]
 
-    static func isFailure(orderStatus: String, paymentStatus: String?) -> Bool {
+    static func isFailure(orderStatus: String?, paymentStatus: String?) -> Bool {
         if let payment = normalized(paymentStatus), terminal.contains(payment) { return true }
         return terminal.contains(normalized(orderStatus) ?? "")
     }
 
-    static func isFulfilled(orderStatus: String, paymentStatus: String?, iccid: String?) -> Bool {
+    static func isFulfilled(orderStatus: String?, paymentStatus: String?, iccid: String?) -> Bool {
         guard let iccid, !iccid.isEmpty else { return false }
         if let payment = normalized(paymentStatus) { return payment == "success" }
         return normalized(orderStatus) == "success"

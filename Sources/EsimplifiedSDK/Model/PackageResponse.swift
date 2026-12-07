@@ -16,12 +16,21 @@ public struct PackageResponse: Codable {
     public let promoCode: PromoCodeResponse?
     public let packages: [Package]
 
-    public init(count: Int, next: String? = nil, previous: String? = nil, promoCode: PromoCodeResponse? = nil, packages: [Package]) {
+    public init(count: Int = 0, next: String? = nil, previous: String? = nil, promoCode: PromoCodeResponse? = nil, packages: [Package]) {
         self.count = count
         self.next = next
         self.previous = previous
         self.promoCode = promoCode
         self.packages = packages
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        count = try container.decodeIfPresent(Int.self, forKey: .count) ?? 0
+        next = try container.decodeIfPresent(String.self, forKey: .next)
+        previous = try container.decodeIfPresent(String.self, forKey: .previous)
+        promoCode = try container.decodeIfPresent(PromoCodeResponse.self, forKey: .promoCode)
+        packages = try container.decode([Package].self, forKey: .packages)
     }
 
     enum CodingKeys: String, CodingKey {
@@ -35,17 +44,17 @@ public struct PackageResponse: Codable {
 
 public struct Package: Codable, Hashable {
     public let name: String
-    public let price: String
+    public let price: String?
     public let convertedPrice: Double?
-    public let dataGB: String
-    public let country: Country
+    public let dataGB: String?
+    public let country: Country?
     public let network: [String]?
     public let currency: String
-    public let currencyObject: Currency
+    public let currencyObject: Currency?
     public let planType: String
     public let kycDisplay: String
     public let packageSlug: String
-    public let validityDays: Int
+    public let validityDays: Int?
     public let validityDaysDisplay: String
     public let packageTypeID: Int
     public let bestConnectivity: String
@@ -68,8 +77,9 @@ public struct Package: Codable, Hashable {
         name.formattedPackageName
     }
 
-    public var formattedData: String {
-        hasUnlimitedPackage ? "Unlimited" : "\((dataGB.dropLast(3))) GB"
+    public var formattedData: String? {
+        guard let dataGB else { return nil }
+        return hasUnlimitedPackage ? "Unlimited" : "\((dataGB.dropLast(3))) GB"
     }
 
     public var hasUnlimitedPackage: Bool {
@@ -101,22 +111,22 @@ public struct Package: Codable, Hashable {
     }
 
     public init(
-        name: String,
-        price: String,
+        name: String = "",
+        price: String? = nil,
         convertedPrice: Double? = nil,
-        dataGB: String,
-        country: Country,
+        dataGB: String? = nil,
+        country: Country? = nil,
         network: [String]? = nil,
-        currency: String,
-        currencyObject: Currency,
-        planType: String,
-        kycDisplay: String,
-        packageSlug: String,
-        validityDays: Int,
-        validityDaysDisplay: String,
+        currency: String = "",
+        currencyObject: Currency? = nil,
+        planType: String = "",
+        kycDisplay: String = "",
+        packageSlug: String = "",
+        validityDays: Int? = nil,
+        validityDaysDisplay: String = "",
         packageTypeID: Int,
-        bestConnectivity: String,
-        activationPolicy: String,
+        bestConnectivity: String = "",
+        activationPolicy: String = "",
         supportedCountries: [SupportedCountry]? = nil,
         nameAdditionalText: String = "",
         discountLabel: String = "",
@@ -156,24 +166,24 @@ public struct Package: Codable, Hashable {
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        name = try container.decode(String.self, forKey: .name)
-        price = try container.decode(String.self, forKey: .price)
+        name = try container.decodeIfPresent(String.self, forKey: .name) ?? ""
+        price = try container.decodeIfPresent(String.self, forKey: .price)
         convertedPrice = try container.decodeIfPresent(Double.self, forKey: .convertedPrice)
-        dataGB = try container.decode(String.self, forKey: .dataGB)
+        dataGB = try container.decodeIfPresent(String.self, forKey: .dataGB)
         network = try container.decodeIfPresent([String].self, forKey: .network)
-        currency = try container.decode(String.self, forKey: .currency)
-        currencyObject = try container.decode(Currency.self, forKey: .currencyObject)
-        planType = try container.decode(String.self, forKey: .planType)
-        kycDisplay = try container.decode(String.self, forKey: .kycDisplay)
-        packageSlug = try container.decode(String.self, forKey: .packageSlug)
-        validityDays = try container.decode(Int.self, forKey: .validityDays)
-        validityDaysDisplay = try container.decode(String.self, forKey: .validityDaysDisplay)
+        currency = try container.decodeIfPresent(String.self, forKey: .currency) ?? ""
+        currencyObject = try container.decodeIfPresent(Currency.self, forKey: .currencyObject)
+        planType = try container.decodeIfPresent(String.self, forKey: .planType) ?? ""
+        kycDisplay = try container.decodeIfPresent(String.self, forKey: .kycDisplay) ?? ""
+        packageSlug = try container.decodeIfPresent(String.self, forKey: .packageSlug) ?? ""
+        validityDays = try container.decodeIfPresent(Int.self, forKey: .validityDays)
+        validityDaysDisplay = try container.decodeIfPresent(String.self, forKey: .validityDaysDisplay) ?? ""
         packageTypeID = try container.decode(Int.self, forKey: .packageTypeID)
-        bestConnectivity = try container.decode(String.self, forKey: .bestConnectivity)
-        activationPolicy = try container.decode(String.self, forKey: .activationPolicy)
+        bestConnectivity = try container.decodeIfPresent(String.self, forKey: .bestConnectivity) ?? ""
+        activationPolicy = try container.decodeIfPresent(String.self, forKey: .activationPolicy) ?? ""
         supportedCountries = (try? container.decode([SupportedCountry].self, forKey: .supportedCountries)) ?? []
-        nameAdditionalText = try container.decode(String.self, forKey: .nameAdditionalText)
-        discountLabel = try container.decode(String.self, forKey: .discountLabel)
+        nameAdditionalText = try container.decodeIfPresent(String.self, forKey: .nameAdditionalText) ?? ""
+        discountLabel = try container.decodeIfPresent(String.self, forKey: .discountLabel) ?? ""
         discountPercentage = try container.decodeIfPresent(String.self, forKey: .discountPercentage)
         promoCode = try container.decodeIfPresent(PromoCodeResponse.self, forKey: .promoCode)
         dataCap = try container.decodeIfPresent(String.self, forKey: .dataCap)
@@ -198,9 +208,10 @@ public struct Package: Codable, Hashable {
 
         if let countryObject = try? container.decode(Country.self, forKey: .country) {
             country = countryObject
-        } else {
-            let countryName = try container.decode(String.self, forKey: .country)
+        } else if let countryName = try? container.decode(String.self, forKey: .country) {
             country = Country(countryName: countryName)
+        } else {
+            country = nil
         }
     }
 }
@@ -211,9 +222,15 @@ public struct Currency: Codable, Hashable {
     public let symbol: String
     public let iso: String
 
-    public init(symbol: String, iso: String) {
+    public init(symbol: String = "", iso: String) {
         self.symbol = symbol
         self.iso = iso
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        symbol = try container.decodeIfPresent(String.self, forKey: .symbol) ?? ""
+        iso = try container.decode(String.self, forKey: .iso)
     }
 }
 
@@ -223,9 +240,15 @@ public struct SupportedCountry: Codable, Hashable {
     public let countryName: String
     public let countryCode: String
 
-    public init(countryName: String, countryCode: String) {
+    public init(countryName: String = "", countryCode: String) {
         self.countryName = countryName
         self.countryCode = countryCode
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        countryName = try container.decodeIfPresent(String.self, forKey: .countryName) ?? ""
+        countryCode = try container.decode(String.self, forKey: .countryCode)
     }
 
     enum CodingKeys: String, CodingKey {
