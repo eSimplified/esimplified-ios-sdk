@@ -258,6 +258,29 @@ struct EsimTolerantDecodingTests {
         #expect(profile.stateMessage == "")
     }
 
+    @Test("An installed, switched-off profile without a reuse count or release date decodes")
+    func installedSwitchedOffProfile() throws {
+        let esim = try decode(.profile) { profile in
+            profile["state"] = "DISABLED"
+            profile["state_message"] = "eSIM Installed but is off"
+            profile["profile_reuse_policy"] = ["reuse_type": "SAME_EID_MID"]
+            profile["imsi"] = nil
+            profile["reuse_remaining_count"] = nil
+            profile["release_date"] = nil
+            profile["release_date_utc"] = nil
+        }
+        let profile = try #require(esim.profile)
+
+        #expect(profile.state == "DISABLED")
+        #expect(profile.stateMessage == "eSIM Installed but is off")
+        #expect(profile.reuseEnabled)
+        #expect(profile.reuseRemainingCount == 0)
+        #expect(profile.releaseDate == 0)
+        #expect(profile.releaseDateUTC == "")
+        #expect(profile.lastOperationDate == 1795514637651)
+        #expect(esim.packageDetails?.count == 1)
+    }
+
     @Test("An eSIM with no ICCID is still rejected")
     func missingIccid() {
         #expect(throws: (any Error).self) {
