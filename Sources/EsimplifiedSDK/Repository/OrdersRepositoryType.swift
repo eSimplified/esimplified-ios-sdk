@@ -123,10 +123,10 @@ public extension OrdersRepositoryType {
 public struct OrdersPage: Codable {
 
     public let orders: [Order]
-    public let totalCount: Int
+    public let totalCount: Int?
     public let hasMore: Bool
 
-    public init(orders: [Order], totalCount: Int, hasMore: Bool) {
+    public init(orders: [Order], totalCount: Int? = nil, hasMore: Bool) {
         self.orders = orders
         self.totalCount = totalCount
         self.hasMore = hasMore

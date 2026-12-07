@@ -10,11 +10,11 @@ import Foundation
 // MARK: Forgot Password Response
 
 public struct ForgotPasswordResponse: Codable {
-    public var email: String = ""
-    public var detail: String = ""
+    public var email: String?
+    public var detail: String?
     public var customerID: String? = ""
 
-    public init(email: String = "", detail: String = "", customerID: String? = "") {
+    public init(email: String? = nil, detail: String? = nil, customerID: String? = "") {
         self.email = email
         self.detail = detail
         self.customerID = customerID

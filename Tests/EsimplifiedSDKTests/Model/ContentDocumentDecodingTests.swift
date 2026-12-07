@@ -81,7 +81,7 @@ struct ContentDocumentDecodingTests {
     }
 
     private func child(_ id: String, in document: ContentDocument) -> ContentNode? {
-        document.children.first { $0.id == id }
+        document.children?.first { $0.id == id }
     }
 
     // MARK: Document
@@ -94,16 +94,16 @@ struct ContentDocumentDecodingTests {
         #expect(document.title == "Terms of Service")
         #expect(document.description == nil)
         #expect(document.updatedAt == "Last updated: 28 April 2025")
-        #expect(document.blocks.isEmpty)
-        #expect(document.children.count == 2)
+        #expect(document.blocks?.isEmpty == true)
+        #expect(document.children?.count == 2)
 
         let general = try #require(child("general", in: document))
-        #expect(general.blocks.isEmpty)
-        #expect(general.children.count == 1)
-        let article = try #require(general.children.first)
+        #expect(general.blocks?.isEmpty == true)
+        #expect(general.children?.count == 1)
+        let article = try #require(general.children?.first)
         #expect(article.id == "are-esims-safe")
         #expect(article.title == "Are eSIMs safe?")
-        #expect(article.children.isEmpty)
+        #expect(article.children?.isEmpty == true)
     }
 
     // MARK: Blocks
@@ -112,11 +112,11 @@ struct ContentDocumentDecodingTests {
     func headingAndParagraph() throws {
         let document = try document()
         let eligibility = try #require(child("eligibility", in: document))
-        #expect(eligibility.blocks.count == 3)
-        #expect(eligibility.blocks[0] == .heading("Who can sign up"))
-        #expect(eligibility.blocks[1] == .paragraph("You must be able to hold an account."))
+        #expect(eligibility.blocks?.count == 3)
+        #expect(eligibility.blocks?[0] == .heading("Who can sign up"))
+        #expect(eligibility.blocks?[1] == .paragraph("You must be able to hold an account."))
 
-        let article = try #require(child("general", in: document)?.children.first)
+        let article = try #require(child("general", in: document)?.children?.first)
         #expect(article.blocks == [.paragraph("Yes, an eSIM cannot be removed.")])
     }
 
@@ -124,29 +124,29 @@ struct ContentDocumentDecodingTests {
     func listBlock() throws {
         let document = try document()
         let eligibility = try #require(child("eligibility", in: document))
-        guard case .list(let list) = eligibility.blocks[2] else {
-            Issue.record("expected a list block, got \(eligibility.blocks[2])")
+        guard case .list(let list) = eligibility.blocks?[2] else {
+            Issue.record("expected a list block, got \(eligibility.blocks?[2])")
             return
         }
-        #expect(list.ordered)
+        #expect(list.ordered == true)
         #expect(list.marker == .decimal)
-        #expect(list.items.count == 3)
+        #expect(list.items?.count == 3)
 
-        let first = try #require(list.items.first)
+        let first = try #require(list.items?.first)
         #expect(first.text == "Access to benefits: eligible cardholders must:")
         #expect(first.ordered == false)
         #expect(first.marker == .bullet)
-        #expect(first.items.count == 2)
+        #expect(first.items?.count == 2)
 
-        let leaf = try #require(first.items.first)
+        let leaf = try #require(first.items?.first)
         #expect(leaf.text == "Select your region.")
-        #expect(leaf.items.isEmpty)
+        #expect(leaf.items?.isEmpty == true)
         #expect(leaf.ordered == nil)
         #expect(leaf.marker == nil)
 
-        #expect(list.items[1].items.isEmpty)
-        #expect(list.items[1].ordered == nil)
-        #expect(list.items[1].marker == nil)
+        #expect(list.items?[1].items?.isEmpty == true)
+        #expect(list.items?[1].ordered == nil)
+        #expect(list.items?[1].marker == nil)
     }
 
     // MARK: Forward compatibility

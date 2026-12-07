@@ -106,7 +106,7 @@ struct EsimTolerantDecodingTests {
         #expect(esim.dataUsageRemainingGigabytes == 5.0)
         #expect(esim.esimName == "My eSIM")
         #expect(esim.isUniversal)
-        #expect(esim.isPrimary)
+        #expect(esim.isPrimary == true)
         #expect(esim.esimProvider == "IMPERIUM")
         #expect(esim.smDpAddress == "consumer.example")
         #expect(esim.activationCode == "CODE")
@@ -128,8 +128,8 @@ struct EsimTolerantDecodingTests {
         #expect(profile.lastOperationDate == 1795514637651)
         #expect(profile.activationCode == "LPA:1$consumer.example$CODE")
         #expect(profile.reuseRemainingCount == 25)
-        #expect(profile.reuseEnabled)
-        #expect(!profile.ccRequired)
+        #expect(profile.reuseEnabled == true)
+        #expect(profile.ccRequired == false)
         #expect(profile.releaseDate == 1795514637663)
         #expect(profile.stateMessage == "eSIM Not Installed")
         #expect(profile.releaseDateUTC == "2026-11-24T10:03:57.663000Z")
@@ -183,8 +183,8 @@ struct EsimTolerantDecodingTests {
         #expect(esim.profile != nil)
     }
 
-    @Test("Missing package numbers fall back to zero and missing text to empty")
-    func packageDefaults() throws {
+    @Test("Missing package values are nil, and the rest of the package is kept")
+    func missingPackageValues() throws {
         let esim = try decode(.package) { package in
             package["voice_usage_remaining_seconds"] = NSNull()
             package["sms_usage_remaining_nums"] = nil
@@ -192,9 +192,9 @@ struct EsimTolerantDecodingTests {
         }
         let package = try #require(esim.packageDetails?.first)
 
-        #expect(package.voiceUsageRemainingSeconds == 0)
-        #expect(package.smsUsageRemainingNums == 0)
-        #expect(package.statusMessage == "")
+        #expect(package.voiceUsageRemainingSeconds == nil)
+        #expect(package.smsUsageRemainingNums == nil)
+        #expect(package.statusMessage == nil)
         #expect(package.dataAllowanceBytes == 5368709120)
     }
 
@@ -212,15 +212,15 @@ struct EsimTolerantDecodingTests {
         #expect(package.dataUsageRemainingBytes == 536870912)
     }
 
-    @Test("A missing balance falls back to zero")
+    @Test("A missing balance is nil")
     func missingBalance() throws {
         let esim = try decode(.esim) { esim in
             esim["data_usage_remaining_bytes"] = nil
             esim["data_usage_remaining_gigabytes"] = nil
         }
 
-        #expect(esim.dataUsageRemainingBytes == 0)
-        #expect(esim.dataUsageRemainingGigabytes == 0)
+        #expect(esim.dataUsageRemainingBytes == nil)
+        #expect(esim.dataUsageRemainingGigabytes == nil)
     }
 
     @Test("An unlimited balance stays minus one")
@@ -254,8 +254,9 @@ struct EsimTolerantDecodingTests {
         }
         let profile = try #require(esim.profile)
 
-        #expect(profile.state == "")
-        #expect(profile.stateMessage == "")
+        #expect(profile.state == nil)
+        #expect(profile.stateMessage == nil)
+        #expect(profile.esimStatus == nil)
     }
 
     @Test("An installed, switched-off profile without a reuse count or release date decodes")
@@ -273,7 +274,7 @@ struct EsimTolerantDecodingTests {
 
         #expect(profile.state == "DISABLED")
         #expect(profile.stateMessage == "eSIM Installed but is off")
-        #expect(profile.reuseEnabled)
+        #expect(profile.reuseEnabled == true)
         #expect(profile.reuseRemainingCount == nil)
         #expect(profile.releaseDate == nil)
         #expect(profile.releaseDateUTC == nil)

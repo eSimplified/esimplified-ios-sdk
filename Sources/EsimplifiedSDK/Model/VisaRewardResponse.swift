@@ -11,14 +11,14 @@ import Foundation
 
 public struct VisaRewardResponse: Codable, Hashable {
     public var created: Bool? = false
-    public var token: String = ""
+    public var token: String?
     public var iframeURL: String? = ""
     public var correlationId: String? = ""
     public var aliasId: String? = ""
     public var eligible: Bool? = false
     public var status: Int? = 0
 
-    public init(created: Bool? = false, token: String = "", iframeURL: String? = "", correlationId: String? = "", aliasId: String? = "", eligible: Bool? = false, status: Int? = 0) {
+    public init(created: Bool? = false, token: String? = nil, iframeURL: String? = "", correlationId: String? = "", aliasId: String? = "", eligible: Bool? = false, status: Int? = 0) {
         self.created = created
         self.token = token
         self.iframeURL = iframeURL

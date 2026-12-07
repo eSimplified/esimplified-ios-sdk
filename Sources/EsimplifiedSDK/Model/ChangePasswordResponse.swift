@@ -8,9 +8,9 @@
 // MARK: Change Password Response
 
 public struct ChangePasswordResponse: Codable {
-    public var password_reset: Bool = false
+    public var password_reset: Bool?
 
-    public init(password_reset: Bool = false) {
+    public init(password_reset: Bool? = nil) {
         self.password_reset = password_reset
     }
 

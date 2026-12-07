@@ -18,9 +18,9 @@ public enum RestrictionType: String, Codable {
 
 public struct RestrictedFor: Codable {
     public let countryCode: String
-    public let countryName: String
+    public let countryName: String?
 
-    public init(countryCode: String, countryName: String) {
+    public init(countryCode: String, countryName: String? = nil) {
         self.countryCode = countryCode
         self.countryName = countryName
     }
@@ -35,10 +35,10 @@ public struct RestrictedFor: Codable {
 
 public struct RestrictedCountry: Codable {
     public let countryCode: String
-    public let restrictionType: RestrictionType
+    public let restrictionType: RestrictionType?
     public let restrictedFor: [RestrictedFor]?
 
-    public init(countryCode: String, restrictionType: RestrictionType, restrictedFor: [RestrictedFor]? = nil) {
+    public init(countryCode: String, restrictionType: RestrictionType? = nil, restrictedFor: [RestrictedFor]? = nil) {
         self.countryCode = countryCode
         self.restrictionType = restrictionType
         self.restrictedFor = restrictedFor

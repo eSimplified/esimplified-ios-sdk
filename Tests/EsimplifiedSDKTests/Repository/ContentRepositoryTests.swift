@@ -70,7 +70,7 @@ extension NetworkSuite {
         assertGet(path: "/api/v2/terms/")
         assertAcceptLanguage("ar")
         #expect(document?.language == "ar")
-        #expect(document?.children.count == 1)
+        #expect(document?.children?.count == 1)
         #expect(document?.title?.isEmpty == false)
     }
 
@@ -84,7 +84,7 @@ extension NetworkSuite {
 
         assertGet(path: "/api/v2/privacy/")
         assertAcceptLanguage("en")
-        #expect(document?.children.count == 1)
+        #expect(document?.children?.count == 1)
         #expect(document?.updatedAt == "Last updated: 28 April 2025")
     }
 
@@ -98,8 +98,8 @@ extension NetworkSuite {
 
         assertGet(path: "/api/v2/faqs/")
         assertAcceptLanguage("en")
-        #expect(document?.children.count == 1)
-        #expect(document?.children.first?.blocks == [.paragraph("Body.")])
+        #expect(document?.children?.count == 1)
+        #expect(document?.children?.first?.blocks == [.paragraph("Body.")])
     }
 
     // MARK: Caching
@@ -116,9 +116,9 @@ extension NetworkSuite {
         #expect(MockURLProtocol.capturedRequests.count == 1)
         #expect(again.isStale == false)
         #expect(again.failure == nil)
-        #expect(again.value?.children.count == 1)
+        #expect(again.value?.children?.count == 1)
         let cached: ContentDocument? = await cache.get("faqs_en")
-        #expect(cached?.children.count == 1)
+        #expect(cached?.children?.count == 1)
     }
 
     @Test("Content: forceRefresh refetches terms")
@@ -134,7 +134,7 @@ extension NetworkSuite {
         _ = await repo.fetchTerms(language: "en", forceRefresh: true)
         #expect(MockURLProtocol.capturedRequests.count == 2)
         let cached: ContentDocument? = await cache.get("terms_en")
-        #expect(cached?.children.count == 1)
+        #expect(cached?.children?.count == 1)
     }
 
     @Test("Content: privacy is cached under its language key")
@@ -146,7 +146,7 @@ extension NetworkSuite {
         _ = await repo.fetchPrivacy(language: "en")
 
         let cached: ContentDocument? = await cache.get("privacy_en")
-        #expect(cached?.children.count == 1)
+        #expect(cached?.children?.count == 1)
         let other: ContentDocument? = await cache.get("privacy_ar")
         #expect(other == nil)
     }

@@ -58,14 +58,14 @@ Treat the client secret as a secret. Do not commit it; inject it at build time o
 
 1. **File → Add Package Dependencies…**
 2. Enter `https://github.com/eSimplified/esimplified-ios-sdk.git`
-3. Dependency Rule: **Up to Next Major Version** from `3.0.0`
+3. Dependency Rule: **Up to Next Major Version** from `4.0.0`
 4. Add the `EsimplifiedSDK` library to your app target
 
 ### Package.swift
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/eSimplified/esimplified-ios-sdk.git", from: "3.0.0")
+    .package(url: "https://github.com/eSimplified/esimplified-ios-sdk.git", from: "4.0.0")
 ],
 targets: [
     .target(
@@ -631,7 +631,7 @@ Returned by `fetchOrdersPage` and `fetchOrdersPageResult`.
 | Property | Type | Meaning |
 |---|---|---|
 | `orders` | `[Order]` | This page of orders |
-| `totalCount` | `Int` | Total across all pages, for a count or a progress indicator |
+| `totalCount` | `Int?` | Total across all pages, for a count or a progress indicator |
 | `hasMore` | `Bool` | Whether another page exists — use it to decide whether to fetch the next offset |
 
 ### `EsimplifiedSDKVersion`
@@ -668,22 +668,22 @@ Every type the SDK returns or accepts, with its Swift properties and the JSON ke
 
 | Property | Type | JSON key |
 |---|---|---|
-| `password_reset` | `Bool` | `password_reset` |
+| `password_reset` | `Bool?` | `password_reset` |
 
 ### `CheckStockResponse`
 
 | Property | Type | JSON key |
 |---|---|---|
-| `stock` | `Bool` | `stock` |
-| `package` | `Package` | `package` |
+| `stock` | `Bool?` | `stock` |
+| `package` | `Package?` | `package` |
 | `promoCode` | `PromoCodeResponse?` | `promo_code` |
 
 ### `CompanyStats`
 
 | Property | Type | JSON key |
 |---|---|---|
-| `reviewCount` | `Int` | `review_count` |
-| `averageRating` | `String` | `average_rating` |
+| `reviewCount` | `Int?` | `review_count` |
+| `averageRating` | `String?` | `average_rating` |
 
 ### `ContentBlock`
 
@@ -700,28 +700,28 @@ Enum.
 
 | Property | Type | JSON key |
 |---|---|---|
-| `language` | `String` | `language` |
+| `language` | `String?` | `language` |
 | `id` | `String?` | `id` |
 | `title` | `String?` | `title` |
 | `description` | `String?` | `description` |
 | `updatedAt` | `String?` | `updatedAt` |
-| `blocks` | `[ContentBlock]` | `blocks` |
-| `children` | `[ContentNode]` | `children` |
+| `blocks` | `[ContentBlock]?` | `blocks` |
+| `children` | `[ContentNode]?` | `children` |
 
 ### `ContentList`
 
 | Property | Type | JSON key |
 |---|---|---|
-| `ordered` | `Bool` | `ordered` |
-| `marker` | `ContentListMarker` | `marker` |
-| `items` | `[ContentListItem]` | `items` |
+| `ordered` | `Bool?` | `ordered` |
+| `marker` | `ContentListMarker?` | `marker` |
+| `items` | `[ContentListItem]?` | `items` |
 
 ### `ContentListItem`
 
 | Property | Type | JSON key |
 |---|---|---|
-| `text` | `String` | `text` |
-| `items` | `[ContentListItem]` | `items` |
+| `text` | `String?` | `text` |
+| `items` | `[ContentListItem]?` | `items` |
 | `ordered` | `Bool?` | `ordered` |
 | `marker` | `ContentListMarker?` | `marker` |
 
@@ -743,19 +743,19 @@ Enum.
 | `title` | `String?` | `title` |
 | `description` | `String?` | `description` |
 | `updatedAt` | `String?` | `updatedAt` |
-| `blocks` | `[ContentBlock]` | `blocks` |
-| `children` | `[ContentNode]` | `children` |
+| `blocks` | `[ContentBlock]?` | `blocks` |
+| `children` | `[ContentNode]?` | `children` |
 
 ### `Country`
 
 | Property | Type | JSON key |
 |---|---|---|
-| `countryName` | `String` | `country_name` |
-| `countryNameSlug` | `String` | `country_name_slug` |
+| `countryName` | `String?` | `country_name` |
+| `countryNameSlug` | `String?` | `country_name_slug` |
 | `countryCode` | `String` | `country_code` |
-| `countryFlag` | `String` | `country_flag` |
-| `countryFlagCss` | `String` | `country_flag_css` |
-| `isRegion` | `Bool` | `is_region` |
+| `countryFlag` | `String?` | `country_flag` |
+| `countryFlagCss` | `String?` | `country_flag_css` |
+| `isRegion` | `Bool?` | `is_region` |
 | `fromPrice` | `String?` | `from_price` |
 | `currency` | `String?` | `currency` |
 | `currencyObject` | `Currency?` | `currency_obj` |
@@ -764,7 +764,7 @@ Enum.
 
 | Property | Type | JSON key |
 |---|---|---|
-| `count` | `Int` | `count` |
+| `count` | `Int?` | `count` |
 | `next` | `String?` | `next` |
 | `previous` | `String?` | `previous` |
 | `countries` | `[Country]` | `results` |
@@ -773,7 +773,7 @@ Enum.
 
 | Property | Type | JSON key |
 |---|---|---|
-| `symbol` | `String` | `symbol` |
+| `symbol` | `String?` | `symbol` |
 | `iso` | `String` | `iso` |
 
 ### `CustomerEmail`
@@ -792,7 +792,7 @@ Enum.
 
 | Property | Type | JSON key |
 |---|---|---|
-| `deleted` | `Bool` | `deleted` |
+| `deleted` | `Bool?` | `deleted` |
 
 ### `DeletePaymentMethodResponse`
 
@@ -805,8 +805,8 @@ Enum.
 | Property | Type | JSON key |
 |---|---|---|
 | `slug` | `String` | `slug` |
-| `name` | `String` | `name` |
-| `language` | `String` | `language` |
+| `name` | `String?` | `name` |
+| `language` | `String?` | `language` |
 | `faqs` | `[Faq]` | `faqs` |
 
 ### `Esim`
@@ -816,20 +816,20 @@ Enum.
 | `iccid` | `String` | `iccid` |
 | `country` | `Country?` | `country` |
 | `orderUUID` | `String?` | `order_uuid` |
-| `androidSha` | `Bool` | `android_sha` |
-| `archived` | `Bool` | `archived` |
+| `androidSha` | `Bool?` | `android_sha` |
+| `archived` | `Bool?` | `archived` |
 | `orderNumber` | `String?` | `order_number` |
-| `assignedDate` | `String` | `assigned_date` |
+| `assignedDate` | `String?` | `assigned_date` |
 | `packageDetails` | `[PackageDetail]?` | `package_details` |
-| `dataUsageRemainingBytes` | `Int` | `data_usage_remaining_bytes` |
-| `dataUsageRemainingGigabytes` | `Double` | `data_usage_remaining_gigabytes` |
+| `dataUsageRemainingBytes` | `Int?` | `data_usage_remaining_bytes` |
+| `dataUsageRemainingGigabytes` | `Double?` | `data_usage_remaining_gigabytes` |
 | `dateActivatedEpoch` | `Int?` | `date_activated_epoch` |
 | `dateExpiryEpoch` | `Int?` | `date_expiry_epoch` |
 | `daysLeftToExpiry` | `Int?` | `days_left_to_expiry` |
 | `profile` | `EsimProfile?` | `profile` |
 | `esimName` | `String?` | `esim_name` |
-| `autoTopUp` | `Bool` | `auto_top_up` |
-| `isPrimary` | `Bool` | `is_primary` |
+| `autoTopUp` | `Bool?` | `auto_top_up` |
+| `isPrimary` | `Bool?` | `is_primary` |
 | `isUniversal` | `Bool` | `is_universal` |
 | `smDpAddress` | `String?` | `sm_dp_address` |
 | `activationCode` | `String?` | `activation_code` |
@@ -841,12 +841,12 @@ Enum.
 | Property | Type | JSON key |
 |---|---|---|
 | `iccid` | `String` | `iccid` |
-| `country` | `String` | `country` |
-| `matchingID` | `String` | `matching_id` |
-| `androidSha` | `Bool` | `android_sha` |
-| `smDpAddress` | `String` | `sm_dp_address` |
-| `assignedDate` | `String` | `assigned_date` |
-| `premium` | `Bool` | `premium` |
+| `country` | `String?` | `country` |
+| `matchingID` | `String?` | `matching_id` |
+| `androidSha` | `Bool?` | `android_sha` |
+| `smDpAddress` | `String?` | `sm_dp_address` |
+| `assignedDate` | `String?` | `assigned_date` |
+| `premium` | `Bool?` | `premium` |
 | `esimName` | `String?` | `esim_name` |
 | `isUniversal` | `Bool` | `is_universal` |
 
@@ -865,15 +865,15 @@ Enum.
 
 | Property | Type | JSON key |
 |---|---|---|
-| `state` | `String` | `state` |
-| `lastOperationDate` | `Int` | `last_operation_date` |
+| `state` | `String?` | `state` |
+| `lastOperationDate` | `Int?` | `last_operation_date` |
 | `activationCode` | `String?` | `activation_code` |
 | `reuseRemainingCount` | `Int?` | `reuse_remaining_count` |
-| `reuseEnabled` | `Bool` | `reuse_enabled` |
-| `ccRequired` | `Bool` | `cc_required` |
+| `reuseEnabled` | `Bool?` | `reuse_enabled` |
+| `ccRequired` | `Bool?` | `cc_required` |
 | `releaseDate` | `Int?` | `release_date` |
-| `stateMessage` | `String` | `state_message` |
-| `lastOperationDateUTC` | `String` | `last_operation_date_utc` |
+| `stateMessage` | `String?` | `state_message` |
+| `lastOperationDateUTC` | `String?` | `last_operation_date_utc` |
 | `releaseDateUTC` | `String?` | `release_date_utc` |
 
 ### `EsimStatus`
@@ -894,7 +894,7 @@ Enum.
 
 | Property | Type | JSON key |
 |---|---|---|
-| `count` | `Int` | `count` |
+| `count` | `Int?` | `count` |
 | `next` | `String?` | `next` |
 | `previous` | `String?` | `previous` |
 | `esims` | `[Esim]` | `results` |
@@ -903,30 +903,30 @@ Enum.
 
 | Property | Type | JSON key |
 |---|---|---|
-| `question` | `String` | `question` |
-| `answer` | `String` | `answer` |
+| `question` | `String?` | `question` |
+| `answer` | `String?` | `answer` |
 
 ### `ForgotPasswordResponse`
 
 | Property | Type | JSON key |
 |---|---|---|
-| `email` | `String` | `email` |
-| `detail` | `String` | `detail` |
+| `email` | `String?` | `email` |
+| `detail` | `String?` | `detail` |
 | `customerID` | `String?` | `customer_id` |
 
 ### `KredsLoyaltyBalanceResponse`
 
 | Property | Type | JSON key |
 |---|---|---|
-| `totalLoyaltyPoints` | `Int` | `total_loyalty_points` |
-| `totalLoyaltyPointsDetail` | `LoyaltyPointsDetail` | `total_loyalty_points_detail` |
+| `totalLoyaltyPoints` | `Int?` | `total_loyalty_points` |
+| `totalLoyaltyPointsDetail` | `LoyaltyPointsDetail?` | `total_loyalty_points_detail` |
 
 ### `KredsQuoteNotice`
 
 | Property | Type | JSON key |
 |---|---|---|
-| `code` | `String` | `code` |
-| `message` | `String` | `message` |
+| `code` | `String?` | `code` |
+| `message` | `String?` | `message` |
 
 ### `KredsQuoteOrderCurrency`
 
@@ -937,7 +937,7 @@ Enum.
 | `packageDiscount` | `String?` | `package_discount` |
 | `promoDiscount` | `String?` | `promo_discount` |
 | `pointsApplied` | `String?` | `points_applied` |
-| `total` | `String` | `total` |
+| `total` | `String?` | `total` |
 | `currency` | `Currency?` | `currency` |
 
 ### `KredsQuotePoints`
@@ -954,16 +954,16 @@ Enum.
 
 | Property | Type | JSON key |
 |---|---|---|
-| `total` | `String` | `total` |
-| `currency` | `Currency` | `currency` |
+| `total` | `String?` | `total` |
+| `currency` | `Currency?` | `currency` |
 
 ### `KredsQuotePricing`
 
 | Property | Type | JSON key |
 |---|---|---|
-| `orderCurrency` | `KredsQuoteOrderCurrency` | `order_currency` |
-| `usd` | `KredsQuoteUsdPricing` | `usd` |
-| `preferredCurrency` | `KredsQuotePreferredPricing` | `preferred_currency` |
+| `orderCurrency` | `KredsQuoteOrderCurrency?` | `order_currency` |
+| `usd` | `KredsQuoteUsdPricing?` | `usd` |
+| `preferredCurrency` | `KredsQuotePreferredPricing?` | `preferred_currency` |
 
 ### `KredsQuoteRequest`
 
@@ -979,8 +979,8 @@ Enum.
 | `packageTypeID` | `Int?` | `package_type_id` |
 | `currency` | `Currency?` | `currency` |
 | `preferredCurrency` | `Currency?` | `preferred_currency` |
-| `pricing` | `KredsQuotePricing` | `pricing` |
-| `points` | `KredsQuotePoints` | `points` |
+| `pricing` | `KredsQuotePricing?` | `pricing` |
+| `points` | `KredsQuotePoints?` | `points` |
 | `notices` | `[KredsQuoteNotice]?` | `notices` |
 
 ### `KredsQuoteUsdPricing`
@@ -991,15 +991,15 @@ Enum.
 | `packageDiscount` | `String?` | `package_discount` |
 | `promoDiscount` | `String?` | `promo_discount` |
 | `pointsApplied` | `String?` | `points_applied` |
-| `total` | `String` | `total` |
-| `currency` | `Currency` | `currency` |
+| `total` | `String?` | `total` |
+| `currency` | `Currency?` | `currency` |
 
 ### `KredsQuoteValue`
 
 | Property | Type | JSON key |
 |---|---|---|
-| `amount` | `String` | `amount` |
-| `currency` | `Currency` | `currency` |
+| `amount` | `String?` | `amount` |
+| `currency` | `Currency?` | `currency` |
 
 ### `Localization`
 
@@ -1037,15 +1037,15 @@ Enum.
 | `amount` | `String` | `amount` |
 | `amountLocalCurrency` | `String?` | `amount_local_currency` |
 | `amountLocalCurrencyCents` | `Int?` | `amount_local_currency_cents` |
-| `currency` | `Currency` | `currency` |
+| `currency` | `Currency?` | `currency` |
 | `original` | `LoyaltyPointsOriginal?` | `original` |
 
 ### `LoyaltyPointsOriginal`
 
 | Property | Type | JSON key |
 |---|---|---|
-| `amountUSD` | `String` | `amount_usd` |
-| `currency` | `Currency` | `currency` |
+| `amountUSD` | `String?` | `amount_usd` |
+| `currency` | `Currency?` | `currency` |
 
 ### `LoyaltyProvider`
 
@@ -1060,13 +1060,13 @@ Enum.
 
 | Property | Type | JSON key |
 |---|---|---|
-| `elected` | `Bool` | `elected` |
+| `elected` | `Bool?` | `elected` |
 
 ### `MokafaaEnrollment`
 
 | Property | Type | JSON key |
 |---|---|---|
-| `state` | `MokafaaEnrollmentState` | `state` |
+| `state` | `MokafaaEnrollmentState?` | `state` |
 | `sessionExpiresAt` | `String?` | `session_expires_at` |
 
 ### `MokafaaEnrollmentState`
@@ -1092,8 +1092,8 @@ Enum.
 
 | Property | Type | JSON key |
 |---|---|---|
-| `sessionId` | `String` | `session_id` |
-| `expiresAt` | `String` | `expires_at` |
+| `sessionId` | `String?` | `session_id` |
+| `expiresAt` | `String?` | `expires_at` |
 | `maskedPhoneNumber` | `String?` | `masked_phone_number` |
 
 ### `MokafaaOtpPurpose`
@@ -1128,7 +1128,7 @@ Enum.
 
 | Property | Type | JSON key |
 |---|---|---|
-| `status` | `MokafaaOtpStatus` | `status` |
+| `status` | `MokafaaOtpStatus?` | `status` |
 | `pointsRedeemed` | `Int?` | `points_redeemed` |
 | `pointsBalance` | `Int?` | `points_balance` |
 
@@ -1137,31 +1137,31 @@ Enum.
 | Property | Type | JSON key |
 |---|---|---|
 | `type` | `String` | `type` |
-| `enabled` | `Bool` | `enabled` |
+| `enabled` | `Bool?` | `enabled` |
 
 ### `Order`
 
 | Property | Type | JSON key |
 |---|---|---|
-| `user` | `String` | `user` |
-| `esim` | `EsimInfo` | `esim` |
-| `orderNumber` | `Int` | `order_number` |
+| `user` | `String?` | `user` |
+| `esim` | `EsimInfo?` | `esim` |
+| `orderNumber` | `Int?` | `order_number` |
 | `orderUUID` | `String` | `order_uuid` |
-| `orderType` | `String` | `order_type` |
-| `packageID` | `String` | `package_id` |
-| `finalPrice` | `String` | `final_price` |
-| `conversionTracked` | `Bool` | `conversion_tracked` |
-| `packageName` | `String` | `package_name` |
-| `purchaseDate` | `String` | `purchase_date` |
-| `purchasePrice` | `String` | `purchase_price` |
-| `discountCode` | `String` | `discount_code` |
-| `discountAmount` | `String` | `discount_amount` |
-| `purchaseCurrency` | `String` | `purchase_currency` |
-| `purchaseCurrencyObject` | `Currency` | `purchase_currency_obj` |
-| `paymentMethod` | `PaymentMethod` | `payment_method` |
+| `orderType` | `String?` | `order_type` |
+| `packageID` | `String?` | `package_id` |
+| `finalPrice` | `String?` | `final_price` |
+| `conversionTracked` | `Bool?` | `conversion_tracked` |
+| `packageName` | `String?` | `package_name` |
+| `purchaseDate` | `String?` | `purchase_date` |
+| `purchasePrice` | `String?` | `purchase_price` |
+| `discountCode` | `String?` | `discount_code` |
+| `discountAmount` | `String?` | `discount_amount` |
+| `purchaseCurrency` | `String?` | `purchase_currency` |
+| `purchaseCurrencyObject` | `Currency?` | `purchase_currency_obj` |
+| `paymentMethod` | `PaymentMethod?` | `payment_method` |
 | `purchaseCountry` | `PurchaseCountry?` | `purchase_country` |
-| `packageTypeID` | `Int` | `package_type_id` |
-| `paymentStatus` | `String` | `payment_status` |
+| `packageTypeID` | `Int?` | `package_type_id` |
+| `paymentStatus` | `String?` | `payment_status` |
 | `country` | `Country?` | `country` |
 | `loyaltyPointsEarned` | `LoyaltyPointsDetail?` | `points_earned` |
 | `loyaltyPointsSpent` | `LoyaltyPointsDetail?` | `points_spent` |
@@ -1178,26 +1178,26 @@ Enum.
 | `countryCode` | `String?` | `country_code` |
 | `country` | `Country?` | `country` |
 | `orderNumber` | `Int` | `order_number` |
-| `orderType` | `String` | `order_type` |
-| `orderDate` | `String` | `order_date` |
-| `orderStatus` | `String` | `order_status` |
+| `orderType` | `String?` | `order_type` |
+| `orderDate` | `String?` | `order_date` |
+| `orderStatus` | `String?` | `order_status` |
 | `paymentStatus` | `String?` | `payment_status` |
-| `purchasePrice` | `String` | `purchase_price` |
+| `purchasePrice` | `String?` | `purchase_price` |
 | `transactionId` | `String?` | `transaction_id` |
-| `purchaseCurrency` | `String` | `purchase_currency` |
-| `purchaseCurrencyObject` | `Currency` | `purchase_currency_obj` |
-| `packageName` | `String` | `package_name` |
-| `packageTypeId` | `Int` | `package_type_id` |
-| `packageDataSize` | `Double` | `package_data_size` |
-| `packageValidity` | `Int` | `package_validity` |
-| `discountAmount` | `String` | `discount_amount` |
-| `finalPrice` | `String` | `final_price` |
-| `discountCode` | `String` | `discount_code` |
-| `customerId` | `String` | `customer_id` |
-| `conversionTracked` | `Bool` | `conversion_tracked` |
+| `purchaseCurrency` | `String?` | `purchase_currency` |
+| `purchaseCurrencyObject` | `Currency?` | `purchase_currency_obj` |
+| `packageName` | `String?` | `package_name` |
+| `packageTypeId` | `Int?` | `package_type_id` |
+| `packageDataSize` | `Double?` | `package_data_size` |
+| `packageValidity` | `Int?` | `package_validity` |
+| `discountAmount` | `String?` | `discount_amount` |
+| `finalPrice` | `String?` | `final_price` |
+| `discountCode` | `String?` | `discount_code` |
+| `customerId` | `String?` | `customer_id` |
+| `conversionTracked` | `Bool?` | `conversion_tracked` |
 | `passwordResetEncoded` | `String?` | `password_reset_encoded` |
-| `paymentMethod` | `PaymentMethod` | `payment_method` |
-| `package` | `Package` | `package` |
+| `paymentMethod` | `PaymentMethod?` | `payment_method` |
+| `package` | `Package?` | `package` |
 | `qrCodeImageBase64` | `String?` | `qr_code_image_base64` |
 | `profile` | `EsimProfile?` | `profile` |
 | `loyaltyPointsEarned` | `LoyaltyPointsDetail?` | `points_earned` |
@@ -1219,7 +1219,7 @@ Enum returned by `awaitSettlement`.
 
 | Property | Type | JSON key |
 |---|---|---|
-| `count` | `Int` | `count` |
+| `count` | `Int?` | `count` |
 | `next` | `String?` | `next` |
 | `previous` | `String?` | `previous` |
 | `orders` | `[Order]` | `results` |
@@ -1228,25 +1228,25 @@ Enum returned by `awaitSettlement`.
 
 | Property | Type | JSON key |
 |---|---|---|
-| `name` | `String` | `name` |
-| `price` | `String` | `price` |
+| `name` | `String?` | `name` |
+| `price` | `String?` | `price` |
 | `convertedPrice` | `Double?` | `converted_price` |
-| `dataGB` | `String` | `data_GB` |
-| `country` | `Country` | `country` |
+| `dataGB` | `String?` | `data_GB` |
+| `country` | `Country?` | `country` |
 | `network` | `[String]?` | `network` |
-| `currency` | `String` | `currency` |
-| `currencyObject` | `Currency` | `currency_obj` |
-| `planType` | `String` | `plan_type` |
-| `kycDisplay` | `String` | `kyc_display` |
-| `packageSlug` | `String` | `package_slug` |
-| `validityDays` | `Int` | `validity_days` |
-| `validityDaysDisplay` | `String` | `validity_days_display` |
+| `currency` | `String?` | `currency` |
+| `currencyObject` | `Currency?` | `currency_obj` |
+| `planType` | `String?` | `plan_type` |
+| `kycDisplay` | `String?` | `kyc_display` |
+| `packageSlug` | `String?` | `package_slug` |
+| `validityDays` | `Int?` | `validity_days` |
+| `validityDaysDisplay` | `String?` | `validity_days_display` |
 | `packageTypeID` | `Int` | `package_type_id` |
-| `bestConnectivity` | `String` | `best_connectivity` |
-| `activationPolicy` | `String` | `activation_policy` |
+| `bestConnectivity` | `String?` | `best_connectivity` |
+| `activationPolicy` | `String?` | `activation_policy` |
 | `supportedCountries` | `[SupportedCountry]?` | `supported_countries` |
-| `nameAdditionalText` | `String` | `name_additional_text` |
-| `discountLabel` | `String` | `discount_label` |
+| `nameAdditionalText` | `String?` | `name_additional_text` |
+| `discountLabel` | `String?` | `discount_label` |
 | `discountedPrice` | `String?` | `discounted_price` |
 | `discountPercentage` | `String?` | `discount_percentage` |
 | `earnPercentage` | `Double?` | `earn_percentage` |
@@ -1258,31 +1258,31 @@ Enum returned by `awaitSettlement`.
 
 | Property | Type | JSON key |
 |---|---|---|
-| `status` | `String` | `status` |
-| `dateCreatedEpoch` | `Int` | `date_created_epoch` |
-| `windowActivationStartEpoch` | `Int` | `window_activation_start_epoch` |
-| `windowActivationEndEpoch` | `Int` | `window_activation_end_epoch` |
-| `voiceUsageRemainingSeconds` | `Int` | `voice_usage_remaining_seconds` |
-| `smsUsageRemainingNums` | `Int` | `sms_usage_remaining_nums` |
-| `timeAllowanceSeconds` | `Int` | `time_allowance_seconds` |
-| `timeAllowanceDays` | `Int` | `time_allowance_days` |
+| `status` | `String?` | `status` |
+| `dateCreatedEpoch` | `Int?` | `date_created_epoch` |
+| `windowActivationStartEpoch` | `Int?` | `window_activation_start_epoch` |
+| `windowActivationEndEpoch` | `Int?` | `window_activation_end_epoch` |
+| `voiceUsageRemainingSeconds` | `Int?` | `voice_usage_remaining_seconds` |
+| `smsUsageRemainingNums` | `Int?` | `sms_usage_remaining_nums` |
+| `timeAllowanceSeconds` | `Int?` | `time_allowance_seconds` |
+| `timeAllowanceDays` | `Int?` | `time_allowance_days` |
 | `packageCountryName` | `String?` | `package_country_name` |
 | `packageCountryCode` | `String?` | `package_country_code` |
-| `packageTypeID` | `Int` | `package_type_id` |
+| `packageTypeID` | `Int?` | `package_type_id` |
 | `dateExpiryEpoch` | `Int?` | `date_expiry_epoch` |
 | `dateTerminatedEpoch` | `Int?` | `date_terminated_epoch` |
 | `dateActivatedEpoch` | `Int?` | `date_activated_epoch` |
-| `dataAllowanceBytes` | `Int` | `data_allowance_bytes` |
-| `dataUsageRemainingBytes` | `Int` | `data_usage_remaining_bytes` |
-| `dataAllowanceGigabytes` | `Int` | `data_allowance_gigabytes` |
+| `dataAllowanceBytes` | `Int?` | `data_allowance_bytes` |
+| `dataUsageRemainingBytes` | `Int?` | `data_usage_remaining_bytes` |
+| `dataAllowanceGigabytes` | `Int?` | `data_allowance_gigabytes` |
 | `dataUsedBytes` | `Int?` | `data_usage_bytes` |
-| `statusMessage` | `String` | `status_message` |
+| `statusMessage` | `String?` | `status_message` |
 
 ### `PackageResponse`
 
 | Property | Type | JSON key |
 |---|---|---|
-| `count` | `Int` | `count` |
+| `count` | `Int?` | `count` |
 | `next` | `String?` | `next` |
 | `previous` | `String?` | `previous` |
 | `promoCode` | `PromoCodeResponse?` | `promo_code` |
@@ -1354,7 +1354,7 @@ Stripe cannot confirm a SetupIntent without a publishable key, and the SDK does 
 
 | Property | Type | JSON key |
 |---|---|---|
-| `detail` | `String` | `detail` |
+| `detail` | `String?` | `detail` |
 | `paymentData` | `PaymentData` | `data` |
 
 ### `PhoneOtpChannel`
@@ -1372,15 +1372,15 @@ Stripe cannot confirm a SetupIntent without a publishable key, and the SDK does 
 
 | Property | Type | JSON key |
 |---|---|---|
-| `phoneNumber` | `String` | `phone_number` |
-| `channel` | `PhoneOtpChannel` | `channel` |
+| `phoneNumber` | `String?` | `phone_number` |
+| `channel` | `PhoneOtpChannel?` | `channel` |
 
 ### `PhoneOtpVerifyResponse`
 
 | Property | Type | JSON key |
 |---|---|---|
-| `phoneNumber` | `String` | `phone_number` |
-| `phoneVerified` | `Bool` | `phone_verified` |
+| `phoneNumber` | `String?` | `phone_number` |
+| `phoneVerified` | `Bool?` | `phone_verified` |
 
 ### `Promo`
 
@@ -1416,10 +1416,10 @@ Stripe cannot confirm a SetupIntent without a publishable key, and the SDK does 
 
 | Property | Type | JSON key |
 |---|---|---|
-| `isValid` | `Bool` | `valid` |
-| `discountCode` | `String` | `discount_code` |
-| `discountPercentage` | `Double` | `discount_percentage` |
-| `detail` | `String` | `detail` |
+| `isValid` | `Bool?` | `valid` |
+| `discountCode` | `String?` | `discount_code` |
+| `discountPercentage` | `Double?` | `discount_percentage` |
+| `detail` | `String?` | `detail` |
 | `productType` | `String?` | `product_type` |
 
 ### `PurchaseCountry`
@@ -1427,10 +1427,10 @@ Stripe cannot confirm a SetupIntent without a publishable key, and the SDK does 
 | Property | Type | JSON key |
 |---|---|---|
 | `iso` | `String` | `iso` |
-| `name` | `String` | `name` |
-| `iso3` | `String` | `iso3` |
-| `flag` | `String` | `flag` |
-| `isRegion` | `Bool` | `is_region` |
+| `name` | `String?` | `name` |
+| `iso3` | `String?` | `iso3` |
+| `flag` | `String?` | `flag` |
+| `isRegion` | `Bool?` | `is_region` |
 
 ### `Ratings`
 
@@ -1466,8 +1466,8 @@ Stripe cannot confirm a SetupIntent without a publishable key, and the SDK does 
 | Property | Type | JSON key |
 |---|---|---|
 | `message` | `String?` | `message` |
-| `success` | `Bool` | `success` |
-| `email` | `String` | `email` |
+| `success` | `Bool?` | `success` |
+| `email` | `String?` | `email` |
 | `referralCode` | `String?` | `referral_code` |
 | `customerId` | `String?` | `customer_id` |
 | `mokafaa` | `MokafaaElection?` | `mokafaa` |
@@ -1477,7 +1477,7 @@ Stripe cannot confirm a SetupIntent without a publishable key, and the SDK does 
 | Property | Type | JSON key |
 |---|---|---|
 | `countryCode` | `String` | `country_code` |
-| `restrictionType` | `RestrictionType` | `restriction_type` |
+| `restrictionType` | `RestrictionType?` | `restriction_type` |
 | `restrictedFor` | `[RestrictedFor]?` | `restricted_for` |
 
 ### `RestrictedFor`
@@ -1485,7 +1485,7 @@ Stripe cannot confirm a SetupIntent without a publishable key, and the SDK does 
 | Property | Type | JSON key |
 |---|---|---|
 | `countryCode` | `String` | `country_code` |
-| `countryName` | `String` | `country_name` |
+| `countryName` | `String?` | `country_name` |
 
 ### `RestrictionType`
 
@@ -1525,8 +1525,8 @@ Enum. Matched ignoring case, so `global_esim` and `GLOBAL_ESIM` are both `global
 | Property | Type | JSON key |
 |---|---|---|
 | `paymentMethodID` | `String` | `payment_method_id` |
-| `cardBrand` | `String` | `card_brand` |
-| `cardLast4` | `String` | `card_last4` |
+| `cardBrand` | `String?` | `card_brand` |
+| `cardLast4` | `String?` | `card_last4` |
 | `cardExpMonth` | `Int?` | `card_exp_month` |
 | `cardExpYear` | `Int?` | `card_exp_year` |
 
@@ -1574,7 +1574,7 @@ Enum. Matched ignoring case, so `global_esim` and `GLOBAL_ESIM` are both `global
 
 | Property | Type | JSON key |
 |---|---|---|
-| `countryName` | `String` | `country_name` |
+| `countryName` | `String?` | `country_name` |
 | `countryCode` | `String` | `country_code` |
 
 ### `SupportedCurrency`
@@ -1604,7 +1604,7 @@ Enum. Matched ignoring case, so `global_esim` and `GLOBAL_ESIM` are both `global
 
 | Property | Type | JSON key |
 |---|---|---|
-| `url` | `String` | `url` |
+| `url` | `String?` | `url` |
 | `accent` | `String?` | `accent` |
 
 ### `ThemePage`
@@ -1619,8 +1619,8 @@ Enum. Matched ignoring case, so `global_esim` and `GLOBAL_ESIM` are both `global
 
 | Property | Type | JSON key |
 |---|---|---|
-| `detail` | `String` | `detail` |
-| `conversionTracked` | `Bool` | `conversion_tracked` |
+| `detail` | `String?` | `detail` |
+| `conversionTracked` | `Bool?` | `conversion_tracked` |
 
 ### `TransactionType`
 
@@ -1652,7 +1652,7 @@ Enum.
 
 | Property | Type | JSON key |
 |---|---|---|
-| `updated` | `Bool` | `updated` |
+| `updated` | `Bool?` | `updated` |
 | `customer` | `User?` | `customer` |
 
 ### `UpdateEsimResponse`
@@ -1710,15 +1710,15 @@ Enum.
 
 | Property | Type | JSON key |
 |---|---|---|
-| `email` | `String` | `email` |
-| `email_verified` | `Bool` | `email_verified` |
+| `email` | `String?` | `email` |
+| `email_verified` | `Bool?` | `email_verified` |
 
 ### `VisaRewardResponse`
 
 | Property | Type | JSON key |
 |---|---|---|
 | `created` | `Bool?` | `created` |
-| `token` | `String` | `token` |
+| `token` | `String?` | `token` |
 | `iframeURL` | `String?` | `iframe_url` |
 | `correlationId` | `String?` | `correlation_id` |
 | `aliasId` | `String?` | `alias_id` |
@@ -1729,7 +1729,7 @@ Enum.
 
 | Property | Type | JSON key |
 |---|---|---|
-| `eligible` | `Bool` | `eligible` |
+| `eligible` | `Bool?` | `eligible` |
 | `usedCount` | `Int?` | `used_count` |
 | `rewardType` | `RewardType?` | `reward_type` |
 | `rewardTypeValue` | `String?` | `reward_type`, exactly as the backend sent it; echo this back when redeeming |
@@ -1750,7 +1750,7 @@ Enum.
 
 | Property | Type | JSON key |
 |---|---|---|
-| `redeemed` | `Bool` | `redeemed` |
+| `redeemed` | `Bool?` | `redeemed` |
 | `redirectUrl` | `String?` | `redirect_url` |
 
 ### `GiftCardPreviewRequest`
@@ -1764,7 +1764,7 @@ Enum.
 | Property | Type | JSON key |
 |---|---|---|
 | `packageTypeId` | `Int` | `package_type_id` |
-| `name` | `String` | `name` |
+| `name` | `String?` | `name` |
 | `country` | `String?` | `country` |
 | `data` | `String?` | `data` |
 | `validityDays` | `Int?` | `validity_days` |
@@ -1773,7 +1773,7 @@ Enum.
 
 | Property | Type | JSON key |
 |---|---|---|
-| `package` | `GiftCardPackage` | `package` |
+| `package` | `GiftCardPackage?` | `package` |
 
 ### `GiftCardRedeemRequest`
 

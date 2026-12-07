@@ -10,10 +10,10 @@ import Foundation
 // MARK: Update Customer Response
 
 public struct UpdateCustomerResponse: Codable {
-    public var updated: Bool = false
+    public var updated: Bool?
     public var customer: User? = User()
 
-    public init(updated: Bool = false, customer: User? = User()) {
+    public init(updated: Bool? = nil, customer: User? = User()) {
         self.updated = updated
         self.customer = customer
     }

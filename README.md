@@ -40,7 +40,7 @@ Add via Swift Package Manager in Xcode:
 
 1. **File → Add Package Dependencies**
 2. Enter: `https://github.com/eSimplified/esimplified-ios-sdk.git`
-3. Select version rule: **Up to Next Major Version** from `3.0.0`
+3. Select version rule: **Up to Next Major Version** from `4.0.0`
 
 This resolves to the newest 2.x release, so the instructions never go stale. The badge above links to the release you will get.
 
@@ -48,7 +48,7 @@ Or add to your `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/eSimplified/esimplified-ios-sdk.git", from: "3.0.0")
+    .package(url: "https://github.com/eSimplified/esimplified-ios-sdk.git", from: "4.0.0")
 ]
 ```
 

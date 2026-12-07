@@ -10,22 +10,22 @@ import Foundation
 
 public struct ContentDocument: Codable, Hashable, Sendable {
 
-    public let language: String
+    public let language: String?
     public let id: String?
     public let title: String?
     public let description: String?
     public let updatedAt: String?
-    public let blocks: [ContentBlock]
-    public let children: [ContentNode]
+    public let blocks: [ContentBlock]?
+    public let children: [ContentNode]?
 
     public init(
-        language: String,
+        language: String? = nil,
         id: String? = nil,
         title: String? = nil,
         description: String? = nil,
         updatedAt: String? = nil,
-        blocks: [ContentBlock] = [],
-        children: [ContentNode] = []
+        blocks: [ContentBlock]? = [],
+        children: [ContentNode]? = []
     ) {
         self.language = language
         self.id = id
@@ -45,16 +45,16 @@ public struct ContentNode: Codable, Hashable, Sendable {
     public let title: String?
     public let description: String?
     public let updatedAt: String?
-    public let blocks: [ContentBlock]
-    public let children: [ContentNode]
+    public let blocks: [ContentBlock]?
+    public let children: [ContentNode]?
 
     public init(
         id: String? = nil,
         title: String? = nil,
         description: String? = nil,
         updatedAt: String? = nil,
-        blocks: [ContentBlock] = [],
-        children: [ContentNode] = []
+        blocks: [ContentBlock]? = [],
+        children: [ContentNode]? = []
     ) {
         self.id = id
         self.title = title
@@ -114,11 +114,11 @@ public enum ContentBlock: Codable, Hashable, Sendable {
 
 public struct ContentList: Codable, Hashable, Sendable {
 
-    public let ordered: Bool
-    public let marker: ContentListMarker
-    public let items: [ContentListItem]
+    public let ordered: Bool?
+    public let marker: ContentListMarker?
+    public let items: [ContentListItem]?
 
-    public init(ordered: Bool, marker: ContentListMarker, items: [ContentListItem]) {
+    public init(ordered: Bool? = nil, marker: ContentListMarker? = nil, items: [ContentListItem]? = nil) {
         self.ordered = ordered
         self.marker = marker
         self.items = items
@@ -142,14 +142,14 @@ public enum ContentListMarker: String, Codable, Hashable, Sendable {
 
 public struct ContentListItem: Codable, Hashable, Sendable {
 
-    public let text: String
-    public let items: [ContentListItem]
+    public let text: String?
+    public let items: [ContentListItem]?
     public let ordered: Bool?
     public let marker: ContentListMarker?
 
     public init(
-        text: String,
-        items: [ContentListItem] = [],
+        text: String? = nil,
+        items: [ContentListItem]? = [],
         ordered: Bool? = nil,
         marker: ContentListMarker? = nil
     ) {

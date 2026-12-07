@@ -11,9 +11,9 @@ import Foundation
 
 public struct NotificationSettings: Codable {
     public let type: String
-    public let enabled: Bool
+    public let enabled: Bool?
 
-    public init(type: String, enabled: Bool) {
+    public init(type: String, enabled: Bool? = nil) {
         self.type = type
         self.enabled = enabled
     }

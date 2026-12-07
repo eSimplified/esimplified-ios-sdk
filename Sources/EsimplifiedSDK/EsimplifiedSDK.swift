@@ -5,7 +5,7 @@
 //
 
 public enum EsimplifiedSDKVersion {
-    public static let version = "3.0.0"
+    public static let version = "4.0.0"
 }
 
 public final class EsimplifiedSdk {

@@ -10,13 +10,13 @@ import Foundation
 // MARK: Package Response
 
 public struct PackageResponse: Codable {
-    public let count: Int
+    public let count: Int?
     public let next: String?
     public let previous: String?
     public let promoCode: PromoCodeResponse?
     public let packages: [Package]
 
-    public init(count: Int, next: String? = nil, previous: String? = nil, promoCode: PromoCodeResponse? = nil, packages: [Package]) {
+    public init(count: Int? = nil, next: String? = nil, previous: String? = nil, promoCode: PromoCodeResponse? = nil, packages: [Package]) {
         self.count = count
         self.next = next
         self.previous = previous
@@ -34,25 +34,25 @@ public struct PackageResponse: Codable {
 // MARK: Package Model
 
 public struct Package: Codable, Hashable {
-    public let name: String
-    public let price: String
+    public let name: String?
+    public let price: String?
     public let convertedPrice: Double?
-    public let dataGB: String
-    public let country: Country
+    public let dataGB: String?
+    public let country: Country?
     public let network: [String]?
-    public let currency: String
-    public let currencyObject: Currency
-    public let planType: String
-    public let kycDisplay: String
-    public let packageSlug: String
-    public let validityDays: Int
-    public let validityDaysDisplay: String
+    public let currency: String?
+    public let currencyObject: Currency?
+    public let planType: String?
+    public let kycDisplay: String?
+    public let packageSlug: String?
+    public let validityDays: Int?
+    public let validityDaysDisplay: String?
     public let packageTypeID: Int
-    public let bestConnectivity: String
-    public let activationPolicy: String
+    public let bestConnectivity: String?
+    public let activationPolicy: String?
     public let supportedCountries: [SupportedCountry]?
-    public let nameAdditionalText: String
-    public let discountLabel: String
+    public let nameAdditionalText: String?
+    public let discountLabel: String?
     public let discountedPrice: String?
     public let discountPercentage: String?
     public let earnPercentage: Double?
@@ -64,12 +64,13 @@ public struct Package: Codable, Hashable {
         discountedPrice != nil
     }
 
-    public var formattedDataAndValidity: String {
-        name.formattedPackageName
+    public var formattedDataAndValidity: String? {
+        name?.formattedPackageName
     }
 
-    public var formattedData: String {
-        hasUnlimitedPackage ? "Unlimited" : "\((dataGB.dropLast(3))) GB"
+    public var formattedData: String? {
+        guard let dataGB else { return nil }
+        return hasUnlimitedPackage ? "Unlimited" : "\((dataGB.dropLast(3))) GB"
     }
 
     public var hasUnlimitedPackage: Bool {
@@ -101,25 +102,25 @@ public struct Package: Codable, Hashable {
     }
 
     public init(
-        name: String,
-        price: String,
+        name: String? = nil,
+        price: String? = nil,
         convertedPrice: Double? = nil,
-        dataGB: String,
-        country: Country,
+        dataGB: String? = nil,
+        country: Country? = nil,
         network: [String]? = nil,
-        currency: String,
-        currencyObject: Currency,
-        planType: String,
-        kycDisplay: String,
-        packageSlug: String,
-        validityDays: Int,
-        validityDaysDisplay: String,
+        currency: String? = nil,
+        currencyObject: Currency? = nil,
+        planType: String? = nil,
+        kycDisplay: String? = nil,
+        packageSlug: String? = nil,
+        validityDays: Int? = nil,
+        validityDaysDisplay: String? = nil,
         packageTypeID: Int,
-        bestConnectivity: String,
-        activationPolicy: String,
+        bestConnectivity: String? = nil,
+        activationPolicy: String? = nil,
         supportedCountries: [SupportedCountry]? = nil,
-        nameAdditionalText: String = "",
-        discountLabel: String = "",
+        nameAdditionalText: String? = "",
+        discountLabel: String? = "",
         discountedPrice: String? = nil,
         discountPercentage: String? = nil,
         earnPercentage: Double? = nil,
@@ -156,24 +157,24 @@ public struct Package: Codable, Hashable {
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        name = try container.decode(String.self, forKey: .name)
-        price = try container.decode(String.self, forKey: .price)
+        name = try container.decodeIfPresent(String.self, forKey: .name)
+        price = try container.decodeIfPresent(String.self, forKey: .price)
         convertedPrice = try container.decodeIfPresent(Double.self, forKey: .convertedPrice)
-        dataGB = try container.decode(String.self, forKey: .dataGB)
+        dataGB = try container.decodeIfPresent(String.self, forKey: .dataGB)
         network = try container.decodeIfPresent([String].self, forKey: .network)
-        currency = try container.decode(String.self, forKey: .currency)
-        currencyObject = try container.decode(Currency.self, forKey: .currencyObject)
-        planType = try container.decode(String.self, forKey: .planType)
-        kycDisplay = try container.decode(String.self, forKey: .kycDisplay)
-        packageSlug = try container.decode(String.self, forKey: .packageSlug)
-        validityDays = try container.decode(Int.self, forKey: .validityDays)
-        validityDaysDisplay = try container.decode(String.self, forKey: .validityDaysDisplay)
+        currency = try container.decodeIfPresent(String.self, forKey: .currency)
+        currencyObject = try container.decodeIfPresent(Currency.self, forKey: .currencyObject)
+        planType = try container.decodeIfPresent(String.self, forKey: .planType)
+        kycDisplay = try container.decodeIfPresent(String.self, forKey: .kycDisplay)
+        packageSlug = try container.decodeIfPresent(String.self, forKey: .packageSlug)
+        validityDays = try container.decodeIfPresent(Int.self, forKey: .validityDays)
+        validityDaysDisplay = try container.decodeIfPresent(String.self, forKey: .validityDaysDisplay)
         packageTypeID = try container.decode(Int.self, forKey: .packageTypeID)
-        bestConnectivity = try container.decode(String.self, forKey: .bestConnectivity)
-        activationPolicy = try container.decode(String.self, forKey: .activationPolicy)
+        bestConnectivity = try container.decodeIfPresent(String.self, forKey: .bestConnectivity)
+        activationPolicy = try container.decodeIfPresent(String.self, forKey: .activationPolicy)
         supportedCountries = (try? container.decode([SupportedCountry].self, forKey: .supportedCountries)) ?? []
-        nameAdditionalText = try container.decode(String.self, forKey: .nameAdditionalText)
-        discountLabel = try container.decode(String.self, forKey: .discountLabel)
+        nameAdditionalText = try container.decodeIfPresent(String.self, forKey: .nameAdditionalText)
+        discountLabel = try container.decodeIfPresent(String.self, forKey: .discountLabel)
         discountPercentage = try container.decodeIfPresent(String.self, forKey: .discountPercentage)
         promoCode = try container.decodeIfPresent(PromoCodeResponse.self, forKey: .promoCode)
         dataCap = try container.decodeIfPresent(String.self, forKey: .dataCap)
@@ -198,9 +199,10 @@ public struct Package: Codable, Hashable {
 
         if let countryObject = try? container.decode(Country.self, forKey: .country) {
             country = countryObject
-        } else {
-            let countryName = try container.decode(String.self, forKey: .country)
+        } else if let countryName = try? container.decode(String.self, forKey: .country) {
             country = Country(countryName: countryName)
+        } else {
+            country = nil
         }
     }
 }
@@ -208,10 +210,10 @@ public struct Package: Codable, Hashable {
 // MARK: Currency Model
 
 public struct Currency: Codable, Hashable {
-    public let symbol: String
+    public let symbol: String?
     public let iso: String
 
-    public init(symbol: String, iso: String) {
+    public init(symbol: String? = nil, iso: String) {
         self.symbol = symbol
         self.iso = iso
     }
@@ -220,10 +222,10 @@ public struct Currency: Codable, Hashable {
 // MARK: Supported Country Model
 
 public struct SupportedCountry: Codable, Hashable {
-    public let countryName: String
+    public let countryName: String?
     public let countryCode: String
 
-    public init(countryName: String, countryCode: String) {
+    public init(countryName: String? = nil, countryCode: String) {
         self.countryName = countryName
         self.countryCode = countryCode
     }

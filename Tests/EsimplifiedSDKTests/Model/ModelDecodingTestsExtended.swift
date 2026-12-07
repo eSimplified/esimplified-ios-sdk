@@ -161,9 +161,9 @@ struct ModelDecodingTestsExtended {
     func giftCardPreviewResponse() throws {
         let json = #"{"package":{"package_type_id":990282,"name":"France 3 GB 30 Days","country":"FR","data":"3 GB","validity_days":30}}"#
         let r: GiftCardPreviewResponse = try decode(json)
-        #expect(r.package.packageTypeId == 990282)
-        #expect(r.package.country == "FR")
-        #expect(r.package.validityDays == 30)
+        #expect(r.package?.packageTypeId == 990282)
+        #expect(r.package?.country == "FR")
+        #expect(r.package?.validityDays == 30)
     }
 
     @Test("GiftCardRedeemResponse 200 is redeemed with an order")
@@ -373,9 +373,9 @@ struct ModelDecodingTestsExtended {
         """#
         let r: KredsLoyaltyBalanceResponse = try decode(json)
         #expect(r.totalLoyaltyPoints == 1500)
-        #expect(r.totalLoyaltyPointsDetail.amount == "15.00")
-        #expect(r.totalLoyaltyPointsDetail.currency.symbol == "$")
-        #expect(r.totalLoyaltyPointsDetail.currency.iso == "USD")
+        #expect(r.totalLoyaltyPointsDetail?.amount == "15.00")
+        #expect(r.totalLoyaltyPointsDetail?.currency?.symbol == "$")
+        #expect(r.totalLoyaltyPointsDetail?.currency?.iso == "USD")
     }
 
     // MARK: - Payment-related

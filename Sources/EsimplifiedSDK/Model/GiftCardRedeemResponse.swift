@@ -20,12 +20,12 @@ public struct GiftCardPreviewRequest: Codable {
 
 public struct GiftCardPackage: Codable, Hashable {
     public let packageTypeId: Int
-    public let name: String
+    public let name: String?
     public let country: String?
     public let data: String?
     public let validityDays: Int?
 
-    public init(packageTypeId: Int, name: String, country: String? = nil, data: String? = nil, validityDays: Int? = nil) {
+    public init(packageTypeId: Int, name: String? = nil, country: String? = nil, data: String? = nil, validityDays: Int? = nil) {
         self.packageTypeId = packageTypeId
         self.name = name
         self.country = country
@@ -45,9 +45,9 @@ public struct GiftCardPackage: Codable, Hashable {
 // MARK: Gift Card Preview Response
 
 public struct GiftCardPreviewResponse: Codable {
-    public let package: GiftCardPackage
+    public let package: GiftCardPackage?
 
-    public init(package: GiftCardPackage) {
+    public init(package: GiftCardPackage? = nil) {
         self.package = package
     }
 }

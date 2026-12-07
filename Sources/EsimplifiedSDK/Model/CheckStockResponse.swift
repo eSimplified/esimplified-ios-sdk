@@ -10,11 +10,11 @@ import Foundation
 // MARK: Check Stock Response
 
 public struct CheckStockResponse: Codable {
-    public let stock: Bool
-    public let package: Package
+    public let stock: Bool?
+    public let package: Package?
     public var promoCode: PromoCodeResponse?
 
-    public init(stock: Bool, package: Package, promoCode: PromoCodeResponse? = nil) {
+    public init(stock: Bool? = nil, package: Package? = nil, promoCode: PromoCodeResponse? = nil) {
         self.stock = stock
         self.package = package
         self.promoCode = promoCode

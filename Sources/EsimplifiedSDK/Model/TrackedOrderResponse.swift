@@ -10,10 +10,10 @@ import Foundation
 // MARK: Tracked Order Response
 
 public struct TrackedOrderResponse: Codable {
-    public var detail: String
-    public var conversionTracked: Bool
+    public var detail: String?
+    public var conversionTracked: Bool?
 
-    public init(detail: String, conversionTracked: Bool) {
+    public init(detail: String? = nil, conversionTracked: Bool? = nil) {
         self.detail = detail
         self.conversionTracked = conversionTracked
     }

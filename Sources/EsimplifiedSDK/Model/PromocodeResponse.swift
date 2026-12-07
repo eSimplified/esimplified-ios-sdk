@@ -10,13 +10,13 @@ import Foundation
 // MARK: Promo Code Response
 
 public struct PromoCodeResponse: Codable, Hashable {
-    public var isValid: Bool
-    public let discountCode: String
-    public let discountPercentage: Double
-    public let detail: String
+    public var isValid: Bool?
+    public let discountCode: String?
+    public let discountPercentage: Double?
+    public let detail: String?
     public let productType: String?
 
-    public init(isValid: Bool, discountCode: String, discountPercentage: Double, detail: String, productType: String? = nil) {
+    public init(isValid: Bool? = nil, discountCode: String? = nil, discountPercentage: Double? = nil, detail: String? = nil, productType: String? = nil) {
         self.isValid = isValid
         self.discountCode = discountCode
         self.discountPercentage = discountPercentage

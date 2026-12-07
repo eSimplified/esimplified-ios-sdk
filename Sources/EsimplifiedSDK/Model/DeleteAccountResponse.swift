@@ -10,9 +10,9 @@ import Foundation
 // MARK: Delete Account Response
 
 public struct DeleteAccountResponse: Codable {
-    public var deleted: Bool = false
+    public var deleted: Bool?
 
-    public init(deleted: Bool = false) {
+    public init(deleted: Bool? = nil) {
         self.deleted = deleted
     }
 }

@@ -97,10 +97,10 @@ public struct Stats: Codable {
 // MARK: Company Stats Model
 
 public struct CompanyStats: Codable {
-    public let reviewCount: Int
-    public let averageRating: String
+    public let reviewCount: Int?
+    public let averageRating: String?
 
-    public init(reviewCount: Int, averageRating: String) {
+    public init(reviewCount: Int? = nil, averageRating: String? = nil) {
         self.reviewCount = reviewCount
         self.averageRating = averageRating
     }
