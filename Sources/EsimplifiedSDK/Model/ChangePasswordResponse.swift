@@ -8,10 +8,15 @@
 // MARK: Change Password Response
 
 public struct ChangePasswordResponse: Codable {
-    public var password_reset: Bool?
+    public var password_reset: Bool
 
-    public init(password_reset: Bool? = nil) {
+    public init(password_reset: Bool = false) {
         self.password_reset = password_reset
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        password_reset = try container.decodeIfPresent(Bool.self, forKey: .password_reset) ?? false
     }
 
     enum codingKeys: String {

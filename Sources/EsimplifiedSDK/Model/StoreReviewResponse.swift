@@ -97,12 +97,18 @@ public struct Stats: Codable {
 // MARK: Company Stats Model
 
 public struct CompanyStats: Codable {
-    public let reviewCount: Int?
+    public let reviewCount: Int
     public let averageRating: String?
 
-    public init(reviewCount: Int? = nil, averageRating: String? = nil) {
+    public init(reviewCount: Int = 0, averageRating: String? = nil) {
         self.reviewCount = reviewCount
         self.averageRating = averageRating
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        reviewCount = try container.decodeIfPresent(Int.self, forKey: .reviewCount) ?? 0
+        averageRating = try container.decodeIfPresent(String.self, forKey: .averageRating)
     }
 
     enum CodingKeys: String, CodingKey {

@@ -18,25 +18,25 @@ public struct OrderDetail: Codable {
     public let countryCode: String?
     public let country: Country?
     public let orderNumber: Int
-    public let orderType: String?
-    public let orderDate: String?
-    public let orderStatus: String?
+    public let orderType: String
+    public let orderDate: String
+    public let orderStatus: String
     public let paymentStatus: String?
     public let purchasePrice: String?
     public let transactionId: String?
-    public let purchaseCurrency: String?
+    public let purchaseCurrency: String
     public let purchaseCurrencyObject: Currency?
-    public let packageName: String?
+    public let packageName: String
     public let packageTypeId: Int?
     public let packageDataSize: Double?
     public let packageValidity: Int?
     public let discountAmount: String?
     public let finalPrice: String?
-    public let discountCode: String?
+    public let discountCode: String
     public let customerId: String?
-    public let conversionTracked: Bool?
+    public let conversionTracked: Bool
     public let passwordResetEncoded: String?
-    public let paymentMethod: PaymentMethod?
+    public let paymentMethod: PaymentMethod
     public let package: Package?
     public let qrCodeImageBase64: String?
     public let profile: EsimProfile?
@@ -84,25 +84,25 @@ public struct OrderDetail: Codable {
         countryCode: String? = nil,
         country: Country?,
         orderNumber: Int,
-        orderType: String? = nil,
-        orderDate: String? = nil,
-        orderStatus: String? = nil,
+        orderType: String = "",
+        orderDate: String = "",
+        orderStatus: String = "",
         paymentStatus: String? = nil,
         purchasePrice: String? = nil,
         transactionId: String? = nil,
-        purchaseCurrency: String? = nil,
+        purchaseCurrency: String = "",
         purchaseCurrencyObject: Currency? = nil,
-        packageName: String? = nil,
+        packageName: String = "",
         packageTypeId: Int? = nil,
         packageDataSize: Double? = nil,
         packageValidity: Int? = nil,
         discountAmount: String? = nil,
         finalPrice: String? = nil,
-        discountCode: String? = nil,
+        discountCode: String = "",
         customerId: String? = nil,
-        conversionTracked: Bool? = nil,
+        conversionTracked: Bool = false,
         passwordResetEncoded: String? = nil,
-        paymentMethod: PaymentMethod? = nil,
+        paymentMethod: PaymentMethod = .unknown,
         package: Package? = nil,
         qrCodeImageBase64: String? = nil,
         profile: EsimProfile? = nil,
@@ -153,25 +153,25 @@ public struct OrderDetail: Codable {
         countryCode = try container.decodeIfPresent(String.self, forKey: .countryCode)
         country = try container.decodeIfPresent(Country.self, forKey: .country)
         orderNumber = try container.decode(Int.self, forKey: .orderNumber)
-        orderType = try container.decodeIfPresent(String.self, forKey: .orderType)
-        orderDate = try container.decodeIfPresent(String.self, forKey: .orderDate)
-        orderStatus = try container.decodeIfPresent(String.self, forKey: .orderStatus)
+        orderType = try container.decodeIfPresent(String.self, forKey: .orderType) ?? ""
+        orderDate = try container.decodeIfPresent(String.self, forKey: .orderDate) ?? ""
+        orderStatus = try container.decodeIfPresent(String.self, forKey: .orderStatus) ?? ""
         paymentStatus = try container.decodeIfPresent(String.self, forKey: .paymentStatus)
         purchasePrice = try container.decodeIfPresent(String.self, forKey: .purchasePrice)
         transactionId = try container.decodeIfPresent(String.self, forKey: .transactionId)
-        purchaseCurrency = try container.decodeIfPresent(String.self, forKey: .purchaseCurrency)
+        purchaseCurrency = try container.decodeIfPresent(String.self, forKey: .purchaseCurrency) ?? ""
         purchaseCurrencyObject = try container.decodeIfPresent(Currency.self, forKey: .purchaseCurrencyObject)
-        packageName = try container.decodeIfPresent(String.self, forKey: .packageName)
+        packageName = try container.decodeIfPresent(String.self, forKey: .packageName) ?? ""
         packageTypeId = try container.decodeIfPresent(Int.self, forKey: .packageTypeId)
         packageDataSize = try container.decodeIfPresent(Double.self, forKey: .packageDataSize)
         packageValidity = try container.decodeIfPresent(Int.self, forKey: .packageValidity)
         discountAmount = try container.decodeIfPresent(String.self, forKey: .discountAmount)
         finalPrice = try container.decodeIfPresent(String.self, forKey: .finalPrice)
-        discountCode = try container.decodeIfPresent(String.self, forKey: .discountCode)
+        discountCode = try container.decodeIfPresent(String.self, forKey: .discountCode) ?? ""
         customerId = try container.decodeIfPresent(String.self, forKey: .customerId)
-        conversionTracked = try container.decodeIfPresent(Bool.self, forKey: .conversionTracked)
+        conversionTracked = try container.decodeIfPresent(Bool.self, forKey: .conversionTracked) ?? false
         passwordResetEncoded = try container.decodeIfPresent(String.self, forKey: .passwordResetEncoded)
-        paymentMethod = try container.decodeIfPresent(PaymentMethod.self, forKey: .paymentMethod)
+        paymentMethod = try container.decodeIfPresent(PaymentMethod.self, forKey: .paymentMethod) ?? .unknown
         package = try container.decodeIfPresent(Package.self, forKey: .package)
         qrCodeImageBase64 = try container.decodeIfPresent(String.self, forKey: .qrCodeImageBase64)
         profile = try container.decodeIfPresent(EsimProfile.self, forKey: .profile)
@@ -179,12 +179,12 @@ public struct OrderDetail: Codable {
         loyaltyPointsSpent = try container.decodeIfPresent(LoyaltyPointsDetail.self, forKey: .loyaltyPointsSpent)
     }
 
-    public var orderTypeEnum: EsimOrderState? {
-        orderType.map { EsimOrderState(rawValue: $0) ?? .buy }
+    public var orderTypeEnum: EsimOrderState {
+        EsimOrderState(rawValue: orderType) ?? .buy
     }
 
     public var packagePurchaseDate: Date? {
-        guard let orderDate, !orderDate.isEmpty else { return nil }
+        guard !orderDate.isEmpty else { return nil }
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = TimeZone(secondsFromGMT: 0)

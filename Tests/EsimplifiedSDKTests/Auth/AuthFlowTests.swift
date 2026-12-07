@@ -130,7 +130,7 @@ extension NetworkSuite {
         let body = MockURLProtocol.capturedBodies.first.flatMap { $0 }
             .flatMap { try? JSONDecoder().decode([String: String].self, from: $0) }
         #expect(body == ["email": "a@example.com", "code": "482913"])
-        #expect(response.email_verified == true)
+        #expect(response.email_verified)
     }
 
     @Test("verifyEmail with an expired code surfaces code_expired")

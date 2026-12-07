@@ -154,7 +154,7 @@ final class AuthRepositoryImpl: AuthRepositoryType {
             endpoint: .deleteAccount,
             method: .DELETE
         )
-        if response.deleted == true {
+        if response.deleted {
             try sessionProvider.clearSession()
         }
         return response

@@ -106,7 +106,7 @@ struct EsimTolerantDecodingTests {
         #expect(esim.dataUsageRemainingGigabytes == 5.0)
         #expect(esim.esimName == "My eSIM")
         #expect(esim.isUniversal)
-        #expect(esim.isPrimary == true)
+        #expect(esim.isPrimary)
         #expect(esim.esimProvider == "IMPERIUM")
         #expect(esim.smDpAddress == "consumer.example")
         #expect(esim.activationCode == "CODE")
@@ -183,8 +183,8 @@ struct EsimTolerantDecodingTests {
         #expect(esim.profile != nil)
     }
 
-    @Test("Missing package values are nil, and the rest of the package is kept")
-    func missingPackageValues() throws {
+    @Test("Missing package numbers fall back to zero and missing text to empty")
+    func packageDefaults() throws {
         let esim = try decode(.package) { package in
             package["voice_usage_remaining_seconds"] = NSNull()
             package["sms_usage_remaining_nums"] = nil
@@ -192,9 +192,9 @@ struct EsimTolerantDecodingTests {
         }
         let package = try #require(esim.packageDetails?.first)
 
-        #expect(package.voiceUsageRemainingSeconds == nil)
-        #expect(package.smsUsageRemainingNums == nil)
-        #expect(package.statusMessage == nil)
+        #expect(package.voiceUsageRemainingSeconds == 0)
+        #expect(package.smsUsageRemainingNums == 0)
+        #expect(package.statusMessage == "")
         #expect(package.dataAllowanceBytes == 5368709120)
     }
 
@@ -212,15 +212,15 @@ struct EsimTolerantDecodingTests {
         #expect(package.dataUsageRemainingBytes == 536870912)
     }
 
-    @Test("A missing balance is nil")
+    @Test("A missing balance falls back to zero")
     func missingBalance() throws {
         let esim = try decode(.esim) { esim in
             esim["data_usage_remaining_bytes"] = nil
             esim["data_usage_remaining_gigabytes"] = nil
         }
 
-        #expect(esim.dataUsageRemainingBytes == nil)
-        #expect(esim.dataUsageRemainingGigabytes == nil)
+        #expect(esim.dataUsageRemainingBytes == 0)
+        #expect(esim.dataUsageRemainingGigabytes == 0)
     }
 
     @Test("An unlimited balance stays minus one")

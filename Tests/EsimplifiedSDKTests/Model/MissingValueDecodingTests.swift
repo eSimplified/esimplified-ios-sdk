@@ -15,19 +15,20 @@ struct MissingValueDecodingTests {
         try JSONDecoder().decode(T.self, from: Data(json.utf8))
     }
 
-    @Test("A plan with only its id decodes, and every other value is nil")
+    @Test("A plan with only its id decodes: text is empty, and values Android leaves out are nil")
     func planWithOnlyItsID() throws {
         let plan: Package = try decode(#"{"package_type_id":656899}"#)
 
         #expect(plan.packageTypeID == 656899)
-        #expect(plan.name == nil)
+        #expect(plan.name == "")
+        #expect(plan.packageSlug == "")
         #expect(plan.price == nil)
         #expect(plan.dataGB == nil)
         #expect(plan.country == nil)
         #expect(plan.currencyObject == nil)
         #expect(plan.validityDays == nil)
         #expect(plan.formattedData == nil)
-        #expect(plan.formattedDataAndValidity == nil)
+        #expect(plan.formattedDataAndValidity == "")
     }
 
     @Test("A plan with no id is rejected")
@@ -45,7 +46,9 @@ struct MissingValueDecodingTests {
         #expect(order.orderNumber == nil)
         #expect(order.esim == nil)
         #expect(order.finalPrice == nil)
-        #expect(order.paymentMethod == nil)
+        #expect(order.paymentMethod == .unknown)
+        #expect(order.packageName == "")
+        #expect(order.conversionTracked == false)
         #expect(order.purchaseCurrencyObject == nil)
     }
 
@@ -54,10 +57,12 @@ struct MissingValueDecodingTests {
         let detail: OrderDetail = try decode(#"{"order_number":8084}"#)
 
         #expect(detail.orderNumber == 8084)
-        #expect(detail.orderStatus == nil)
+        #expect(detail.orderStatus == "")
+        #expect(detail.conversionTracked == false)
+        #expect(detail.paymentMethod == .unknown)
         #expect(detail.package == nil)
         #expect(detail.packageValidity == nil)
-        #expect(detail.orderTypeEnum == nil)
+        #expect(detail.orderTypeEnum == .buy)
         #expect(detail.packagePurchaseDate == nil)
         #expect(detail.packageExpiryDate == nil)
         #expect(detail.isSettlementFailure == false)
@@ -69,20 +74,21 @@ struct MissingValueDecodingTests {
         let country: Country = try decode(#"{"country_code":"ZA"}"#)
 
         #expect(country.countryCode == "ZA")
-        #expect(country.countryName == nil)
-        #expect(country.countryFlag == nil)
-        #expect(country.isRegion == nil)
+        #expect(country.countryName == "")
+        #expect(country.countryFlag == "")
+        #expect(country.isRegion == false)
     }
 
     @Test("A list response keeps its items when the count is missing")
     func listWithoutCount() throws {
         let response: EsimsResponse = try decode(#"{"results":[{"iccid":"8910300000000000001"}]}"#)
 
-        #expect(response.count == nil)
+        #expect(response.count == 0)
         #expect(response.esims.count == 1)
-        #expect(response.esims.first?.archived == nil)
-        #expect(response.esims.first?.isPrimary == nil)
-        #expect(response.esims.first?.assignedDate == nil)
+        #expect(response.esims.first?.archived == false)
+        #expect(response.esims.first?.isPrimary == false)
+        #expect(response.esims.first?.assignedDate == "")
+        #expect(response.esims.first?.dataUsageRemainingBytes == 0)
     }
 
     @Test("A list response with no list is rejected")
@@ -99,7 +105,7 @@ struct MissingValueDecodingTests {
         }
     }
 
-    @Test("An empty action result decodes with nothing set")
+    @Test("An empty action result decodes as not done")
     func emptyActionResults() throws {
         let deleted: DeleteAccountResponse = try decode("{}")
         let changed: ChangePasswordResponse = try decode("{}")
@@ -109,21 +115,28 @@ struct MissingValueDecodingTests {
         let updated: UpdateCustomerResponse = try decode("{}")
         let visa: VisaValidateResponse = try decode("{}")
 
-        #expect(deleted.deleted == nil)
-        #expect(changed.password_reset == nil)
+        #expect(deleted.deleted == false)
+        #expect(changed.password_reset == false)
         #expect(forgot.email == nil)
         #expect(forgot.detail == nil)
-        #expect(verified.email_verified == nil)
+        #expect(verified.email_verified == false)
         #expect(registered.success == nil)
         #expect(updated.updated == nil)
-        #expect(visa.eligible == nil)
+        #expect(visa.eligible == false)
+    }
+
+    @Test("A restricted-country entry with no type is rejected")
+    func restrictedCountryWithoutType() {
+        #expect(throws: DecodingError.self) {
+            let _: RestrictedCountry = try decode(#"{"country_code":"TR"}"#)
+        }
     }
 
     @Test("A stock check with no values decodes")
     func stockCheckWithNoValues() throws {
         let stock: CheckStockResponse = try decode("{}")
 
-        #expect(stock.stock == nil)
+        #expect(stock.stock == false)
         #expect(stock.package == nil)
     }
 
@@ -131,7 +144,7 @@ struct MissingValueDecodingTests {
     func kredsBalanceWithNoValues() throws {
         let balance: KredsLoyaltyBalanceResponse = try decode("{}")
 
-        #expect(balance.totalLoyaltyPoints == nil)
+        #expect(balance.totalLoyaltyPoints == 0)
         #expect(balance.totalLoyaltyPointsDetail == nil)
     }
 }

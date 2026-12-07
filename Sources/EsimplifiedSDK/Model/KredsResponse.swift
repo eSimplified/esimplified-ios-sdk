@@ -10,12 +10,18 @@ import Foundation
 // MARK: Kreds Loyalty Balance Response
 
 public struct KredsLoyaltyBalanceResponse: Codable {
-    public let totalLoyaltyPoints: Int?
+    public let totalLoyaltyPoints: Int
     public let totalLoyaltyPointsDetail: LoyaltyPointsDetail?
 
-    public init(totalLoyaltyPoints: Int? = nil, totalLoyaltyPointsDetail: LoyaltyPointsDetail? = nil) {
+    public init(totalLoyaltyPoints: Int = 0, totalLoyaltyPointsDetail: LoyaltyPointsDetail? = nil) {
         self.totalLoyaltyPoints = totalLoyaltyPoints
         self.totalLoyaltyPointsDetail = totalLoyaltyPointsDetail
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        totalLoyaltyPoints = try container.decodeIfPresent(Int.self, forKey: .totalLoyaltyPoints) ?? 0
+        totalLoyaltyPointsDetail = try container.decodeIfPresent(LoyaltyPointsDetail.self, forKey: .totalLoyaltyPointsDetail)
     }
 
     enum CodingKeys: String, CodingKey {
@@ -73,12 +79,18 @@ public struct LoyaltyPointsDetail: Codable {
 }
 
 public struct LoyaltyPointsOriginal: Codable {
-    public let amountUSD: String?
+    public let amountUSD: String
     public let currency: Currency?
 
-    public init(amountUSD: String? = nil, currency: Currency? = nil) {
+    public init(amountUSD: String = "", currency: Currency? = nil) {
         self.amountUSD = amountUSD
         self.currency = currency
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        amountUSD = try container.decodeIfPresent(String.self, forKey: .amountUSD) ?? ""
+        currency = try container.decodeIfPresent(Currency.self, forKey: .currency)
     }
 
     enum CodingKeys: String, CodingKey {

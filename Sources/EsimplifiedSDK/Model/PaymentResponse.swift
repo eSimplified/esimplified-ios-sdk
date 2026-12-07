@@ -92,17 +92,26 @@ public struct PaymentRequest: Encodable {
 
 public struct SavedPaymentMethod: Codable, Equatable {
     public let paymentMethodID: String
-    public let cardBrand: String?
-    public let cardLast4: String?
+    public let cardBrand: String
+    public let cardLast4: String
     public let cardExpMonth: Int?
     public let cardExpYear: Int?
 
-    public init(paymentMethodID: String, cardBrand: String? = nil, cardLast4: String? = nil, cardExpMonth: Int? = nil, cardExpYear: Int? = nil) {
+    public init(paymentMethodID: String, cardBrand: String = "", cardLast4: String = "", cardExpMonth: Int? = nil, cardExpYear: Int? = nil) {
         self.paymentMethodID = paymentMethodID
         self.cardBrand = cardBrand
         self.cardLast4 = cardLast4
         self.cardExpMonth = cardExpMonth
         self.cardExpYear = cardExpYear
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        paymentMethodID = try container.decode(String.self, forKey: .paymentMethodID)
+        cardBrand = try container.decodeIfPresent(String.self, forKey: .cardBrand) ?? ""
+        cardLast4 = try container.decodeIfPresent(String.self, forKey: .cardLast4) ?? ""
+        cardExpMonth = try container.decodeIfPresent(Int.self, forKey: .cardExpMonth)
+        cardExpYear = try container.decodeIfPresent(Int.self, forKey: .cardExpYear)
     }
 
     enum CodingKeys: String, CodingKey {

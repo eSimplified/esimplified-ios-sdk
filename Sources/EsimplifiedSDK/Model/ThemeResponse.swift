@@ -44,12 +44,18 @@ public struct ThemePage: Codable, Hashable, Sendable {
 // MARK: Theme Image
 
 public struct ThemeImage: Codable, Hashable, Sendable {
-    public let url: String?
+    public let url: String
     public let accent: String?
 
-    public init(url: String? = nil, accent: String? = nil) {
+    public init(url: String = "", accent: String? = nil) {
         self.url = url
         self.accent = accent
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        url = try container.decodeIfPresent(String.self, forKey: .url) ?? ""
+        accent = try container.decodeIfPresent(String.self, forKey: .accent)
     }
 }
 

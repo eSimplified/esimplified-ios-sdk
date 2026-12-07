@@ -10,16 +10,24 @@ import Foundation
 // MARK: Esim Response
 
 public struct EsimsResponse: Codable {
-    public let count: Int?
+    public let count: Int
     public let next: String?
     public let previous: String?
     public let esims: [Esim]
 
-    public init(count: Int? = nil, next: String? = nil, previous: String? = nil, esims: [Esim]) {
+    public init(count: Int = 0, next: String? = nil, previous: String? = nil, esims: [Esim]) {
         self.count = count
         self.next = next
         self.previous = previous
         self.esims = esims
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        count = try container.decodeIfPresent(Int.self, forKey: .count) ?? 0
+        next = try container.decodeIfPresent(String.self, forKey: .next)
+        previous = try container.decodeIfPresent(String.self, forKey: .previous)
+        esims = try container.decode([Esim].self, forKey: .esims)
     }
 
     enum CodingKeys: String, CodingKey {
@@ -35,20 +43,20 @@ public struct Esim: Codable, Identifiable, Hashable {
     public let iccid: String
     public let country: Country?
     public let orderUUID: String?
-    public let androidSha: Bool?
-    public let archived: Bool?
+    public let androidSha: Bool
+    public let archived: Bool
     public let orderNumber: String?
-    public let assignedDate: String?
+    public let assignedDate: String
     public var packageDetails: [PackageDetail]?
-    public var dataUsageRemainingBytes: Int?
-    public var dataUsageRemainingGigabytes: Double?
+    public var dataUsageRemainingBytes: Int
+    public var dataUsageRemainingGigabytes: Double
     public let dateActivatedEpoch: Int?
     public let dateExpiryEpoch: Int?
     public let daysLeftToExpiry: Int?
     public var profile: EsimProfile?
     public let esimName: String?
-    public let autoTopUp: Bool?
-    public let isPrimary: Bool?
+    public let autoTopUp: Bool
+    public let isPrimary: Bool
     @DefaultFalse public var isUniversal: Bool
 
     public let smDpAddress: String?
@@ -56,7 +64,7 @@ public struct Esim: Codable, Identifiable, Hashable {
     public let qrCodeImageBase64: String?
     public let esimProvider: String?
 
-    public init(iccid: String, country: Country? = nil, orderUUID: String? = nil, androidSha: Bool? = nil, archived: Bool? = nil, orderNumber: String? = nil, assignedDate: String? = nil, packageDetails: [PackageDetail]? = nil, dataUsageRemainingBytes: Int? = nil, dataUsageRemainingGigabytes: Double? = nil, dateActivatedEpoch: Int? = nil, dateExpiryEpoch: Int? = nil, daysLeftToExpiry: Int? = nil, profile: EsimProfile? = nil, esimName: String? = nil, autoTopUp: Bool? = nil, isPrimary: Bool? = false, isUniversal: Bool = false, smDpAddress: String? = nil, activationCode: String? = nil, qrCodeImageBase64: String? = nil, esimProvider: String? = nil) {
+    public init(iccid: String, country: Country? = nil, orderUUID: String? = nil, androidSha: Bool = false, archived: Bool = false, orderNumber: String? = nil, assignedDate: String = "", packageDetails: [PackageDetail]? = nil, dataUsageRemainingBytes: Int = 0, dataUsageRemainingGigabytes: Double = 0, dateActivatedEpoch: Int? = nil, dateExpiryEpoch: Int? = nil, daysLeftToExpiry: Int? = nil, profile: EsimProfile? = nil, esimName: String? = nil, autoTopUp: Bool = false, isPrimary: Bool = false, isUniversal: Bool = false, smDpAddress: String? = nil, activationCode: String? = nil, qrCodeImageBase64: String? = nil, esimProvider: String? = nil) {
         self.iccid = iccid
         self.country = country
         self.orderUUID = orderUUID
@@ -86,20 +94,20 @@ public struct Esim: Codable, Identifiable, Hashable {
         iccid = try container.decode(String.self, forKey: .iccid)
         country = container.tolerantValue(Country.self, .country)
         orderUUID = container.tolerantString(.orderUUID)
-        androidSha = container.tolerantBool(.androidSha)
-        archived = container.tolerantBool(.archived)
+        androidSha = container.tolerantBool(.androidSha) ?? false
+        archived = container.tolerantBool(.archived) ?? false
         orderNumber = container.tolerantString(.orderNumber)
-        assignedDate = container.tolerantString(.assignedDate)
+        assignedDate = container.tolerantString(.assignedDate) ?? ""
         packageDetails = container.tolerantValue([PackageDetail].self, .packageDetails)
-        dataUsageRemainingBytes = container.tolerantInt(.dataUsageRemainingBytes)
-        dataUsageRemainingGigabytes = container.tolerantDouble(.dataUsageRemainingGigabytes)
+        dataUsageRemainingBytes = container.tolerantInt(.dataUsageRemainingBytes) ?? 0
+        dataUsageRemainingGigabytes = container.tolerantDouble(.dataUsageRemainingGigabytes) ?? 0
         dateActivatedEpoch = container.tolerantInt(.dateActivatedEpoch)
         dateExpiryEpoch = container.tolerantInt(.dateExpiryEpoch)
         daysLeftToExpiry = container.tolerantInt(.daysLeftToExpiry)
         profile = container.tolerantValue(EsimProfile.self, .profile)
         esimName = container.tolerantString(.esimName)
-        autoTopUp = container.tolerantBool(.autoTopUp)
-        isPrimary = container.tolerantBool(.isPrimary)
+        autoTopUp = container.tolerantBool(.autoTopUp) ?? false
+        isPrimary = container.tolerantBool(.isPrimary) ?? false
         _isUniversal = DefaultFalse(wrappedValue: container.tolerantBool(.isUniversal) ?? false)
         smDpAddress = container.tolerantString(.smDpAddress)
         activationCode = container.tolerantString(.activationCode)
@@ -143,27 +151,27 @@ public struct Esim: Codable, Identifiable, Hashable {
 
 public struct PackageDetail: Codable, Identifiable, Hashable {
     public var id = UUID()
-    public let status: String?
+    public let status: String
     public let dateCreatedEpoch: Int?
-    public let windowActivationStartEpoch: Int?
-    public let windowActivationEndEpoch: Int?
-    public let voiceUsageRemainingSeconds: Int?
-    public let smsUsageRemainingNums: Int?
-    public let timeAllowanceSeconds: Int?
-    public let timeAllowanceDays: Int?
+    public let windowActivationStartEpoch: Int
+    public let windowActivationEndEpoch: Int
+    public let voiceUsageRemainingSeconds: Int
+    public let smsUsageRemainingNums: Int
+    public let timeAllowanceSeconds: Int
+    public let timeAllowanceDays: Int
     public let packageCountryName: String?
     public let packageCountryCode: String?
     public let packageTypeID: Int?
     public let dateExpiryEpoch: Int?
     public let dateTerminatedEpoch: Int?
     public let dateActivatedEpoch: Int?
-    public let dataAllowanceBytes: Int?
-    public let dataUsageRemainingBytes: Int?
-    public let dataAllowanceGigabytes: Int?
+    public let dataAllowanceBytes: Int
+    public let dataUsageRemainingBytes: Int
+    public let dataAllowanceGigabytes: Int
     public var dataUsedBytes: Int?
-    public let statusMessage: String?
+    public let statusMessage: String
 
-    public init(status: String? = nil, dateCreatedEpoch: Int? = nil, windowActivationStartEpoch: Int? = nil, windowActivationEndEpoch: Int? = nil, voiceUsageRemainingSeconds: Int? = nil, smsUsageRemainingNums: Int? = nil, timeAllowanceSeconds: Int? = nil, timeAllowanceDays: Int? = nil, packageCountryName: String? = nil, packageCountryCode: String? = nil, packageTypeID: Int? = nil, dateExpiryEpoch: Int? = nil, dateTerminatedEpoch: Int? = nil, dateActivatedEpoch: Int? = nil, dataAllowanceBytes: Int? = nil, dataUsageRemainingBytes: Int? = nil, dataAllowanceGigabytes: Int? = nil, dataUsedBytes: Int? = nil, statusMessage: String? = nil) {
+    public init(status: String = "", dateCreatedEpoch: Int? = nil, windowActivationStartEpoch: Int = 0, windowActivationEndEpoch: Int = 0, voiceUsageRemainingSeconds: Int = 0, smsUsageRemainingNums: Int = 0, timeAllowanceSeconds: Int = 0, timeAllowanceDays: Int = 0, packageCountryName: String? = nil, packageCountryCode: String? = nil, packageTypeID: Int? = nil, dateExpiryEpoch: Int? = nil, dateTerminatedEpoch: Int? = nil, dateActivatedEpoch: Int? = nil, dataAllowanceBytes: Int = 0, dataUsageRemainingBytes: Int = 0, dataAllowanceGigabytes: Int = 0, dataUsedBytes: Int? = nil, statusMessage: String = "") {
         self.status = status
         self.dateCreatedEpoch = dateCreatedEpoch
         self.windowActivationStartEpoch = windowActivationStartEpoch
@@ -187,29 +195,29 @@ public struct PackageDetail: Codable, Identifiable, Hashable {
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        status = container.tolerantString(.status)
+        status = container.tolerantString(.status) ?? ""
         dateCreatedEpoch = container.tolerantInt(.dateCreatedEpoch)
-        windowActivationStartEpoch = container.tolerantInt(.windowActivationStartEpoch)
-        windowActivationEndEpoch = container.tolerantInt(.windowActivationEndEpoch)
-        voiceUsageRemainingSeconds = container.tolerantInt(.voiceUsageRemainingSeconds)
-        smsUsageRemainingNums = container.tolerantInt(.smsUsageRemainingNums)
-        timeAllowanceSeconds = container.tolerantInt(.timeAllowanceSeconds)
-        timeAllowanceDays = container.tolerantInt(.timeAllowanceDays)
+        windowActivationStartEpoch = container.tolerantInt(.windowActivationStartEpoch) ?? 0
+        windowActivationEndEpoch = container.tolerantInt(.windowActivationEndEpoch) ?? 0
+        voiceUsageRemainingSeconds = container.tolerantInt(.voiceUsageRemainingSeconds) ?? 0
+        smsUsageRemainingNums = container.tolerantInt(.smsUsageRemainingNums) ?? 0
+        timeAllowanceSeconds = container.tolerantInt(.timeAllowanceSeconds) ?? 0
+        timeAllowanceDays = container.tolerantInt(.timeAllowanceDays) ?? 0
         packageCountryName = container.tolerantString(.packageCountryName)
         packageCountryCode = container.tolerantString(.packageCountryCode)
         packageTypeID = container.tolerantInt(.packageTypeID)
         dateExpiryEpoch = container.tolerantInt(.dateExpiryEpoch)
         dateTerminatedEpoch = container.tolerantInt(.dateTerminatedEpoch)
         dateActivatedEpoch = container.tolerantInt(.dateActivatedEpoch)
-        dataAllowanceBytes = container.tolerantInt(.dataAllowanceBytes)
-        dataUsageRemainingBytes = container.tolerantInt(.dataUsageRemainingBytes)
-        dataAllowanceGigabytes = container.tolerantInt(.dataAllowanceGigabytes)
+        dataAllowanceBytes = container.tolerantInt(.dataAllowanceBytes) ?? 0
+        dataUsageRemainingBytes = container.tolerantInt(.dataUsageRemainingBytes) ?? 0
+        dataAllowanceGigabytes = container.tolerantInt(.dataAllowanceGigabytes) ?? 0
         dataUsedBytes = container.tolerantInt(.dataUsedBytes)
-        statusMessage = container.tolerantString(.statusMessage)
+        statusMessage = container.tolerantString(.statusMessage) ?? ""
     }
 
-    public var dataUsageRemainingGigabytes: Int? {
-        dataUsageRemainingBytes.map { $0 / 1073741824 }
+    public var dataUsageRemainingGigabytes: Int {
+        dataUsageRemainingBytes / 1073741824
     }
 
     public var dataUsedGigabytes: Int {
@@ -221,7 +229,7 @@ public struct PackageDetail: Codable, Identifiable, Hashable {
         dataAllowanceGigabytes == -1 || dataUsageRemainingGigabytes == -1
     }
 
-    public var displayStatus: String? {
+    public var displayStatus: String {
         switch status {
         case "ACTIVE":
             return "Package Activated"

@@ -10,16 +10,24 @@ import Foundation
 // MARK: Country Response
 
 public struct CountryResponse: Codable {
-    public let count: Int?
+    public let count: Int
     public let next: String?
     public let previous: String?
     public let countries: [Country]
 
-    public init(count: Int? = nil, next: String? = nil, previous: String? = nil, countries: [Country]) {
+    public init(count: Int = 0, next: String? = nil, previous: String? = nil, countries: [Country]) {
         self.count = count
         self.next = next
         self.previous = previous
         self.countries = countries
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        count = try container.decodeIfPresent(Int.self, forKey: .count) ?? 0
+        next = try container.decodeIfPresent(String.self, forKey: .next)
+        previous = try container.decodeIfPresent(String.self, forKey: .previous)
+        countries = try container.decode([Country].self, forKey: .countries)
     }
 
     enum CodingKeys: String, CodingKey {
@@ -32,23 +40,23 @@ public struct CountryResponse: Codable {
 
 public struct Country: Codable, Hashable, Identifiable {
     public let id = UUID()
-    public let countryName: String?
-    public let countryNameSlug: String?
+    public let countryName: String
+    public let countryNameSlug: String
     public let countryCode: String
-    public let countryFlag: String?
-    public let countryFlagCss: String?
-    public let isRegion: Bool?
+    public let countryFlag: String
+    public let countryFlagCss: String
+    public let isRegion: Bool
     public let fromPrice: String?
     public let currency: String?
     public let currencyObject: Currency?
 
     public init(
-        countryName: String? = nil,
-        countryNameSlug: String? = nil,
+        countryName: String = "",
+        countryNameSlug: String = "",
         countryCode: String,
-        countryFlag: String? = nil,
-        countryFlagCss: String? = nil,
-        isRegion: Bool? = nil,
+        countryFlag: String = "",
+        countryFlagCss: String = "",
+        isRegion: Bool = false,
         fromPrice: String? = nil,
         currency: String? = nil,
         currencyObject: Currency? = nil
@@ -62,6 +70,19 @@ public struct Country: Codable, Hashable, Identifiable {
         self.fromPrice = fromPrice
         self.currency = currency
         self.currencyObject = currencyObject
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        countryName = try container.decodeIfPresent(String.self, forKey: .countryName) ?? ""
+        countryNameSlug = try container.decodeIfPresent(String.self, forKey: .countryNameSlug) ?? ""
+        countryCode = try container.decode(String.self, forKey: .countryCode)
+        countryFlag = try container.decodeIfPresent(String.self, forKey: .countryFlag) ?? ""
+        countryFlagCss = try container.decodeIfPresent(String.self, forKey: .countryFlagCss) ?? ""
+        isRegion = try container.decodeIfPresent(Bool.self, forKey: .isRegion) ?? false
+        fromPrice = try container.decodeIfPresent(String.self, forKey: .fromPrice)
+        currency = try container.decodeIfPresent(String.self, forKey: .currency)
+        currencyObject = try container.decodeIfPresent(Currency.self, forKey: .currencyObject)
     }
 
     enum CodingKeys: String, CodingKey {
@@ -80,11 +101,11 @@ public struct Country: Codable, Hashable, Identifiable {
 extension Country {
     public init(countryName: String) {
         self.countryName = countryName
-        self.countryNameSlug = nil
+        self.countryNameSlug = ""
         self.countryCode = ""
-        self.countryFlag = nil
-        self.countryFlagCss = nil
-        self.isRegion = nil
+        self.countryFlag = ""
+        self.countryFlagCss = ""
+        self.isRegion = false
         self.fromPrice = nil
         self.currency = nil
         self.currencyObject = nil
