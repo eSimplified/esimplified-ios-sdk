@@ -274,9 +274,9 @@ struct EsimTolerantDecodingTests {
         #expect(profile.state == "DISABLED")
         #expect(profile.stateMessage == "eSIM Installed but is off")
         #expect(profile.reuseEnabled)
-        #expect(profile.reuseRemainingCount == 0)
-        #expect(profile.releaseDate == 0)
-        #expect(profile.releaseDateUTC == "")
+        #expect(profile.reuseRemainingCount == nil)
+        #expect(profile.releaseDate == nil)
+        #expect(profile.releaseDateUTC == nil)
         #expect(profile.lastOperationDate == 1795514637651)
         #expect(esim.packageDetails?.count == 1)
     }

@@ -288,15 +288,15 @@ public struct EsimProfile: Codable, Hashable {
     public let state: String
     public let lastOperationDate: Int
     public let activationCode: String?
-    public let reuseRemainingCount: Int
+    public let reuseRemainingCount: Int?
     public let reuseEnabled: Bool
     public let ccRequired: Bool
-    public let releaseDate: Int
+    public let releaseDate: Int?
     public let stateMessage: String
     public let lastOperationDateUTC: String
-    public let releaseDateUTC: String
+    public let releaseDateUTC: String?
 
-    public init(state: String, lastOperationDate: Int, activationCode: String? = nil, reuseRemainingCount: Int, reuseEnabled: Bool, ccRequired: Bool, releaseDate: Int, stateMessage: String, lastOperationDateUTC: String, releaseDateUTC: String) {
+    public init(state: String, lastOperationDate: Int, activationCode: String? = nil, reuseRemainingCount: Int? = nil, reuseEnabled: Bool, ccRequired: Bool, releaseDate: Int? = nil, stateMessage: String, lastOperationDateUTC: String, releaseDateUTC: String? = nil) {
         self.state = state
         self.lastOperationDate = lastOperationDate
         self.activationCode = activationCode
@@ -314,13 +314,13 @@ public struct EsimProfile: Codable, Hashable {
         state = container.tolerantString(.state) ?? ""
         lastOperationDate = container.tolerantInt(.lastOperationDate) ?? 0
         activationCode = container.tolerantString(.activationCode)
-        reuseRemainingCount = container.tolerantInt(.reuseRemainingCount) ?? 0
+        reuseRemainingCount = container.tolerantInt(.reuseRemainingCount)
         reuseEnabled = container.tolerantBool(.reuseEnabled) ?? false
         ccRequired = container.tolerantBool(.ccRequired) ?? false
-        releaseDate = container.tolerantInt(.releaseDate) ?? 0
+        releaseDate = container.tolerantInt(.releaseDate)
         stateMessage = container.tolerantString(.stateMessage) ?? ""
         lastOperationDateUTC = container.tolerantString(.lastOperationDateUTC) ?? ""
-        releaseDateUTC = container.tolerantString(.releaseDateUTC) ?? ""
+        releaseDateUTC = container.tolerantString(.releaseDateUTC)
     }
 
     public var esimStatus: EsimStatus {
