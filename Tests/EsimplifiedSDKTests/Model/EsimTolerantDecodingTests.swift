@@ -31,15 +31,7 @@ struct EsimTolerantDecodingTests {
         "cc_required", "release_date", "state_message", "last_operation_date_utc", "release_date_utc"
     ]
 
-    private static let numericPackageKeys = [
-        "date_created_epoch", "window_activation_start_epoch", "window_activation_end_epoch",
-        "voice_usage_remaining_seconds", "sms_usage_remaining_nums", "time_allowance_seconds",
-        "time_allowance_days", "package_type_id", "date_expiry_epoch", "date_activated_epoch",
-        "date_terminated_epoch", "data_allowance_bytes", "data_usage_bytes", "data_usage_remaining_bytes",
-        "data_allowance_gigabytes"
-    ]
 
-    private static let numericProfileKeys = ["last_operation_date", "reuse_remaining_count", "release_date"]
 
     private let response = """
     {"count":1,"next":null,"previous":null,"results":[{"iccid":"8910300000000000001",\
@@ -159,12 +151,6 @@ struct EsimTolerantDecodingTests {
         #expect(esim.packageDetails?.count == 1)
     }
 
-    @Test("A decimal package number does not fail the list", arguments: numericPackageKeys)
-    func decimalPackageField(key: String) throws {
-        let esim = try decode(.package) { $0[key] = 2.5 }
-        #expect(esim.packageDetails?.count == 1)
-    }
-
     @Test("A null profile field does not fail the list", arguments: profileKeys)
     func nullProfileField(key: String) throws {
         let esim = try decode(.profile) { $0[key] = NSNull() }
@@ -174,12 +160,6 @@ struct EsimTolerantDecodingTests {
     @Test("A missing profile field does not fail the list", arguments: profileKeys)
     func missingProfileField(key: String) throws {
         let esim = try decode(.profile) { $0[key] = nil }
-        #expect(esim.profile != nil)
-    }
-
-    @Test("A decimal profile number does not fail the list", arguments: numericProfileKeys)
-    func decimalProfileField(key: String) throws {
-        let esim = try decode(.profile) { $0[key] = 2.5 }
         #expect(esim.profile != nil)
     }
 
@@ -196,20 +176,6 @@ struct EsimTolerantDecodingTests {
         #expect(package.smsUsageRemainingNums == 0)
         #expect(package.statusMessage == "")
         #expect(package.dataAllowanceBytes == 5368709120)
-    }
-
-    @Test("Decimal numbers are cut to whole numbers")
-    func decimalsAreTruncated() throws {
-        let esim = try decode(.package) { package in
-            package["data_allowance_gigabytes"] = 0.5
-            package["time_allowance_days"] = 14.9
-            package["data_usage_remaining_bytes"] = 536870912.0
-        }
-        let package = try #require(esim.packageDetails?.first)
-
-        #expect(package.dataAllowanceGigabytes == 0)
-        #expect(package.timeAllowanceDays == 14)
-        #expect(package.dataUsageRemainingBytes == 536870912)
     }
 
     @Test("A missing balance falls back to zero")
@@ -232,18 +198,6 @@ struct EsimTolerantDecodingTests {
 
         #expect(esim.hasUnlimitedPackage)
         #expect(esim.dataUsageRemainingBytes == -1)
-    }
-
-    @Test("Numbers sent as text are read as numbers")
-    func numbersAsText() throws {
-        let esim = try decode(.profile) { profile in
-            profile["reuse_remaining_count"] = "25"
-            profile["release_date"] = "1795514637663"
-        }
-        let profile = try #require(esim.profile)
-
-        #expect(profile.reuseRemainingCount == 25)
-        #expect(profile.releaseDate == 1795514637663)
     }
 
     @Test("A profile with no state still decodes")

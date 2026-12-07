@@ -92,27 +92,27 @@ public struct Esim: Codable, Identifiable, Hashable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         iccid = try container.decode(String.self, forKey: .iccid)
-        country = container.tolerantValue(Country.self, .country)
-        orderUUID = container.tolerantString(.orderUUID)
-        androidSha = container.tolerantBool(.androidSha) ?? false
-        archived = container.tolerantBool(.archived) ?? false
-        orderNumber = container.tolerantString(.orderNumber)
-        assignedDate = container.tolerantString(.assignedDate) ?? ""
-        packageDetails = container.tolerantValue([PackageDetail].self, .packageDetails)
-        dataUsageRemainingBytes = container.tolerantInt(.dataUsageRemainingBytes) ?? 0
-        dataUsageRemainingGigabytes = container.tolerantDouble(.dataUsageRemainingGigabytes) ?? 0
-        dateActivatedEpoch = container.tolerantInt(.dateActivatedEpoch)
-        dateExpiryEpoch = container.tolerantInt(.dateExpiryEpoch)
-        daysLeftToExpiry = container.tolerantInt(.daysLeftToExpiry)
-        profile = container.tolerantValue(EsimProfile.self, .profile)
-        esimName = container.tolerantString(.esimName)
-        autoTopUp = container.tolerantBool(.autoTopUp) ?? false
-        isPrimary = container.tolerantBool(.isPrimary) ?? false
-        _isUniversal = DefaultFalse(wrappedValue: container.tolerantBool(.isUniversal) ?? false)
-        smDpAddress = container.tolerantString(.smDpAddress)
-        activationCode = container.tolerantString(.activationCode)
-        qrCodeImageBase64 = container.tolerantString(.qrCodeImageBase64)
-        esimProvider = container.tolerantString(.esimProvider)
+        country = try container.decodeIfPresent(Country.self, forKey: .country)
+        orderUUID = try container.decodeIfPresent(String.self, forKey: .orderUUID)
+        androidSha = try container.decodeIfPresent(Bool.self, forKey: .androidSha) ?? false
+        archived = try container.decodeIfPresent(Bool.self, forKey: .archived) ?? false
+        orderNumber = try container.decodeIfPresent(String.self, forKey: .orderNumber)
+        assignedDate = try container.decodeIfPresent(String.self, forKey: .assignedDate) ?? ""
+        packageDetails = try container.decodeIfPresent([PackageDetail].self, forKey: .packageDetails)
+        dataUsageRemainingBytes = try container.decodeIfPresent(Int.self, forKey: .dataUsageRemainingBytes) ?? 0
+        dataUsageRemainingGigabytes = try container.decodeIfPresent(Double.self, forKey: .dataUsageRemainingGigabytes) ?? 0
+        dateActivatedEpoch = try container.decodeIfPresent(Int.self, forKey: .dateActivatedEpoch)
+        dateExpiryEpoch = try container.decodeIfPresent(Int.self, forKey: .dateExpiryEpoch)
+        daysLeftToExpiry = try container.decodeIfPresent(Int.self, forKey: .daysLeftToExpiry)
+        profile = try container.decodeIfPresent(EsimProfile.self, forKey: .profile)
+        esimName = try container.decodeIfPresent(String.self, forKey: .esimName)
+        autoTopUp = try container.decodeIfPresent(Bool.self, forKey: .autoTopUp) ?? false
+        isPrimary = try container.decodeIfPresent(Bool.self, forKey: .isPrimary) ?? false
+        _isUniversal = DefaultFalse(wrappedValue: try container.decodeIfPresent(Bool.self, forKey: .isUniversal) ?? false)
+        smDpAddress = try container.decodeIfPresent(String.self, forKey: .smDpAddress)
+        activationCode = try container.decodeIfPresent(String.self, forKey: .activationCode)
+        qrCodeImageBase64 = try container.decodeIfPresent(String.self, forKey: .qrCodeImageBase64)
+        esimProvider = try container.decodeIfPresent(String.self, forKey: .esimProvider)
     }
 
     public var canInstallDirectly: Bool {
@@ -195,25 +195,25 @@ public struct PackageDetail: Codable, Identifiable, Hashable {
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        status = container.tolerantString(.status) ?? ""
-        dateCreatedEpoch = container.tolerantInt(.dateCreatedEpoch)
-        windowActivationStartEpoch = container.tolerantInt(.windowActivationStartEpoch) ?? 0
-        windowActivationEndEpoch = container.tolerantInt(.windowActivationEndEpoch) ?? 0
-        voiceUsageRemainingSeconds = container.tolerantInt(.voiceUsageRemainingSeconds) ?? 0
-        smsUsageRemainingNums = container.tolerantInt(.smsUsageRemainingNums) ?? 0
-        timeAllowanceSeconds = container.tolerantInt(.timeAllowanceSeconds) ?? 0
-        timeAllowanceDays = container.tolerantInt(.timeAllowanceDays) ?? 0
-        packageCountryName = container.tolerantString(.packageCountryName)
-        packageCountryCode = container.tolerantString(.packageCountryCode)
-        packageTypeID = container.tolerantInt(.packageTypeID)
-        dateExpiryEpoch = container.tolerantInt(.dateExpiryEpoch)
-        dateTerminatedEpoch = container.tolerantInt(.dateTerminatedEpoch)
-        dateActivatedEpoch = container.tolerantInt(.dateActivatedEpoch)
-        dataAllowanceBytes = container.tolerantInt(.dataAllowanceBytes) ?? 0
-        dataUsageRemainingBytes = container.tolerantInt(.dataUsageRemainingBytes) ?? 0
-        dataAllowanceGigabytes = container.tolerantInt(.dataAllowanceGigabytes) ?? 0
-        dataUsedBytes = container.tolerantInt(.dataUsedBytes)
-        statusMessage = container.tolerantString(.statusMessage) ?? ""
+        status = try container.decodeIfPresent(String.self, forKey: .status) ?? ""
+        dateCreatedEpoch = try container.decodeIfPresent(Int.self, forKey: .dateCreatedEpoch)
+        windowActivationStartEpoch = try container.decodeIfPresent(Int.self, forKey: .windowActivationStartEpoch) ?? 0
+        windowActivationEndEpoch = try container.decodeIfPresent(Int.self, forKey: .windowActivationEndEpoch) ?? 0
+        voiceUsageRemainingSeconds = try container.decodeIfPresent(Int.self, forKey: .voiceUsageRemainingSeconds) ?? 0
+        smsUsageRemainingNums = try container.decodeIfPresent(Int.self, forKey: .smsUsageRemainingNums) ?? 0
+        timeAllowanceSeconds = try container.decodeIfPresent(Int.self, forKey: .timeAllowanceSeconds) ?? 0
+        timeAllowanceDays = try container.decodeIfPresent(Int.self, forKey: .timeAllowanceDays) ?? 0
+        packageCountryName = try container.decodeIfPresent(String.self, forKey: .packageCountryName)
+        packageCountryCode = try container.decodeIfPresent(String.self, forKey: .packageCountryCode)
+        packageTypeID = try container.decodeIfPresent(Int.self, forKey: .packageTypeID)
+        dateExpiryEpoch = try container.decodeIfPresent(Int.self, forKey: .dateExpiryEpoch)
+        dateTerminatedEpoch = try container.decodeIfPresent(Int.self, forKey: .dateTerminatedEpoch)
+        dateActivatedEpoch = try container.decodeIfPresent(Int.self, forKey: .dateActivatedEpoch)
+        dataAllowanceBytes = try container.decodeIfPresent(Int.self, forKey: .dataAllowanceBytes) ?? 0
+        dataUsageRemainingBytes = try container.decodeIfPresent(Int.self, forKey: .dataUsageRemainingBytes) ?? 0
+        dataAllowanceGigabytes = try container.decodeIfPresent(Int.self, forKey: .dataAllowanceGigabytes) ?? 0
+        dataUsedBytes = try container.decodeIfPresent(Int.self, forKey: .dataUsedBytes)
+        statusMessage = try container.decodeIfPresent(String.self, forKey: .statusMessage) ?? ""
     }
 
     public var dataUsageRemainingGigabytes: Int {
@@ -319,16 +319,16 @@ public struct EsimProfile: Codable, Hashable {
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        state = container.tolerantString(.state)
-        lastOperationDate = container.tolerantInt(.lastOperationDate)
-        activationCode = container.tolerantString(.activationCode)
-        reuseRemainingCount = container.tolerantInt(.reuseRemainingCount)
-        reuseEnabled = container.tolerantBool(.reuseEnabled)
-        ccRequired = container.tolerantBool(.ccRequired)
-        releaseDate = container.tolerantInt(.releaseDate)
-        stateMessage = container.tolerantString(.stateMessage)
-        lastOperationDateUTC = container.tolerantString(.lastOperationDateUTC)
-        releaseDateUTC = container.tolerantString(.releaseDateUTC)
+        state = try container.decodeIfPresent(String.self, forKey: .state)
+        lastOperationDate = try container.decodeIfPresent(Int.self, forKey: .lastOperationDate)
+        activationCode = try container.decodeIfPresent(String.self, forKey: .activationCode)
+        reuseRemainingCount = try container.decodeIfPresent(Int.self, forKey: .reuseRemainingCount)
+        reuseEnabled = try container.decodeIfPresent(Bool.self, forKey: .reuseEnabled)
+        ccRequired = try container.decodeIfPresent(Bool.self, forKey: .ccRequired)
+        releaseDate = try container.decodeIfPresent(Int.self, forKey: .releaseDate)
+        stateMessage = try container.decodeIfPresent(String.self, forKey: .stateMessage)
+        lastOperationDateUTC = try container.decodeIfPresent(String.self, forKey: .lastOperationDateUTC)
+        releaseDateUTC = try container.decodeIfPresent(String.self, forKey: .releaseDateUTC)
     }
 
     public var esimStatus: EsimStatus? {
