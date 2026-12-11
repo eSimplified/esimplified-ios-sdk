@@ -4,6 +4,8 @@
 //  Created by Kieran on 2026/06/04.
 //
 
+import Foundation
+
 public enum EsimplifiedSDKVersion {
     public static let version = "4.0.0"
 }
@@ -32,6 +34,8 @@ public final class EsimplifiedSdk {
     public let sessionProvider: SessionProvider
     public let config: SdkConfig
 
+    private let cache: SdkCache
+
     @discardableResult
     public static func initialize(
         config: SdkConfig,
@@ -39,18 +43,46 @@ public final class EsimplifiedSdk {
         sessionProvider: SessionProvider? = nil,
         tokenRefresher: TokenRefresher? = nil
     ) -> EsimplifiedSdk {
-        let storage = storageProvider ?? DefaultStorageProvider()
-        let session = sessionProvider ?? DefaultSessionProvider(storage: storage)
-        let client = HTTPClient(config: config, sessionProvider: session, tokenRefresher: tokenRefresher)
-
-        return EsimplifiedSdk(config: config, client: client, sessionProvider: session)
+        initialize(
+            config: config,
+            storageProvider: storageProvider,
+            sessionProvider: sessionProvider,
+            tokenRefresher: tokenRefresher,
+            urlSession: nil,
+            hookTimeout: HTTPClient.defaultHookTimeout
+        )
     }
 
-    private init(config: SdkConfig, client: HTTPClient, sessionProvider: SessionProvider) {
+    static func initialize(
+        config: SdkConfig,
+        storageProvider: StorageProvider?,
+        sessionProvider: SessionProvider?,
+        tokenRefresher: TokenRefresher?,
+        urlSession: URLSession?,
+        hookTimeout: TimeInterval
+    ) -> EsimplifiedSdk {
+        let storage = storageProvider ?? DefaultStorageProvider()
+        let session = sessionProvider ?? DefaultSessionProvider(storage: storage)
+        let scope = SessionScope()
+        (session as? DefaultSessionProvider)?.onSessionReplaced { scope.sessionEnded() }
+        let client = HTTPClient(
+            config: config,
+            sessionProvider: session,
+            tokenRefresher: tokenRefresher,
+            session: urlSession,
+            scope: scope,
+            hookTimeout: hookTimeout
+        )
+
+        return EsimplifiedSdk(config: config, client: client, sessionProvider: session, scope: scope)
+    }
+
+    private init(config: SdkConfig, client: HTTPClient, sessionProvider: SessionProvider, scope: SessionScope) {
         self.config = config
         self.sessionProvider = sessionProvider
 
-        let cache = SdkCache(isEnabled: config.enableCaching)
+        let cache = SdkCache(isEnabled: config.enableCaching, scope: scope)
+        self.cache = cache
 
         self.authRepository = AuthRepositoryImpl(client: client, sessionProvider: sessionProvider, config: config)
         self.countriesRepository = CountriesRepositoryImpl(client: client, cache: cache)
@@ -73,14 +105,6 @@ public final class EsimplifiedSdk {
     }
 
     public func clearAllCaches() async {
-        await countriesRepository.invalidateCache()
-        await packagesRepository.invalidateCache()
-        await esimsRepository.invalidateCache()
-        await ordersRepository.invalidateCache()
-        await loyaltyRepository.invalidateCache()
-        await storeReviewRepository.invalidateCache()
-        await faqAndSupportRepository.invalidateCache()
-        await themeRepository.invalidateCache()
-        await localizationRepository.invalidateCache()
+        await cache.clear()
     }
 }

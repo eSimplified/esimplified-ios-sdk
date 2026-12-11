@@ -12,12 +12,13 @@ func cachedRead<Value>(
     cacheTTL: TimeInterval,
     fetch: () async throws -> Value
 ) async -> RepositoryResult<Value?> {
+    let startedIn = await cache.generation()
     if !forceRefresh, let fresh: Value = await cache.get(key) {
         return RepositoryResult(value: fresh)
     }
     do {
         let value = try await fetch()
-        await cache.set(key, value: value, ttl: cacheTTL)
+        await cache.set(key, value: value, ttl: cacheTTL, ifStill: startedIn)
         return RepositoryResult(value: value)
     } catch {
         let expired: Value? = await cache.getExpired(key)
@@ -33,8 +34,7 @@ func cachedListRead<Element>(
     fetch: () async throws -> [Element]
 ) async -> RepositoryResult<[Element]> {
     let result = await cachedRead(cache, key: key, forceRefresh: forceRefresh, cacheTTL: cacheTTL, fetch: fetch)
-    let value = result.value ?? []
-    return RepositoryResult(value: value, isStale: result.isStale && !value.isEmpty, failure: result.failure)
+    return RepositoryResult(value: result.value ?? [], isStale: result.isStale, failure: result.failure)
 }
 
 extension RepositoryResult {

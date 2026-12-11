@@ -57,6 +57,7 @@ final class ThemeRepositoryImpl: ThemeRepositoryType {
         cacheTTL: TimeInterval,
         select: (ThemeResponse) -> Theme?
     ) async -> RepositoryResult<Theme?> {
+        let startedIn = await cache.generation()
         if !forceRefresh, let cached: Theme = await cache.get(cacheKey) {
             return RepositoryResult(value: cached)
         }
@@ -69,7 +70,7 @@ final class ThemeRepositoryImpl: ThemeRepositoryType {
             )
             let theme = select(response)
             if let theme {
-                await cache.set(cacheKey, value: theme, ttl: cacheTTL)
+                await cache.set(cacheKey, value: theme, ttl: cacheTTL, ifStill: startedIn)
             }
             return RepositoryResult(value: theme)
         } catch {

@@ -10,6 +10,9 @@ actor SdkCache {
     private var store: [String: CacheEntry] = [:]
     private let defaultTTL: TimeInterval
     private let isEnabled: Bool
+    private let scope: SessionScope?
+    private var clears = 0
+    private var storedForSession = 0
 
     struct CacheEntry {
         let data: Any
@@ -17,12 +20,24 @@ actor SdkCache {
         var isExpired: Bool { Date() >= expiresAt }
     }
 
-    init(defaultTTL: TimeInterval = 3600, isEnabled: Bool = true) {
+    struct Generation: Equatable {
+        let session: Int
+        let clears: Int
+    }
+
+    init(defaultTTL: TimeInterval = 3600, isEnabled: Bool = true, scope: SessionScope? = nil) {
         self.defaultTTL = defaultTTL
         self.isEnabled = isEnabled
+        self.scope = scope
+    }
+
+    func generation() -> Generation {
+        dropEntriesOfAnEarlierSession()
+        return Generation(session: storedForSession, clears: clears)
     }
 
     func get<T>(_ key: String) -> T? {
+        dropEntriesOfAnEarlierSession()
         guard let entry = store[key], !entry.isExpired else {
             return nil
         }
@@ -30,14 +45,21 @@ actor SdkCache {
     }
 
     func getExpired<T>(_ key: String) -> T? {
+        dropEntriesOfAnEarlierSession()
         guard let entry = store[key] else { return nil }
         return entry.data as? T
     }
 
     func set(_ key: String, value: Any, ttl: TimeInterval? = nil) {
+        dropEntriesOfAnEarlierSession()
         guard isEnabled else { return }
         let expiry = Date().addingTimeInterval(ttl ?? defaultTTL)
         store[key] = CacheEntry(data: value, expiresAt: expiry)
+    }
+
+    func set(_ key: String, value: Any, ttl: TimeInterval? = nil, ifStill startedIn: Generation) {
+        guard generation() == startedIn else { return }
+        set(key, value: value, ttl: ttl)
     }
 
     func remove(_ key: String) {
@@ -52,6 +74,13 @@ actor SdkCache {
     }
 
     func clear() {
+        clears += 1
+        store.removeAll()
+    }
+
+    private func dropEntriesOfAnEarlierSession() {
+        guard let session = scope?.cacheGeneration, session != storedForSession else { return }
+        storedForSession = session
         store.removeAll()
     }
 }

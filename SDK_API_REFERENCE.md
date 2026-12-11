@@ -177,6 +177,10 @@ public protocol SessionProvider {
 
 Pass either to `EsimplifiedSdk.initialize` as `storageProvider:` or `sessionProvider:`. Supply neither and the SDK uses its own defaults, `DefaultSessionProvider` over the Keychain-backed `DefaultStorageProvider`, so the customer stays signed in across launches.
 
+The default session is one Keychain item (`sdk_session`), written with `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` and updated in place. A session saved by an earlier SDK version as three items is still read and then moved to the single item. If the Keychain cannot be read yet, the customer is not treated as signed out; the SDK reads it again on the next call. `clearSession()` throws when an item could not be deleted. The default `onAuthenticationFailed()` clears the stored session; in your own `SessionProvider` that is your decision.
+
+Errors your provider throws from `saveAuthState` or `clearSession` reach the caller as `SdkError.unknown` with your error inside.
+
 ```swift
 public static func initialize(
     config: SdkConfig,
@@ -186,7 +190,9 @@ public static func initialize(
 ) -> EsimplifiedSdk
 ```
 
-Token refresh is automatic: an expiring access token is refreshed before the request goes out, and a 401, or a 403 with no `code` in the body, triggers one refresh-and-retry. A 403 whose body carries a `code` is a server decision and is thrown back after a single request, with no refresh. Concurrent calls share a single refresh rather than racing. A rejected refresh token ends the session; a network failure during refresh does not.
+Token refresh is automatic: an expiring access token is refreshed before the request goes out, and a 401, or a 403 with no `code` in the body, triggers one refresh-and-retry. A 403 whose body carries a `code` is a server decision and is thrown back after a single request, with no refresh. Concurrent calls share a single refresh and its outcome rather than racing. A rejected refresh token ends the session; a network failure during refresh does not. `refreshSession()` goes through that same single refresh.
+
+`onAuthenticationFailed()` is called only when there was a session, and once for that session. A late 401 from a request that was already on its way fails with `authenticationRequired` without another refresh or another call, and so does a signed-out request that gets a 401. A token is renewed five minutes before it expires, or in the last fifth of its life when it lives less than 25 minutes. The SDK learns a token's lifetime when it signs in or renews; for tokens it has only been handed, it uses five minutes until the first renewal.
 
 ### Renewing tokens through your own server
 
@@ -221,9 +227,29 @@ let sdk = EsimplifiedSdk.initialize(config: config, tokenRefresher: PartnerToken
 
 - The hook runs at the same moments the built-in refresh would: before a request whose token is about to expire, and after a 401 (or a 403 with no `code`). It runs only while the customer is signed in.
 - The SDK saves what you return through the session (`saveAuthState`, then `onTokenRefreshed`) and retries the request once with the new access token.
-- If the hook throws, or returns an empty access token, the SDK calls `onAuthenticationFailed` and the request fails with `SdkError.authenticationRequired`. Cancelling the task while the hook runs throws `CancellationError` and keeps the session.
-- If several requests need a token at once, the hook runs once and all of them wait for it. If that one call fails, every waiting request fails with `authenticationRequired`.
+- If the hook throws, or returns an empty access token, the SDK calls `onAuthenticationFailed` and the request fails with `SdkError.authenticationRequired`. A hook that throws `CancellationError` is the exception: the request fails with `SdkError.unknown` and the session is kept.
+- If several requests need a token at once, the hook runs once and all of them wait for it. If that one call fails, every waiting request fails with the same error.
+- Timeout: The hook has 60 seconds, the same as a normal request. After that the request fails with `SdkError.unknown` wrapping `URLError(.timedOut)`, the session is kept, and the next request calls the hook again. The SDK treats this like a network failure during its own refresh.
+- Cancelling: a request whose task is cancelled while the hook runs stops waiting and throws `CancellationError`. The hook is not cancelled; it carries on for the other requests, and the session is kept.
+- No SDK calls inside the hook: a call made from the hook would wait for the token the hook is fetching. The SDK refuses it at once with `SdkError.unknown` instead of deadlocking. Reading `sdk.sessionProvider` from the hook is fine.
+- Tokens that come back after the customer signed out, or after another session was saved, are discarded. A late failure does not sign the new session out either.
+- A hook that returns the same access token it was asked to replace runs once for all waiting requests; each request is still retried only once.
+- `refreshSession()` calls the hook too. With a hook, the `SignInCustomerResponse` it returns carries the tokens and no `user`.
 - With no hook, the SDK refreshes through `auth/token/` exactly as described above.
+
+#### Starting the first session
+
+The hook renews a session; it does not start one. When your server hands the app the customer's first tokens, save them through the session provider. From then on the SDK sends them and calls the hook when they need renewing.
+
+```swift
+try sdk.sessionProvider.saveAuthState(.authenticated(
+    accessToken: tokens.accessToken,
+    refreshToken: tokens.refreshToken,
+    expiresAt: Date().addingTimeInterval(TimeInterval(tokens.expiresIn))
+))
+```
+
+If you pass your own `SessionProvider`, return those tokens from `getAuthState()`, `getAccessToken()` and `getRefreshToken()` instead; nothing needs to be saved in the SDK. Sign the customer out with `try sdk.authRepository.logout()`. Saving or clearing the default session through `sdk.sessionProvider` also empties the SDK's cache, so one customer's data is never shown to the next.
 
 ## 6. Making your first call
 
@@ -363,11 +389,12 @@ Your app is not told whether the install finished, so keep the QR code and the t
 ## 6d. Signing out
 
 ```swift
-try await sdk.authRepository.logout()
-await sdk.clearAllCaches()
+try sdk.authRepository.logout()
 ```
 
-Clear the caches as well as the session. Cached responses are keyed by endpoint, not by customer, so skipping this leaves one customer's eSIMs and orders readable by the next person to sign in on that device.
+`logout()` is synchronous. It clears the session and every cached read, so one customer's eSIMs and orders are never readable by the next person to sign in on that device. The SDK also empties the cache on `deleteAccount()`, when a refresh is rejected, when `login`, `loginWithProvider` or `refreshSession` returns a different customer, and when the default session is replaced or cleared through `sdk.sessionProvider`. A read that was still on its way at that moment is returned to its caller but not stored.
+
+If your app keeps the session in its own `SessionProvider` and swaps customers without calling `logout()`, call `await sdk.clearAllCaches()` yourself at that point.
 
 ## 7. Error handling
 
@@ -379,7 +406,7 @@ Every method is one of three kinds, and each kind fails the same way.
 | Cached read | `fetchXResult(...)` | Never throws. Returns `RepositoryResult<T>`: the value, `isStale` (the value is an old cached copy) and `failure` (why the refresh failed) |
 | Uncached read, or any write | one method | The result, or it throws `SdkError` |
 
-Pick by need: the plain method when an old copy is fine and you only care about "nothing at all"; the `Result` method when the screen should say "can't refresh, showing saved data". No method returns an empty list, `nil` or `false` to mean it failed. An empty list from a plain read is what the server sent. The theme reads return `nil` when the server has no theme for that page or destination, which is not a failure.
+Pick by need: the plain method when an old copy is fine and you only care about "nothing at all"; the `Result` method when the screen should say "can't refresh, showing saved data". No method returns an empty list, `nil` or `false` to mean it failed. An empty list from a plain read is what the server sent. A cached empty list is data like any other: when the refresh fails, the plain read returns it and the `Result` read returns it with `isStale` set. The theme reads return `nil` when the server has no theme for that page or destination, which is not a failure.
 
 ```swift
 do {
@@ -395,7 +422,7 @@ if result.isStale { showBanner("Showing saved eSIMs") }
 if let failure = result.failure { log(failure.debugDescription) }
 ```
 
-Cancelling the task that makes a call cancels the request. A plain method or a write then throws `CancellationError`, not an `SdkError`, and a cached copy is not returned in its place. A `Result` method cannot throw, so it reports the cancellation as its `failure` (`SdkError.unknown` wrapping `CancellationError`) with no value.
+Cancelling the task that makes a call cancels the request. A plain method or a write then throws `CancellationError`, not an `SdkError`, and a cached copy is not returned in its place. A `Result` method cannot throw, so it reports the cancellation as its `failure` (`SdkError.unknown` wrapping `CancellationError`). If an expired cached copy exists it is returned as the value with `isStale` set; otherwise there is no value.
 
 `SdkError` cases:
 
@@ -408,7 +435,9 @@ Cancelling the task that makes a call cancels the request. A plain method or a w
 | `invalidURL` | The request address could not be built |
 | `unknown(Error)` | Anything else, with the original error inside |
 
-An eSIM update that the server answers with HTTP 200 but `success: false` throws `apiError` with status 200 and the server's message.
+Every failure a repository method reports is an `SdkError`; the one other thing a call can throw is `CancellationError`. That includes a request body that cannot be encoded and an error thrown by your own `SessionProvider` or `StorageProvider`, both of which arrive as `unknown`.
+
+An eSIM update succeeds on any 2xx answer, whatever the wording or language of the confirmation. An update the server refuses comes back as `apiError` with the server's status (`400`) and message.
 
 When the API names the reason for a failure it sends a machine-readable `code` in the error body, for example `invalid_code`, `phone_verification_required`, the `gift_card_*` verdicts or, from the token endpoint, `email_not_verified`. It rides along on `apiError` and is exposed through `error.apiCode` (the raw string) and `error.hasApiCode(.invalidCode)` (the `ApiErrorCode` enum, which lists the codes the SDK knows). Branch on the code, show `errorDescription` to the customer — the API translates it.
 
@@ -434,7 +463,7 @@ Cached reads keep their responses in memory. Each one takes `forceRefresh` (defa
 | Order list and order pages | 10 minutes |
 | Order details | 5 minutes |
 
-`fetchKredsBalance` and `fetchKredsBalanceResult` default to `forceRefresh: true`, so a balance is fetched every time unless you ask for the cached one. A plain read and its `Result` twin share one cache entry. An expired entry is kept so a failed refresh can still return it. Writes invalidate what they affect: changing an eSIM drops that eSIM's cached details and every cached eSIM list. Each cached repository has `invalidateCache()`, and `sdk.clearAllCaches()` empties everything, which is what you want on sign-out. `SdkConfig(enableCaching: false)` turns the cache off.
+`fetchKredsBalance` and `fetchKredsBalanceResult` default to `forceRefresh: true`, so a balance is fetched every time unless you ask for the cached one. A plain read and its `Result` twin share one cache entry. An expired entry is kept so a failed refresh can still return it. Writes invalidate what they affect: changing an eSIM drops that eSIM's cached details and every cached eSIM list. Each cached repository has `invalidateCache()`, and `sdk.clearAllCaches()` empties everything. The SDK empties the cache itself when the customer signs out or changes (see [Signing out](#6d-signing-out)). `SdkConfig(enableCaching: false)` turns the cache off.
 
 ## 9. Repository reference
 
@@ -457,6 +486,8 @@ Access: `sdk.authRepository`
 | `register` | `func register(request: RegisterCustomerRequest) async throws -> RegisterCustomerResponse` |
 | `resetPassword` | `func resetPassword(email: String, token: String, newPassword: String) async throws -> ChangePasswordResponse` |
 | `verifyEmail` | `func verifyEmail(email: String?, token: String?, code: String?, orderUUID: String?) async throws -> VerifyEmailResponse` |
+
+`logout()` is synchronous and also empties the cache. `refreshSession()` uses the same single refresh as automatic renewal (the token hook when one is set); a rejected refresh calls `onAuthenticationFailed()` and throws `authenticationRequired`, while a network or server failure keeps the session and throws that error. `fetchOrder` asks again, up to five times, when the order is still pending or its reply cannot be read yet.
 
 The confirmation email carries a link and a 6-digit code; pass `token` for the link or `code` for what the customer typed, and leave the other nil. A `400` with code `invalid_code` is a wrong code, `code_expired` means a fresh code has already been emailed.
 
@@ -532,7 +563,7 @@ Access: `sdk.esimsRepository`
 | `updateEsimName` | `func updateEsimName(customName: String, iccid: String) async throws` |
 | `updateEsimPrimaryStatus` | `func updateEsimPrimaryStatus(status: Bool, iccid: String) async throws` |
 
-The four updates return nothing when the change is saved and throw `SdkError` when it is not, including `apiError` with status 200 when the server answers `success: false`.
+The four updates return nothing when the server accepts the change (any 2xx answer) and throw `SdkError` when it does not: a refused change is `apiError` with the server's status (`400`) and message.
 
 ### OrdersRepository
 
@@ -735,7 +766,7 @@ Enum describing the session: `authenticated(accessToken:refreshToken:expiresAt:)
 
 ### `AuthProvider`
 
-Enum: `apple`, `google`. Used by `loginWithProvider` and `registerWithProvider`.
+Enum: `apple`, `google`. Used by `loginWithProvider`.
 
 ### `OrdersPage`
 
@@ -1894,6 +1925,9 @@ Enum.
 |---|---|---|
 | `email` | `String?` | `email` |
 | `email_verified` | `Bool` | `email_verified` |
+| `newlyVerified` | `Bool?` | `newly_verified` |
+
+`newlyVerified` is `true` when this call is the one that verified the address, and `nil` when the server does not send it.
 
 ### `VisaRewardResponse`
 

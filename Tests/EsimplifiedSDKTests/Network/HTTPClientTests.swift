@@ -301,7 +301,7 @@ extension NetworkSuite {
         #expect(session.authenticationFailedCalls == 1)
     }
 
-    @Test("Missing refresh token throws authenticationRequired without network call")
+    @Test("A signed-out request that gets a 401 throws authenticationRequired and reports no sign-out, as there was no session")
     func noRefreshTokenThrows() async throws {
         MockURLProtocol.reset()
         MockURLProtocol.handler = MockSession.emptyResponse(statusCode: 401)
@@ -309,10 +309,17 @@ extension NetworkSuite {
         let session = RecordingSessionProvider(initial: .unauthenticated)
         let client = HTTPClient(config: makeConfig(), sessionProvider: session, session: MockSession.make())
 
-        await #expect(throws: SdkError.self) {
+        do {
             let _: CountriesPayload = try await client.fetch(endpoint: .countries)
+            Issue.record("expected a throw")
+        } catch {
+            guard case .authenticationRequired? = error as? SdkError else {
+                Issue.record("expected authenticationRequired, got \(error)")
+                return
+            }
         }
-        #expect(session.authenticationFailedCalls == 1)
+        #expect(session.authenticationFailedCalls == 0)
+        #expect(MockURLProtocol.capturedRequests.count == 1)
     }
 
     // MARK: - Proactive refresh

@@ -232,12 +232,25 @@ extension NetworkSuite {
         #expect(try await repos.orders.fetchOrders(withLoyaltyPoints: false).isEmpty)
     }
 
-    @Test("A plain list read throws when the only cached copy is an empty list and the refresh fails")
-    func plainListReadThrowsOnEmptyStaleList() async {
+    @Test("A cached empty list is data: when the refresh fails it is returned, marked stale, instead of an error")
+    func cachedEmptyListIsReturnedWhenTheRefreshFails() async throws {
         MockURLProtocol.reset()
         MockURLProtocol.handler = { _ in throw URLError(.notConnectedToInternet) }
         let repos = ContractRepos.make()
         await repos.cache.set("countries_all", value: [Country](), ttl: 0)
+
+        #expect(try await repos.countries.fetchAllCountries().isEmpty)
+        let result = await repos.countries.fetchAllCountriesResult()
+        #expect(result.value.isEmpty)
+        #expect(result.isStale)
+        #expect(result.isOffline)
+    }
+
+    @Test("A failed list read with nothing cached still throws, and its Result is not stale")
+    func failedListReadWithNothingCachedThrows() async {
+        MockURLProtocol.reset()
+        MockURLProtocol.handler = { _ in throw URLError(.notConnectedToInternet) }
+        let repos = ContractRepos.make()
 
         await #expect(throws: SdkError.self) {
             _ = try await repos.countries.fetchAllCountries()

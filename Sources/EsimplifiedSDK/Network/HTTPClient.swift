@@ -13,12 +13,33 @@ actor HTTPClient {
     private let tokenRefresher: TokenRefresher?
     private let logger: NetworkLogger
     private let session: URLSession
-    private var refreshTask: Task<Void, Error>?
+    private let hookTimeout: TimeInterval
+    private var refreshTask: Task<RefreshOutcome, Error>?
 
-    init(config: SdkConfig, sessionProvider: SessionProvider, tokenRefresher: TokenRefresher? = nil, session: URLSession? = nil) {
+    nonisolated let scope: SessionScope
+
+    private enum RefreshOutcome {
+        case refreshed(SignInCustomerResponse)
+        case superseded
+    }
+
+    private struct HookTimedOut: Error {}
+
+    static let defaultHookTimeout: TimeInterval = 60
+
+    init(
+        config: SdkConfig,
+        sessionProvider: SessionProvider,
+        tokenRefresher: TokenRefresher? = nil,
+        session: URLSession? = nil,
+        scope: SessionScope? = nil,
+        hookTimeout: TimeInterval = HTTPClient.defaultHookTimeout
+    ) {
         self.config = config
         self.sessionProvider = sessionProvider
         self.tokenRefresher = tokenRefresher
+        self.scope = scope ?? SessionScope()
+        self.hookTimeout = hookTimeout
         self.logger = NetworkLogger(isEnabled: config.enableLogging)
         if let session {
             self.session = session
@@ -47,6 +68,7 @@ actor HTTPClient {
         isRetry: Bool = false,
         timeout: TimeInterval? = nil
     ) async throws -> T {
+        try Self.refuseCallFromTokenHook()
         let url = try constructURL(endpoint: endpoint, id: id, parameters: parameters)
         var request = URLRequest(url: url)
         request.httpMethod = method.rawValue
@@ -54,29 +76,29 @@ actor HTTPClient {
             request.timeoutInterval = max(timeout, 1)
         }
 
-        if let body {
-            if endpoint == .auth {
-                request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
-                if let dict = body as? [String: String] {
-                    let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "~-_."))
-                    let encoded = dict.map {
-                        "\($0.key)=\($0.value.addingPercentEncoding(withAllowedCharacters: allowed) ?? $0.value)"
-                    }.joined(separator: "&")
-                    request.httpBody = encoded.data(using: .utf8)
-                }
-            } else {
-                request.setValue("application/json; charset=utf-8", forHTTPHeaderField: "Content-Type")
-                let encoder = JSONEncoder()
-                request.httpBody = try encoder.encode(AnyEncodable(body))
-            }
-        }
-
-        try await addHeaders(to: &request, requiresAuth: requiresAuth, forceBasicAuth: endpoint == .auth || endpoint == .theme)
-
-        logger.logRequest(method: method.rawValue, url: url.absoluteString, headers: request.allHTTPHeaderFields, body: request.httpBody)
-        let start = Date()
-
         do {
+            if let body {
+                if endpoint == .auth {
+                    request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+                    if let dict = body as? [String: String] {
+                        let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "~-_."))
+                        let encoded = dict.map {
+                            "\($0.key)=\($0.value.addingPercentEncoding(withAllowedCharacters: allowed) ?? $0.value)"
+                        }.joined(separator: "&")
+                        request.httpBody = encoded.data(using: .utf8)
+                    }
+                } else {
+                    request.setValue("application/json; charset=utf-8", forHTTPHeaderField: "Content-Type")
+                    let encoder = JSONEncoder()
+                    request.httpBody = try encoder.encode(AnyEncodable(body))
+                }
+            }
+
+            try await addHeaders(to: &request, requiresAuth: requiresAuth, forceBasicAuth: endpoint == .auth || endpoint == .theme)
+
+            logger.logRequest(method: method.rawValue, url: url.absoluteString, headers: request.allHTTPHeaderFields, body: request.httpBody)
+            let start = Date()
+
             let (data, response) = try await session.data(for: request)
             guard let httpResponse = response as? HTTPURLResponse else {
                 throw SdkError.unknown(URLError(.badServerResponse))
@@ -142,15 +164,17 @@ actor HTTPClient {
         requiresAuth: Bool = true,
         isRetry: Bool = false
     ) async throws -> Data {
+        try Self.refuseCallFromTokenHook()
         let url = try constructURL(endpoint: endpoint, id: id, parameters: parameters)
         var request = URLRequest(url: url)
         request.httpMethod = method.rawValue
-        try await addHeaders(to: &request, requiresAuth: requiresAuth)
-
-        logger.logRequest(method: method.rawValue, url: url.absoluteString, headers: request.allHTTPHeaderFields, body: nil)
-        let start = Date()
 
         do {
+            try await addHeaders(to: &request, requiresAuth: requiresAuth)
+
+            logger.logRequest(method: method.rawValue, url: url.absoluteString, headers: request.allHTTPHeaderFields, body: nil)
+            let start = Date()
+
             let (data, response) = try await session.data(for: request)
             guard let httpResponse = response as? HTTPURLResponse else {
                 throw SdkError.unknown(URLError(.badServerResponse))
@@ -245,7 +269,7 @@ actor HTTPClient {
 
     private func addHeaders(to request: inout URLRequest, requiresAuth: Bool, forceBasicAuth: Bool = false) async throws {
         let sendsUserToken = requiresAuth || (!forceBasicAuth && sessionProvider.getAccessToken() != nil)
-        if sendsUserToken, sessionProvider.getAuthState().isExpired, sessionProvider.getRefreshToken() != nil {
+        if sendsUserToken, sessionProvider.getRefreshToken() != nil, needsRenewal() {
             try await serializedRefresh(staleAccessToken: nil)
         }
 
@@ -284,14 +308,48 @@ actor HTTPClient {
             .flatMap { $0.hasPrefix("Bearer ") ? String($0.dropFirst("Bearer ".count)) : nil }
     }
 
+    func refreshSession() async throws -> SignInCustomerResponse {
+        try Self.refuseCallFromTokenHook()
+        for _ in 0..<2 {
+            let outcome: RefreshOutcome
+            if let inFlight = refreshTask {
+                outcome = try await Self.value(of: inFlight)
+            } else {
+                guard let tokens = currentTokens(), tokenRefresher != nil || sessionProvider.getRefreshToken() != nil else {
+                    throw SdkError.authenticationRequired
+                }
+                scope.forgetRejection()
+                outcome = try await startRefresh(from: tokens)
+            }
+            if case .refreshed(let response) = outcome {
+                return response
+            }
+        }
+        throw SdkError.unknown(SessionRefreshFailure.sessionChanged)
+    }
+
+    private static func refuseCallFromTokenHook() throws {
+        if TokenHookContext.isRunning {
+            throw SdkError.unknown(SessionRefreshFailure.sdkCallInsideHook)
+        }
+    }
+
+    private func needsRenewal() -> Bool {
+        guard case .authenticated(let accessToken, _, let expiresAt) = sessionProvider.getAuthState() else { return true }
+        return Date().addingTimeInterval(scope.renewalMargin(forAccessToken: accessToken)) >= expiresAt
+    }
+
+    private func currentTokens() -> SessionTokens? {
+        let accessToken = sessionProvider.getAccessToken()
+        let refreshToken = sessionProvider.getRefreshToken()
+        guard accessToken != nil || refreshToken != nil else { return nil }
+        return SessionTokens(accessToken: accessToken ?? "", refreshToken: refreshToken ?? "")
+    }
+
     private func serializedRefresh(staleAccessToken: String?) async throws {
         if let inFlight = refreshTask {
-            do {
-                try await inFlight.value
-            } catch SdkError.authenticationRequired where tokenRefresher != nil {
-                throw SdkError.authenticationRequired
-            } catch {}
-            return try await serializedRefresh(staleAccessToken: staleAccessToken)
+            _ = try await Self.value(of: inFlight)
+            return
         }
 
         if let staleAccessToken {
@@ -300,36 +358,81 @@ actor HTTPClient {
                currentAccessToken != staleAccessToken {
                 return
             }
-        } else if !sessionProvider.getAuthState().isExpired {
+        } else if !needsRenewal() {
             return
         }
 
-        guard let refreshToken = sessionProvider.getRefreshToken() else {
-            sessionProvider.onAuthenticationFailed()
+        guard let tokens = currentTokens(), !scope.wasRejected(tokens) else {
             throw SdkError.authenticationRequired
         }
+        _ = try await startRefresh(from: tokens)
+    }
 
-        let task = Task {
+    private func startRefresh(from tokens: SessionTokens) async throws -> RefreshOutcome {
+        let task = Task { () throws -> RefreshOutcome in
             defer { self.refreshTask = nil }
-            if let tokenRefresher = self.tokenRefresher {
-                try await self.executeHookRefresh(tokenRefresher)
-            } else {
-                try await self.executeRefresh(refreshToken: refreshToken)
+            do {
+                return try await self.refresh(from: tokens)
+            } catch let error as SdkError {
+                throw error
+            } catch {
+                throw SdkError.unknown(error)
             }
         }
         refreshTask = task
-        try await task.value
+        return try await Self.value(of: task)
     }
 
-    private func executeRefresh(refreshToken: String) async throws {
-        let tokenBody: [String: String] = [
-            "grant_type": "refresh_token",
-            "refresh_token": refreshToken
-        ]
-
+    private func refresh(from tokens: SessionTokens) async throws -> RefreshOutcome {
         let response: SignInCustomerResponse
         do {
-            response = try await fetch(
+            if let tokenRefresher {
+                response = try await hookTokens(tokenRefresher, replacing: tokens)
+            } else {
+                response = try await endpointTokens(replacing: tokens)
+            }
+        } catch {
+            if let current = currentTokens(), current != tokens {
+                return .superseded
+            }
+            throw error
+        }
+
+        guard let current = currentTokens() else {
+            throw SdkError.authenticationRequired
+        }
+        guard current == tokens else {
+            return .superseded
+        }
+
+        let lifetime = TimeInterval(response.tokenExpiresIn)
+        do {
+            try sessionProvider.renewSession(
+                .authenticated(
+                    accessToken: response.accessToken,
+                    refreshToken: response.refreshToken ?? tokens.refreshToken,
+                    expiresAt: Date().addingTimeInterval(lifetime)
+                ),
+                userEmail: response.customerEmail
+            )
+        } catch {
+            throw SdkError.wrapping(error)
+        }
+        scope.sessionRefreshed(customer: response.customerKey, accessToken: response.accessToken, lifetime: lifetime)
+        sessionProvider.onTokenRefreshed(response: response)
+        return .refreshed(response)
+    }
+
+    private func endpointTokens(replacing tokens: SessionTokens) async throws -> SignInCustomerResponse {
+        guard !tokens.refreshToken.isEmpty else {
+            throw endSession(tokens)
+        }
+        let tokenBody: [String: String] = [
+            "grant_type": "refresh_token",
+            "refresh_token": tokens.refreshToken
+        ]
+        do {
+            return try await fetch(
                 endpoint: .auth,
                 method: .POST,
                 body: tokenBody,
@@ -338,50 +441,78 @@ actor HTTPClient {
         } catch let error as SdkError {
             if case .apiError(let statusCode, _, _) = error,
                statusCode == 400 || statusCode == 401 || statusCode == 403 {
-                sessionProvider.onAuthenticationFailed()
-                throw SdkError.authenticationRequired
+                throw endSession(tokens)
             }
             throw error
         }
-
-        let expiresAt = Date().addingTimeInterval(TimeInterval(response.tokenExpiresIn))
-        try sessionProvider.saveAuthState(.authenticated(
-            accessToken: response.accessToken,
-            refreshToken: response.refreshToken ?? refreshToken,
-            expiresAt: expiresAt
-        ))
-        sessionProvider.onTokenRefreshed(response: response)
     }
 
-    private func executeHookRefresh(_ tokenRefresher: TokenRefresher) async throws {
-        let tokens: RefreshedTokens
+    private func hookTokens(_ tokenRefresher: TokenRefresher, replacing tokens: SessionTokens) async throws -> SignInCustomerResponse {
+        let renewed: RefreshedTokens
         do {
-            tokens = try await tokenRefresher.refreshTokens()
+            renewed = try await Self.run(tokenRefresher, timeout: hookTimeout)
+        } catch is HookTimedOut {
+            throw SdkError.unknown(URLError(.timedOut))
+        } catch is CancellationError {
+            throw SdkError.unknown(SessionRefreshFailure.hookCancelled)
         } catch {
-            if Self.isCancellation(error) {
-                throw CancellationError()
-            }
-            sessionProvider.onAuthenticationFailed()
-            throw SdkError.authenticationRequired
+            throw endSession(tokens)
         }
 
-        guard !tokens.accessToken.isEmpty else {
-            sessionProvider.onAuthenticationFailed()
-            throw SdkError.authenticationRequired
+        guard !renewed.accessToken.isEmpty else {
+            throw endSession(tokens)
         }
-
-        try sessionProvider.saveAuthState(.authenticated(
-            accessToken: tokens.accessToken,
-            refreshToken: tokens.refreshToken,
-            expiresAt: Date().addingTimeInterval(TimeInterval(tokens.expiresInSeconds))
-        ))
-        sessionProvider.onTokenRefreshed(response: SignInCustomerResponse(
-            accessToken: tokens.accessToken,
-            tokenExpiresIn: tokens.expiresInSeconds,
+        return SignInCustomerResponse(
+            accessToken: renewed.accessToken,
+            tokenExpiresIn: renewed.expiresInSeconds,
             tokenType: "Bearer",
-            refreshToken: tokens.refreshToken,
+            refreshToken: renewed.refreshToken,
             user: nil
-        ))
+        )
+    }
+
+    private func endSession(_ tokens: SessionTokens) -> SdkError {
+        guard currentTokens() == tokens else { return .authenticationRequired }
+        sessionProvider.onAuthenticationFailed()
+        if currentTokens() == tokens {
+            scope.markRejected(tokens)
+        }
+        scope.invalidateCache()
+        return .authenticationRequired
+    }
+
+    private static func run(_ tokenRefresher: TokenRefresher, timeout: TimeInterval) async throws -> RefreshedTokens {
+        let race = ResumeOnce<RefreshedTokens>()
+        let hook = Task {
+            do {
+                let tokens = try await TokenHookContext.$isRunning.withValue(true) {
+                    try await tokenRefresher.refreshTokens()
+                }
+                race.resume(with: .success(tokens))
+            } catch {
+                race.resume(with: .failure(error))
+            }
+        }
+        let timer = Task {
+            try? await Task.sleep(nanoseconds: UInt64(max(0, timeout) * 1_000_000_000))
+            if !Task.isCancelled, race.resume(with: .failure(HookTimedOut())) {
+                hook.cancel()
+            }
+        }
+        defer { timer.cancel() }
+        return try await withCheckedThrowingContinuation { race.install($0) }
+    }
+
+    private static func value<Success>(of task: Task<Success, Error>) async throws -> Success {
+        let waiter = ResumeOnce<Success>()
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                waiter.install(continuation)
+                Task { waiter.resume(with: await task.result) }
+            }
+        } onCancel: {
+            waiter.resume(with: .failure(CancellationError()))
+        }
     }
 
     private static func isCancellation(_ error: Error) -> Bool {
@@ -412,6 +543,39 @@ actor HTTPClient {
             isRetry: true,
             timeout: timeout
         )
+    }
+}
+
+final class ResumeOnce<Success>: @unchecked Sendable {
+
+    private let lock = NSLock()
+    private var continuation: CheckedContinuation<Success, Error>?
+    private var outcome: Result<Success, Error>?
+
+    func install(_ continuation: CheckedContinuation<Success, Error>) {
+        lock.lock()
+        if let outcome {
+            lock.unlock()
+            continuation.resume(with: outcome)
+            return
+        }
+        self.continuation = continuation
+        lock.unlock()
+    }
+
+    @discardableResult
+    func resume(with outcome: Result<Success, Error>) -> Bool {
+        lock.lock()
+        guard self.outcome == nil else {
+            lock.unlock()
+            return false
+        }
+        self.outcome = outcome
+        let continuation = self.continuation
+        self.continuation = nil
+        lock.unlock()
+        continuation?.resume(with: outcome)
+        return true
     }
 }
 

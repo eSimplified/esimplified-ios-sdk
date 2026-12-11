@@ -15,9 +15,16 @@ final class OrdersRepositoryImpl: OrdersRepositoryType {
         "show_esim_details": "true"
     ]
 
-    init(client: HTTPClient, cache: SdkCache) {
+    private let retryPause: @Sendable (Duration) async -> Void
+
+    init(
+        client: HTTPClient,
+        cache: SdkCache,
+        retryPause: @escaping @Sendable (Duration) async -> Void = { try? await Task.sleep(for: $0) }
+    ) {
         self.client = client
         self.cache = cache
+        self.retryPause = retryPause
     }
 
     func fetchOrdersResult(forceRefresh: Bool, withLoyaltyPoints: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<[Order]> {
@@ -117,11 +124,11 @@ final class OrdersRepositoryImpl: OrdersRepositoryType {
                 if order.orderStatus != "pending" || attempt == maxRetries {
                     return order
                 }
-                try? await Task.sleep(for: .seconds(1))
-            } catch let error where error is SdkError && "\(error)".contains("decoding") {
+                await retryPause(.seconds(1))
+            } catch let error as SdkError where error.isDecodingFailure {
                 lastError = error
                 if attempt == maxRetries { break }
-                try? await Task.sleep(for: .milliseconds(1500))
+                await retryPause(.milliseconds(1500))
             } catch {
                 throw error
             }
@@ -136,6 +143,7 @@ final class OrdersRepositoryImpl: OrdersRepositoryType {
         timeout: Duration,
         sleep: @Sendable (Duration) async throws -> Void
     ) async -> OrderSettlement {
+        let startedIn = await cache.generation()
         let clock = ContinuousClock()
         let deadline = clock.now.advanced(by: timeout)
         let floor = interval / .seconds(1)
@@ -154,7 +162,7 @@ final class OrdersRepositoryImpl: OrdersRepositoryType {
                 if probe.isFulfilled,
                    let order = await fetchOrderOnce(orderUUID: orderUUID, timeout: budget),
                    order.isFulfilled {
-                    await cache.set("order_\(orderUUID)", value: order, ttl: 300)
+                    await cache.set("order_\(orderUUID)", value: order, ttl: 300, ifStill: startedIn)
                     return .fulfilled(order)
                 }
             }

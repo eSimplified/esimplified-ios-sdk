@@ -117,9 +117,6 @@ final class EsimsRepositoryImpl: EsimsRepositoryType {
         await cache.removeWithPrefix("esim_details_")
     }
 
-    private static let updateSucceededMessage = "eSIM updated successfully"
-    private static let updateFailedMessage = "The update did not succeed"
-
     private static func detailsKeyPrefix(_ iccid: String) -> String {
         "esim_details_\(iccid)_"
     }
@@ -127,15 +124,11 @@ final class EsimsRepositoryImpl: EsimsRepositoryType {
     private func updateEsim(iccid: String, body: Encodable) async throws {
         await cache.removeWithPrefix(Self.detailsKeyPrefix(iccid))
         await cache.removeWithPrefix("esims_")
-        let response: UpdateEsimResponse = try await client.fetch(
+        let _: UpdateEsimResponse = try await client.fetch(
             endpoint: .updateEsim,
             method: .PUT,
             body: body,
             id: iccid
         )
-        guard response.message == Self.updateSucceededMessage else {
-            let message = response.message?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            throw SdkError.apiError(statusCode: 200, message: message.isEmpty ? Self.updateFailedMessage : message)
-        }
     }
 }

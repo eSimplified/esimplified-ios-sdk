@@ -44,6 +44,11 @@ public enum SdkError: Error, LocalizedError, CustomDebugStringConvertible {
         return false
     }
 
+    var isDecodingFailure: Bool {
+        if case .decodingError = self { return true }
+        return false
+    }
+
     static func wrapping(_ error: Error) -> SdkError {
         error as? SdkError ?? .unknown(error)
     }

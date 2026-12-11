@@ -215,39 +215,36 @@ extension NetworkSuite {
         }
     }
 
-    @Test("Every eSIM update throws apiError with status 200 and the server's message when the reply says it failed")
-    func everyUpdateThrowsOnFailureMessage() async {
-        for update in everyEsimUpdate {
-            MockURLProtocol.reset()
-            MockURLProtocol.handler = MockSession.jsonResponse(json: #"{"message":"That name is already taken"}"#)
+    @Test("Every eSIM update the server accepts succeeds whatever language the confirmation is in")
+    func everyUpdateSucceedsWhateverTheWording() async throws {
+        for reply in [#"{"message":"eSIM erfolgreich aktualisiert"}"#, #"{"message":"eSIM mise à jour avec succès"}"#, "{}"] {
+            for update in everyEsimUpdate {
+                MockURLProtocol.reset()
+                MockURLProtocol.handler = MockSession.jsonResponse(json: reply)
 
-            do {
                 try await update.call(makeEsimsRepo())
-                Issue.record("\(update.name) did not throw")
-            } catch {
-                guard case .apiError(let statusCode, let message, let apiCode)? = error as? SdkError else {
-                    Issue.record("\(update.name) threw \(error), expected apiError")
-                    continue
-                }
-                #expect(statusCode == 200, "\(update.name)")
-                #expect(message == "That name is already taken", "\(update.name)")
-                #expect(apiCode == nil, "\(update.name)")
+
+                #expect(MockURLProtocol.capturedRequests.count == 1, "\(update.name)")
             }
         }
     }
 
-    @Test("Every eSIM update falls back to a fixed message when the failed reply has none")
-    func everyUpdateFallsBackWhenMessageMissing() async {
+    @Test("Every eSIM update the server refuses throws apiError with the server's status and message")
+    func everyUpdateThrowsWhenTheServerRefuses() async {
         for update in everyEsimUpdate {
             MockURLProtocol.reset()
-            MockURLProtocol.handler = MockSession.jsonResponse(json: #"{}"#)
+            MockURLProtocol.handler = MockSession.jsonResponse(statusCode: 400, json: #"{"detail":"That name is already taken"}"#)
 
             do {
                 try await update.call(makeEsimsRepo())
                 Issue.record("\(update.name) did not throw")
             } catch {
-                #expect((error as? SdkError)?.statusCode == 200, "\(update.name)")
-                #expect((error as? SdkError)?.errorDescription == "The update did not succeed", "\(update.name)")
+                guard case .apiError(let statusCode, let message, _)? = error as? SdkError else {
+                    Issue.record("\(update.name) threw \(error), expected apiError")
+                    continue
+                }
+                #expect(statusCode == 400, "\(update.name)")
+                #expect(message == "That name is already taken", "\(update.name)")
             }
         }
     }

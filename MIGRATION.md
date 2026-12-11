@@ -1,10 +1,11 @@
 # Migrating from 3.x to 4.0.0
 
-This guide lists every breaking change in 4.0.0. The compiler catches most of them. Three are not caught by the compiler, and are marked **Not caught by the compiler**:
+This guide lists every breaking change in 4.0.0. The compiler catches most of them. Four are not caught by the compiler, and are marked **Not caught by the compiler**:
 
 - `fetchOrder` and `fetchStoreReview` return the expired cached copy when the refresh fails, instead of throwing (section 3)
 - a cancelled call throws `CancellationError`, not `SdkError` (section 3)
-- a failed eSIM update throws `apiError` with status 200 where it threw `serverError` (section 4)
+- `SdkError.serverError` is gone: a refused eSIM update throws `apiError` with the server's status (section 4)
+- `refreshSession()` ends the session when the refresh token is rejected, and sessions and the cache are handled more strictly (section 9)
 
 The full reference is [SDK_API_REFERENCE.md](SDK_API_REFERENCE.md).
 
@@ -64,6 +65,8 @@ Every cached read now comes in two forms that fail the same way on every reposit
 - `fetchX(...)` returns the newest data available: fresh, or the cached copy if the refresh failed. It throws `SdkError` only when there is no data at all.
 - `fetchXResult(...)` never throws. It returns the value, `isStale` and `failure`.
 
+A cached empty list is data like any other. When the refresh fails, the plain read returns it and the `Result` read returns it with `isStale` set.
+
 These 16 reads used to return an empty list, `nil` or an empty value on failure and now throw:
 
 | Repository | Method | Return type change |
@@ -114,14 +117,14 @@ New `Result` twins: `fetchCheckStockForPackageResult`, `fetchOrderResult`, `fetc
 
 **Not caught by the compiler.** `fetchOrder` and `fetchStoreReview` already threw in 3.x. They now follow the same rule as every other plain read: when the refresh fails and an expired cached copy exists, they return that copy instead of throwing. Use `fetchOrderResult` or `fetchStoreReviewResult` when you need to know the copy is old. `fetchOrder(orderUUID:forceRefresh: true)` still never reads a fresh cache entry.
 
-**Not caught by the compiler.** Cancelling the task that makes a call cancels the request. A plain read or a write then throws `CancellationError`, not `SdkError.unknown`, and the cached copy is not returned in its place. A `Result` method reports the cancellation as its `failure`. A `catch let error as SdkError` no longer sees cancellations; a plain `catch` does.
+**Not caught by the compiler.** Cancelling the task that makes a call cancels the request. A plain read or a write then throws `CancellationError`, not `SdkError.unknown`, and the cached copy is not returned in its place. A `Result` method reports the cancellation as its `failure`, with the expired cached copy and `isStale` when it has one. A `catch let error as SdkError` no longer sees cancellations; a plain `catch` does.
 
 ## 4. Errors
 
 | 3.x | 4.0.0 |
 |---|---|
 | `SdkError.networkError(statusCode:message:code:)` | `SdkError.apiError(statusCode:message:apiCode:)`. Same fields; the last label is `apiCode` |
-| `SdkError.serverError(String)` | Removed. A failed eSIM update throws `apiError` with status 200 and the server's message |
+| `SdkError.serverError(String)` | Removed. An eSIM update the server refuses throws `apiError` with the server's status (`400`) and message. Any 2xx answer is a saved change, whatever its wording |
 | `SdkError.missingCredentials` | Removed. It was never thrown |
 
 `error.statusCode`, `error.apiCode`, `error.hasApiCode(_:)`, `error.isEmailNotVerified` and `error.isOffline` work as before.
@@ -138,7 +141,7 @@ After:
 case .apiError(let status, let message, let apiCode):
 ```
 
-**Not caught by the compiler.** Code that matched `serverError` for a failed eSIM update and showed a different message for `networkError` now gets `apiError` with `statusCode == 200` for that case.
+**Not caught by the compiler.** Code that matched `serverError` for a failed eSIM update now gets `apiError` with the server's status for that case.
 
 ## 5. eSIM updates throw
 
@@ -213,3 +216,15 @@ Test doubles that conform to a repository protocol must implement the new and ch
 | `FaqAndSupportRepositoryType` | plain reads `async throws`; terms, privacy and FAQs return `ContentDocument` |
 | `LocalizationRepositoryType` | `fetchLocalization` `async throws` |
 | `MarketingRepositoryType` | `fetchPromos` `async throws` |
+
+## 9. Sessions and the cache
+
+**Not caught by the compiler.** None of this changes a signature.
+
+- `refreshSession()` uses the same single refresh as automatic renewal, and the token hook when one is set. When the refresh token is rejected (400, 401 or 403) it now calls `onAuthenticationFailed()` and throws `SdkError.authenticationRequired`, where 3.x threw the `networkError` and left the session alone. A network or server failure still keeps the session and throws that error.
+- `onAuthenticationFailed()` is called only when there was a session, and once for that session. A signed-out request that gets a 401 throws `authenticationRequired` without calling it.
+- Requests waiting for one refresh share its outcome. If it fails they all fail with that error; they no longer each try again.
+- The SDK empties its cache on `logout()`, on `deleteAccount()`, when a refresh is rejected and when a sign-in returns a different customer. Calling `clearAllCaches()` after `logout()` still works and is no longer needed. `clearAllCaches()` now also clears the promos.
+- Errors thrown by your own `SessionProvider` or `StorageProvider` reach the caller as `SdkError.unknown` with your error inside, not as the bare error.
+- If you use the SDK's default session storage, the session is now one Keychain item. A session saved by 3.x is read and moved on first launch, so nobody is signed out. The default `onAuthenticationFailed()` now clears the stored session.
+- `VerifyEmailResponse` gains an optional `newlyVerified`.

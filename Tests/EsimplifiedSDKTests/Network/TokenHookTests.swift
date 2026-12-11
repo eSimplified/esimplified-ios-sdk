@@ -266,7 +266,7 @@ extension NetworkSuite {
         #expect(session.saveAuthStateCalls.isEmpty)
     }
 
-    @Test("Token hook: a cancelled hook keeps the session and does not report a sign-out")
+    @Test("Token hook: a hook that throws CancellationError while the caller is not cancelled fails with an SdkError and keeps the session")
     func cancelledHookKeepsTheSession() async throws {
         MockURLProtocol.reset()
         serveAcceptingOnly("Bearer never", seen: LockedBox([]), tokenCalls: LockedBox(0))
@@ -278,10 +278,19 @@ extension NetworkSuite {
             let _: HookPayload = try await client.fetch(endpoint: .countries)
             Issue.record("Expected throw")
         } catch {
-            #expect(error is CancellationError, "got \(error)")
+            guard case .unknown? = error as? SdkError else {
+                Issue.record("expected SdkError.unknown, got \(type(of: error)): \(error)")
+                return
+            }
         }
         #expect(session.authenticationFailedCalls == 0)
         #expect(session.getAuthState().isAuthenticated)
+        let result = await cachedRead(SdkCache(), key: "k", forceRefresh: true, cacheTTL: 60) { () async throws -> Int in
+            let payload: HookPayload = try await client.fetch(endpoint: .countries)
+            return payload.count
+        }
+        #expect(result.failure != nil)
+        #expect(result.failure?.isCancellation == false)
     }
 
     @Test("Token hook: requests that get a 401 at the same time share one hook call")
