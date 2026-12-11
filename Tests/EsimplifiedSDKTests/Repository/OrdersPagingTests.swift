@@ -41,13 +41,13 @@ extension NetworkSuite {
     private static let emptyPage = #"{"count": 0, "next": null, "previous": null, "results": []}"#
 
     @Test("Orders: the unpaged read sends a limit, so it no longer stops at 25")
-    func unpagedReadSendsALimit() async {
+    func unpagedReadSendsALimit() async throws {
         MockURLProtocol.reset()
         MockURLProtocol.handler = MockSession.jsonResponse(json: Self.emptyPage)
         let (client, cache) = makeOrdersEnv()
         let repo = OrdersRepositoryImpl(client: client, cache: cache)
 
-        _ = await repo.fetchOrders(withLoyaltyPoints: false)
+        _ = try await repo.fetchOrders(withLoyaltyPoints: false)
 
         let query = ordersQuery()
         #expect(query["limit"] != nil)
@@ -131,5 +131,63 @@ extension NetworkSuite {
         _ = await repo.fetchOrdersPageResult(limit: 25, offset: 25, withLoyaltyPoints: false, forceRefresh: false, cacheTTL: 600)
 
         #expect(MockURLProtocol.capturedRequests.count == firstCallCount + 1)
+    }
+
+    @Test("Orders: the plain page read returns the page")
+    func plainPageReturnsThePage() async throws {
+        MockURLProtocol.reset()
+        MockURLProtocol.handler = MockSession.jsonResponse(json: """
+        {"count": 325, "next": "https://api/customer/orders/?limit=25&offset=25", "previous": null, "results": []}
+        """)
+        let (client, cache) = makeOrdersEnv()
+        let repo = OrdersRepositoryImpl(client: client, cache: cache)
+
+        let page = try await repo.fetchOrdersPage(limit: 25, offset: 0, withLoyaltyPoints: false)
+
+        #expect(page.hasMore)
+        #expect(page.totalCount == 325)
+        #expect(ordersQuery()["offset"] == "0")
+    }
+
+    @Test("Orders: the plain page read throws when the request fails and nothing is cached")
+    func plainPageThrowsWithoutData() async {
+        MockURLProtocol.reset()
+        MockURLProtocol.handler = { _ in throw URLError(.notConnectedToInternet) }
+        let (client, cache) = makeOrdersEnv()
+        let repo = OrdersRepositoryImpl(client: client, cache: cache)
+
+        await #expect(throws: SdkError.self) {
+            _ = try await repo.fetchOrdersPage(limit: 25, offset: 0, withLoyaltyPoints: false)
+        }
+    }
+
+    @Test("Orders: the plain page read returns the cached page when the refresh fails")
+    func plainPageReturnsCacheWhenRefreshFails() async throws {
+        MockURLProtocol.reset()
+        MockURLProtocol.handler = { _ in throw URLError(.notConnectedToInternet) }
+        let (client, cache) = makeOrdersEnv()
+        await cache.set("orders_page_false_25_0", value: OrdersPage(orders: [], totalCount: 7, hasMore: true), ttl: 0)
+        let repo = OrdersRepositoryImpl(client: client, cache: cache)
+
+        let page = try await repo.fetchOrdersPage(limit: 25, offset: 0, withLoyaltyPoints: false)
+
+        #expect(page.totalCount == 7)
+        #expect(MockURLProtocol.capturedRequests.count == 1)
+    }
+
+    @Test("Orders: forceRefresh on the page convenience skips a valid cache")
+    func pageForceRefreshSkipsCache() async throws {
+        MockURLProtocol.reset()
+        MockURLProtocol.handler = MockSession.jsonResponse(json: Self.emptyPage)
+        let (client, cache) = makeOrdersEnv()
+        await cache.set("orders_page_false_100_0", value: OrdersPage(orders: [], totalCount: 7, hasMore: true), ttl: 600)
+        let repo = OrdersRepositoryImpl(client: client, cache: cache)
+
+        let cached = await repo.fetchOrdersPageResult(withLoyaltyPoints: false)
+        let refreshed = await repo.fetchOrdersPageResult(withLoyaltyPoints: false, forceRefresh: true)
+
+        #expect(cached.value.totalCount == 7)
+        #expect(refreshed.value.totalCount == 0)
+        #expect(MockURLProtocol.capturedRequests.count == 1)
     }
 }

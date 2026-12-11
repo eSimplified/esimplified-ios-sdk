@@ -51,7 +51,7 @@ extension NetworkSuite {
         do {
             _ = try await repo.login(email: "u@example.com", password: "wrong")
             Issue.record("Expected throw")
-        } catch let SdkError.networkError(statusCode, message, _) {
+        } catch let SdkError.apiError(statusCode, message, _) {
             #expect(statusCode == 400)
             #expect(message == "Bad credentials")
         }
@@ -93,7 +93,7 @@ extension NetworkSuite {
             #expect(error.isEmailNotVerified)
         }
 
-        let wrongPassword = SdkError.networkError(statusCode: 400, message: "Invalid credentials", code: "invalid_grant")
+        let wrongPassword = SdkError.apiError(statusCode: 400, message: "Invalid credentials", apiCode: "invalid_grant")
         #expect(!wrongPassword.isEmailNotVerified)
     }
 

@@ -18,45 +18,20 @@ final class MarketingRepositoryImpl: MarketingRepositoryType {
         self.cache = cache
     }
 
-    // MARK: Promos
-
-    func fetchPromosResult(
-        language: String,
-        forceRefresh: Bool = false,
-        cacheTTL: TimeInterval = 3600
-    ) async -> RepositoryResult<[Promo]> {
-        let cacheKey = "\(Self.cachePrefix)\(language)"
-        if !forceRefresh, let cached: [Promo] = await cache.get(cacheKey) {
-            return RepositoryResult(value: cached)
-        }
-        do {
+    func fetchPromosResult(language: String, forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<[Promo]> {
+        await cachedListRead(cache, key: "\(Self.cachePrefix)\(language)", forceRefresh: forceRefresh, cacheTTL: cacheTTL) {
             let response: MarketingPromos = try await client.fetch(
                 endpoint: .marketing,
                 method: .GET,
                 requiresAuth: false
             )
-            await cache.set(cacheKey, value: response.promos, ttl: cacheTTL)
-            return RepositoryResult(value: response.promos)
-        } catch {
-            let failure = error as? SdkError ?? .unknown(error)
-            let expired: [Promo] = await cache.getExpired(cacheKey) ?? []
-            return RepositoryResult(value: expired, isStale: !expired.isEmpty, failure: failure)
+            return response.promos
         }
     }
 
-    func fetchPromos(
-        language: String,
-        forceRefresh: Bool = false,
-        cacheTTL: TimeInterval = 3600
-    ) async -> [Promo] {
-        await fetchPromosResult(
-            language: language,
-            forceRefresh: forceRefresh,
-            cacheTTL: cacheTTL
-        ).value
+    func fetchPromos(language: String, forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> [Promo] {
+        try await fetchPromosResult(language: language, forceRefresh: forceRefresh, cacheTTL: cacheTTL).valueOrThrow()
     }
-
-    // MARK: Cache
 
     func invalidateCache() async {
         await cache.removeWithPrefix(Self.cachePrefix)

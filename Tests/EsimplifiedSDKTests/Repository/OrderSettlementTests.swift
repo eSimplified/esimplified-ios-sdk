@@ -6,12 +6,26 @@ private final class ScriptedOrders: OrdersRepositoryType {
     var results: [Result<OrderDetail, Error>]
     var calls = 0
     init(_ results: [Result<OrderDetail, Error>]) { self.results = results }
-    func fetchOrder(orderUUID: String, forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> OrderDetail {
+    func fetchOrderResult(orderUUID: String, forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<OrderDetail?> {
         calls += 1
-        return try results.removeFirst().get()
+        switch results.removeFirst() {
+        case .success(let order): return RepositoryResult(value: order)
+        case .failure(let error): return RepositoryResult(value: nil, failure: .wrapping(error))
+        }
     }
-    func fetchOrders(forceRefresh: Bool, withLoyaltyPoints: Bool, cacheTTL: TimeInterval) async -> [Order] { [] }
-    func trackedOrder(orderUUID: String) async {}
+    func fetchOrder(orderUUID: String, forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> OrderDetail {
+        try await fetchOrderResult(orderUUID: orderUUID, forceRefresh: forceRefresh, cacheTTL: cacheTTL).requiredValue()
+    }
+    func fetchOrders(forceRefresh: Bool, withLoyaltyPoints: Bool, cacheTTL: TimeInterval) async throws -> [Order] { [] }
+    func fetchOrdersResult(forceRefresh: Bool, withLoyaltyPoints: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<[Order]> { RepositoryResult(value: []) }
+    func fetchOrdersPage(limit: Int, offset: Int, withLoyaltyPoints: Bool, forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> OrdersPage {
+        OrdersPage(orders: [], totalCount: 0, hasMore: false)
+    }
+    func fetchOrdersPageResult(limit: Int, offset: Int, withLoyaltyPoints: Bool, forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<OrdersPage> {
+        RepositoryResult(value: OrdersPage(orders: [], totalCount: 0, hasMore: false))
+    }
+    func fetchInvoice(orderUUID: String) async throws -> Data { Data() }
+    func trackedOrder(orderUUID: String) async throws {}
     func invalidateCache() async {}
 }
 

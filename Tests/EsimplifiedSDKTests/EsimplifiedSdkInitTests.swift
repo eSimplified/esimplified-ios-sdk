@@ -45,7 +45,6 @@ struct EsimplifiedSdkInitTests {
     func cachingEnabled() {
         let config = SdkConfig(environment: .staging, clientName: "test", clientId: "id", clientSecret: "secret")
         #expect(config.enableCaching)
-        #expect(config.defaultCacheTTL == 3600)
     }
 
     @Test("Caching can be disabled")

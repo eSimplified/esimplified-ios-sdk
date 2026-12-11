@@ -16,72 +16,55 @@ final class CountriesRepositoryImpl: CountriesRepositoryType {
         self.cache = cache
     }
 
-    func fetchAllCountriesResult(forceRefresh: Bool = false, cacheTTL: TimeInterval = 86400) async -> RepositoryResult<[Country]> {
-        let cacheKey = "countries_all"
-        if !forceRefresh, let cached: [Country] = await cache.get(cacheKey) {
-            return RepositoryResult(value: cached)
-        }
-        let parameters = ["limit": "1000"]
-        do {
+    func fetchAllCountriesResult(forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<[Country]> {
+        await fetchCountries(cacheKey: "countries_all", parameters: ["limit": "1000"], forceRefresh: forceRefresh, cacheTTL: cacheTTL)
+    }
+
+    func fetchAllCountries(forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> [Country] {
+        try await fetchAllCountriesResult(forceRefresh: forceRefresh, cacheTTL: cacheTTL).valueOrThrow()
+    }
+
+    func fetchPopularCountriesResult(forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<[Country]> {
+        await fetchCountries(
+            cacheKey: "countries_popular",
+            parameters: ["region": "Popular", "limit": "1000"],
+            forceRefresh: forceRefresh,
+            cacheTTL: cacheTTL
+        )
+    }
+
+    func fetchPopularCountries(forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> [Country] {
+        try await fetchPopularCountriesResult(forceRefresh: forceRefresh, cacheTTL: cacheTTL).valueOrThrow()
+    }
+
+    func searchCountries(searchTerm: String) async throws -> [Country] {
+        let response: CountryResponse = try await client.fetch(
+            endpoint: .search,
+            method: .GET,
+            parameters: ["search_term": searchTerm],
+            requiresAuth: false
+        )
+        return response.countries
+    }
+
+    func invalidateCache() async {
+        await cache.removeWithPrefix("countries_")
+    }
+
+    private func fetchCountries(
+        cacheKey: String,
+        parameters: [String: String],
+        forceRefresh: Bool,
+        cacheTTL: TimeInterval
+    ) async -> RepositoryResult<[Country]> {
+        await cachedListRead(cache, key: cacheKey, forceRefresh: forceRefresh, cacheTTL: cacheTTL) {
             let response: CountryResponse = try await client.fetch(
                 endpoint: .countries,
-                method: .GET,
-                parameters: parameters,
-                requiresAuth: false
-            )
-            let countries = response.countries
-            await cache.set(cacheKey, value: countries, ttl: cacheTTL)
-            return RepositoryResult(value: countries)
-        } catch {
-            let failure = error as? SdkError ?? .unknown(error)
-            let expired: [Country] = await cache.getExpired(cacheKey) ?? []
-            return RepositoryResult(value: expired, isStale: !expired.isEmpty, failure: failure)
-        }
-    }
-
-    func fetchPopularCountriesResult(forceRefresh: Bool = false, cacheTTL: TimeInterval = 86400) async -> RepositoryResult<[Country]> {
-        let cacheKey = "countries_popular"
-        if !forceRefresh, let cached: [Country] = await cache.get(cacheKey) {
-            return RepositoryResult(value: cached)
-        }
-        let parameters = ["region": "Popular", "limit": "1000"]
-        do {
-            let response: CountryResponse = try await client.fetch(
-                endpoint: .countries,
-                method: .GET,
-                parameters: parameters,
-                requiresAuth: false
-            )
-            let countries = response.countries
-            await cache.set(cacheKey, value: countries, ttl: cacheTTL)
-            return RepositoryResult(value: countries)
-        } catch {
-            let failure = error as? SdkError ?? .unknown(error)
-            let expired: [Country] = await cache.getExpired(cacheKey) ?? []
-            return RepositoryResult(value: expired, isStale: !expired.isEmpty, failure: failure)
-        }
-    }
-
-    func fetchAllCountries(forceRefresh: Bool = false, cacheTTL: TimeInterval = 86400) async -> [Country] {
-        await fetchAllCountriesResult(forceRefresh: forceRefresh, cacheTTL: cacheTTL).value
-    }
-
-    func searchCountries(searchTerm: String) async -> [Country] {
-        let parameters = ["search_term": searchTerm]
-        do {
-            let response: CountryResponse = try await client.fetch(
-                endpoint: .search,
                 method: .GET,
                 parameters: parameters,
                 requiresAuth: false
             )
             return response.countries
-        } catch {
-            return []
         }
-    }
-
-    func invalidateCache() async {
-        await cache.removeWithPrefix("countries_")
     }
 }

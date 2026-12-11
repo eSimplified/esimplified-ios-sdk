@@ -7,20 +7,15 @@
 import Foundation
 
 public protocol EsimsRepositoryType {
-    func fetchEsims(archivedEsims: Bool, showLegacy: Bool?, isPrimary: Bool?, includeBase64QrCode: Bool, forceRefresh: Bool, cacheTTL: TimeInterval) async -> [Esim]
-    func fetchEsimDetails(iccid: String, includeBase64QrCode: Bool, forceRefresh: Bool, cacheTTL: TimeInterval) async -> Esim?
-    func updateEsimName(customName: String, iccid: String) async -> Bool
-    func updateEsimAutoTopUpStatus(status: Bool, iccid: String) async -> Bool
-    func updateEsimArchivedStatus(status: Bool, iccid: String) async -> Bool
-    func updateEsimPrimaryStatus(status: Bool, iccid: String) async -> Bool
-    func invalidateCache() async
-
+    func fetchEsims(archivedEsims: Bool, showLegacy: Bool?, isPrimary: Bool?, includeBase64QrCode: Bool, forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> [Esim]
     func fetchEsimsResult(archivedEsims: Bool, showLegacy: Bool?, isPrimary: Bool?, includeBase64QrCode: Bool, forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<[Esim]>
+    func fetchEsimDetails(iccid: String, includeBase64QrCode: Bool, forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> Esim
     func fetchEsimDetailsResult(iccid: String, includeBase64QrCode: Bool, forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<Esim?>
-    func updateEsimNameOrThrow(customName: String, iccid: String) async throws
-    func updateEsimAutoTopUpStatusOrThrow(status: Bool, iccid: String) async throws
-    func updateEsimArchivedStatusOrThrow(status: Bool, iccid: String) async throws
-    func updateEsimPrimaryStatusOrThrow(status: Bool, iccid: String) async throws
+    func updateEsimName(customName: String, iccid: String) async throws
+    func updateEsimAutoTopUpStatus(status: Bool, iccid: String) async throws
+    func updateEsimArchivedStatus(status: Bool, iccid: String) async throws
+    func updateEsimPrimaryStatus(status: Bool, iccid: String) async throws
+    func invalidateCache() async
 }
 
 public extension EsimsRepositoryType {
@@ -31,27 +26,14 @@ public extension EsimsRepositoryType {
         isPrimary: Bool? = nil,
         includeBase64QrCode: Bool = false,
         forceRefresh: Bool = false
-    ) async -> [Esim] {
-        await fetchEsims(
+    ) async throws -> [Esim] {
+        try await fetchEsims(
             archivedEsims: archivedEsims,
             showLegacy: showLegacy,
             isPrimary: isPrimary,
             includeBase64QrCode: includeBase64QrCode,
             forceRefresh: forceRefresh,
             cacheTTL: 86400
-        )
-    }
-
-    func fetchEsimDetails(
-        iccid: String,
-        includeBase64QrCode: Bool = false,
-        forceRefresh: Bool = false
-    ) async -> Esim? {
-        await fetchEsimDetails(
-            iccid: iccid,
-            includeBase64QrCode: includeBase64QrCode,
-            forceRefresh: forceRefresh,
-            cacheTTL: 300
         )
     }
 
@@ -72,6 +54,19 @@ public extension EsimsRepositoryType {
         )
     }
 
+    func fetchEsimDetails(
+        iccid: String,
+        includeBase64QrCode: Bool = false,
+        forceRefresh: Bool = false
+    ) async throws -> Esim {
+        try await fetchEsimDetails(
+            iccid: iccid,
+            includeBase64QrCode: includeBase64QrCode,
+            forceRefresh: forceRefresh,
+            cacheTTL: 300
+        )
+    }
+
     func fetchEsimDetailsResult(
         iccid: String,
         includeBase64QrCode: Bool = false,
@@ -83,66 +78,5 @@ public extension EsimsRepositoryType {
             forceRefresh: forceRefresh,
             cacheTTL: 300
         )
-    }
-}
-
-// MARK: - Result And Throwing Defaults
-
-public extension EsimsRepositoryType {
-
-    func fetchEsimsResult(
-        archivedEsims: Bool,
-        showLegacy: Bool?,
-        isPrimary: Bool?,
-        includeBase64QrCode: Bool,
-        forceRefresh: Bool,
-        cacheTTL: TimeInterval
-    ) async -> RepositoryResult<[Esim]> {
-        RepositoryResult(value: await fetchEsims(
-            archivedEsims: archivedEsims,
-            showLegacy: showLegacy,
-            isPrimary: isPrimary,
-            includeBase64QrCode: includeBase64QrCode,
-            forceRefresh: forceRefresh,
-            cacheTTL: cacheTTL
-        ))
-    }
-
-    func fetchEsimDetailsResult(
-        iccid: String,
-        includeBase64QrCode: Bool,
-        forceRefresh: Bool,
-        cacheTTL: TimeInterval
-    ) async -> RepositoryResult<Esim?> {
-        RepositoryResult(value: await fetchEsimDetails(
-            iccid: iccid,
-            includeBase64QrCode: includeBase64QrCode,
-            forceRefresh: forceRefresh,
-            cacheTTL: cacheTTL
-        ))
-    }
-
-    func updateEsimNameOrThrow(customName: String, iccid: String) async throws {
-        guard await updateEsimName(customName: customName, iccid: iccid) else {
-            throw SdkError.serverError("The update did not succeed")
-        }
-    }
-
-    func updateEsimAutoTopUpStatusOrThrow(status: Bool, iccid: String) async throws {
-        guard await updateEsimAutoTopUpStatus(status: status, iccid: iccid) else {
-            throw SdkError.serverError("The update did not succeed")
-        }
-    }
-
-    func updateEsimArchivedStatusOrThrow(status: Bool, iccid: String) async throws {
-        guard await updateEsimArchivedStatus(status: status, iccid: iccid) else {
-            throw SdkError.serverError("The update did not succeed")
-        }
-    }
-
-    func updateEsimPrimaryStatusOrThrow(status: Bool, iccid: String) async throws {
-        guard await updateEsimPrimaryStatus(status: status, iccid: iccid) else {
-            throw SdkError.serverError("The update did not succeed")
-        }
     }
 }

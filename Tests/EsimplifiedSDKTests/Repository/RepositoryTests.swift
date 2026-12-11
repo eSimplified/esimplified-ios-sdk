@@ -33,7 +33,7 @@ extension NetworkSuite {
 
         let (client, cache, _, _) = makeRepoEnv()
         let repo = CountriesRepositoryImpl(client: client, cache: cache)
-        let countries = await repo.fetchAllCountries()
+        let countries = try await repo.fetchAllCountries()
         #expect(countries.isEmpty)
 
         let url = MockURLProtocol.capturedRequests.first?.url
@@ -50,15 +50,15 @@ extension NetworkSuite {
         let (client, cache, _, _) = makeRepoEnv()
         let repo = CountriesRepositoryImpl(client: client, cache: cache)
 
-        _ = await repo.fetchAllCountries()
+        _ = try await repo.fetchAllCountries()
         let callsAfterPriming = MockURLProtocol.capturedRequests.count
         #expect(callsAfterPriming == 1)
 
-        _ = await repo.fetchAllCountries()
+        _ = try await repo.fetchAllCountries()
         #expect(MockURLProtocol.capturedRequests.count == callsAfterPriming, "a warm cache must not hit the network")
 
         await repo.invalidateCache()
-        _ = await repo.fetchAllCountries()
+        _ = try await repo.fetchAllCountries()
 
         #expect(MockURLProtocol.capturedRequests.count == callsAfterPriming + 1, "after invalidating, the read must hit the network")
     }
@@ -73,7 +73,7 @@ extension NetworkSuite {
         try? await Task.sleep(nanoseconds: 50_000_000)
 
         let repo = CountriesRepositoryImpl(client: client, cache: cache)
-        let countries = await repo.fetchAllCountries()
+        let countries = try await repo.fetchAllCountries()
         #expect(countries.count == 1)
         #expect(countries.first?.countryName == "Cached")
     }
@@ -85,7 +85,7 @@ extension NetworkSuite {
 
         let (client, cache, _, _) = makeRepoEnv()
         let repo = CountriesRepositoryImpl(client: client, cache: cache)
-        let countries = await repo.fetchPopularCountries()
+        let countries = try await repo.fetchPopularCountries()
         #expect(countries.map(\.countryName) == ["Spain", "France"])
 
         let url = MockURLProtocol.capturedRequests.first?.url
@@ -93,7 +93,7 @@ extension NetworkSuite {
         let query = url.flatMap { URLComponents(url: $0, resolvingAgainstBaseURL: false)?.queryItems } ?? []
         #expect(query.contains(where: { $0.name == "region" && $0.value == "Popular" }))
 
-        _ = await repo.fetchPopularCountries()
+        _ = try await repo.fetchPopularCountries()
         #expect(MockURLProtocol.capturedRequests.count == 1, "a warm cache must not hit the network")
     }
 
@@ -104,7 +104,7 @@ extension NetworkSuite {
 
         let (client, cache, _, _) = makeRepoEnv()
         let repo = CountriesRepositoryImpl(client: client, cache: cache)
-        _ = await repo.searchCountries(searchTerm: "canada")
+        _ = try await repo.searchCountries(searchTerm: "canada")
 
         let url = MockURLProtocol.capturedRequests.first?.url
         #expect(url?.path.contains("/search") == true)
@@ -121,8 +121,8 @@ extension NetworkSuite {
 
         let (client, cache, _, _) = makeRepoEnv()
         let repo = PackagesRepositoryImpl(client: client, cache: cache)
-        let response = await repo.fetchPackagesForCountry(countryCode: "US", countryNameSlug: "united-states")
-        #expect(response != nil)
+        let response = try await repo.fetchPackagesForCountry(countryCode: "US", countryNameSlug: "united-states")
+        #expect(response.packages.isEmpty)
 
         let url = MockURLProtocol.capturedRequests.first?.url
         #expect(url?.path.contains("/packages") == true)
@@ -135,8 +135,8 @@ extension NetworkSuite {
 
         let (client, cache, _, _) = makeRepoEnv()
         let repo = PackagesRepositoryImpl(client: client, cache: cache)
-        let response = await repo.fetchPackagesForCountry(countryCode: "AU", countryNameSlug: "australia", promoCode: "EXAMPLE10")
-        #expect(response != nil)
+        let response = try await repo.fetchPackagesForCountry(countryCode: "AU", countryNameSlug: "australia", promoCode: "EXAMPLE10")
+        #expect(response.packages.isEmpty)
 
         let url = MockURLProtocol.capturedRequests.first?.url
         #expect(url?.absoluteString.contains("/api/v2/packages/?") == true)
@@ -152,9 +152,9 @@ extension NetworkSuite {
 
         let (client, cache, _, _) = makeRepoEnv()
         let repo = PackagesRepositoryImpl(client: client, cache: cache)
-        _ = await repo.fetchPackagesForCountry(countryCode: "AU", countryNameSlug: "australia")
-        _ = await repo.fetchPackagesForCountry(countryCode: "AU", countryNameSlug: "australia", promoCode: nil, forceRefresh: true)
-        _ = await repo.fetchPackagesForCountry(countryCode: "AU", countryNameSlug: "australia", promoCode: "", forceRefresh: true)
+        _ = try await repo.fetchPackagesForCountry(countryCode: "AU", countryNameSlug: "australia")
+        _ = try await repo.fetchPackagesForCountry(countryCode: "AU", countryNameSlug: "australia", promoCode: nil, forceRefresh: true)
+        _ = try await repo.fetchPackagesForCountry(countryCode: "AU", countryNameSlug: "australia", promoCode: "", forceRefresh: true)
 
         #expect(MockURLProtocol.capturedRequests.count == 3)
         for request in MockURLProtocol.capturedRequests {
@@ -172,29 +172,34 @@ extension NetworkSuite {
         let (client, cache, _, _) = makeRepoEnv()
         let repo = PackagesRepositoryImpl(client: client, cache: cache)
 
-        _ = await repo.fetchPackagesForCountry(countryCode: "AU", countryNameSlug: "australia", promoCode: "EXAMPLE10")
+        _ = try await repo.fetchPackagesForCountry(countryCode: "AU", countryNameSlug: "australia", promoCode: "EXAMPLE10")
         #expect(MockURLProtocol.capturedRequests.count == 1)
 
-        _ = await repo.fetchPackagesForCountry(countryCode: "AU", countryNameSlug: "australia", promoCode: "EXAMPLE10")
+        _ = try await repo.fetchPackagesForCountry(countryCode: "AU", countryNameSlug: "australia", promoCode: "EXAMPLE10")
         #expect(MockURLProtocol.capturedRequests.count == 1, "a warm promo cache must not hit the network")
 
-        _ = await repo.fetchPackagesForCountry(countryCode: "AU", countryNameSlug: "australia")
+        _ = try await repo.fetchPackagesForCountry(countryCode: "AU", countryNameSlug: "australia")
         #expect(MockURLProtocol.capturedRequests.count == 2, "a plain list must never be served from the promo cache")
 
-        _ = await repo.fetchPackagesForCountry(countryCode: "AU", countryNameSlug: "australia", promoCode: "EXAMPLE10")
-        _ = await repo.fetchPackagesForCountry(countryCode: "AU", countryNameSlug: "australia")
+        _ = try await repo.fetchPackagesForCountry(countryCode: "AU", countryNameSlug: "australia", promoCode: "EXAMPLE10")
+        _ = try await repo.fetchPackagesForCountry(countryCode: "AU", countryNameSlug: "australia")
         #expect(MockURLProtocol.capturedRequests.count == 2, "both lists are now warm")
     }
 
-    @Test("Packages: fetchPackagesForTopUpEsim returns empty on error")
-    func packagesTopUpErrorEmpty() async throws {
+    @Test("Packages: fetchPackagesForTopUpEsim throws the server error when nothing is cached")
+    func packagesTopUpErrorThrows() async throws {
         MockURLProtocol.reset()
         MockURLProtocol.handler = MockSession.jsonResponse(statusCode: 500, json: #"{"error":"x","detail":"y"}"#)
 
         let (client, cache, _, _) = makeRepoEnv()
         let repo = PackagesRepositoryImpl(client: client, cache: cache)
-        let result = await repo.fetchPackagesForTopUpEsim(iccid: "1234567890")
-        #expect(result.isEmpty)
+        do {
+            _ = try await repo.fetchPackagesForTopUpEsim(iccid: "1234567890")
+            Issue.record("Expected throw")
+        } catch let SdkError.apiError(statusCode, message, _) {
+            #expect(statusCode == 500)
+            #expect(message == "y")
+        }
     }
 
     // MARK: - Esims
@@ -206,36 +211,35 @@ extension NetworkSuite {
 
         let (client, cache, _, _) = makeRepoEnv()
         let repo = EsimsRepositoryImpl(client: client, cache: cache)
-        _ = await repo.fetchEsims(archivedEsims: true)
+        _ = try await repo.fetchEsims(archivedEsims: true)
 
         let url = MockURLProtocol.capturedRequests.first?.url
         #expect(url?.path.contains("/customer/esims") == true)
     }
 
-    @Test("Esims: updateEsimName returns true on success and invalidates cache")
+    @Test("Esims: updateEsimName returns on success and invalidates cache")
     func esimsUpdateName() async throws {
         MockURLProtocol.reset()
         MockURLProtocol.handler = MockSession.jsonResponse(json: #"{"message":"eSIM updated successfully"}"#)
 
         let (client, cache, _, _) = makeRepoEnv()
-        await cache.set("esim_details_X", value: "stale", ttl: 3600)
+        await cache.set("esim_details_X_qrfalse", value: "stale", ttl: 3600)
 
         let repo = EsimsRepositoryImpl(client: client, cache: cache)
-        let success = await repo.updateEsimName(customName: "My SIM", iccid: "X")
-        #expect(success == true)
+        try await repo.updateEsimName(customName: "My SIM", iccid: "X")
 
-        let cached: String? = await cache.get("esim_details_X")
+        let cached: String? = await cache.get("esim_details_X_qrfalse")
         #expect(cached == nil)
     }
 
     @Test("eSIMs: an omitted showLegacy sends no show_legacy parameter")
     func esimsOmitsShowLegacyWhenNil() async throws {
         MockURLProtocol.reset()
-        MockURLProtocol.handler = MockSession.jsonResponse(json: #"{"count":0,"esims":[]}"#)
+        MockURLProtocol.handler = MockSession.jsonResponse(json: #"{"count":0,"results":[]}"#)
 
         let (client, cache, _, _) = makeRepoEnv()
         let repo = EsimsRepositoryImpl(client: client, cache: cache)
-        _ = await repo.fetchEsims(archivedEsims: true, forceRefresh: true)
+        _ = try await repo.fetchEsims(archivedEsims: true, forceRefresh: true)
 
         let query = MockURLProtocol.capturedRequests.first?.url?.query ?? ""
         #expect(query.contains("show_archived_esims=true"))
@@ -245,11 +249,11 @@ extension NetworkSuite {
     @Test("eSIMs: an explicit showLegacy is still sent", arguments: [true, false])
     func esimsSendsExplicitShowLegacy(showLegacy: Bool) async throws {
         MockURLProtocol.reset()
-        MockURLProtocol.handler = MockSession.jsonResponse(json: #"{"count":0,"esims":[]}"#)
+        MockURLProtocol.handler = MockSession.jsonResponse(json: #"{"count":0,"results":[]}"#)
 
         let (client, cache, _, _) = makeRepoEnv()
         let repo = EsimsRepositoryImpl(client: client, cache: cache)
-        _ = await repo.fetchEsims(archivedEsims: false, showLegacy: showLegacy, forceRefresh: true)
+        _ = try await repo.fetchEsims(archivedEsims: false, showLegacy: showLegacy, forceRefresh: true)
 
         let query = MockURLProtocol.capturedRequests.first?.url?.query ?? ""
         #expect(query.contains("show_legacy=\(showLegacy)"))
@@ -264,7 +268,7 @@ extension NetworkSuite {
 
         let (client, cache, _, _) = makeRepoEnv()
         let repo = OrdersRepositoryImpl(client: client, cache: cache)
-        let orders = await repo.fetchOrders(withLoyaltyPoints: false)
+        let orders = try await repo.fetchOrders(withLoyaltyPoints: false)
         #expect(orders.isEmpty)
 
         let url = MockURLProtocol.capturedRequests.first?.url
@@ -278,22 +282,57 @@ extension NetworkSuite {
 
         let (client, cache, _, _) = makeRepoEnv()
         let repo = OrdersRepositoryImpl(client: client, cache: cache)
-        _ = await repo.fetchOrders(withLoyaltyPoints: true)
+        _ = try await repo.fetchOrders(withLoyaltyPoints: true)
 
         let url = MockURLProtocol.capturedRequests.first?.url
         let query = url.flatMap { URLComponents(url: $0, resolvingAgainstBaseURL: false)?.queryItems } ?? []
         #expect(query.contains(where: { $0.name == "used_points" && $0.value == "true" }))
     }
 
-    @Test("Orders: trackedOrder silently swallows errors")
-    func ordersTrackedSilent() async throws {
+    @Test("Orders: trackedOrder POSTs the order and returns on success")
+    func ordersTrackedSucceeds() async throws {
         MockURLProtocol.reset()
-        MockURLProtocol.handler = MockSession.jsonResponse(statusCode: 500, json: #"{"error":"x","detail":"y"}"#)
+        MockURLProtocol.handler = MockSession.jsonResponse(json: #"{"detail":"ok","conversion_tracked":true}"#)
 
         let (client, cache, _, _) = makeRepoEnv()
         let repo = OrdersRepositoryImpl(client: client, cache: cache)
-        await repo.trackedOrder(orderUUID: "uuid-abc")
-        // No throw expected — silent failure
+        try await repo.trackedOrder(orderUUID: "uuid-abc")
+
+        let request = MockURLProtocol.capturedRequests.first
+        #expect(request?.httpMethod == "POST")
+        #expect(request?.url?.path.hasSuffix("/customer/orders/uuid-abc") == true)
+    }
+
+    @Test("Orders: trackedOrder throws the server error instead of swallowing it")
+    func ordersTrackedThrows() async throws {
+        MockURLProtocol.reset()
+        MockURLProtocol.handler = MockSession.jsonResponse(statusCode: 500, json: #"{"error":"x","detail":"y","code":"track_failed"}"#)
+
+        let (client, cache, _, _) = makeRepoEnv()
+        let repo = OrdersRepositoryImpl(client: client, cache: cache)
+        do {
+            try await repo.trackedOrder(orderUUID: "uuid-abc")
+            Issue.record("Expected throw")
+        } catch let SdkError.apiError(statusCode, message, apiCode) {
+            #expect(statusCode == 500)
+            #expect(message == "y")
+            #expect(apiCode == "track_failed")
+        }
+    }
+
+    @Test("Orders: trackedOrder throws noInternetConnection when offline")
+    func ordersTrackedThrowsOffline() async {
+        MockURLProtocol.reset()
+        MockURLProtocol.handler = { _ in throw URLError(.notConnectedToInternet) }
+
+        let (client, cache, _, _) = makeRepoEnv()
+        let repo = OrdersRepositoryImpl(client: client, cache: cache)
+        do {
+            try await repo.trackedOrder(orderUUID: "uuid-abc")
+            Issue.record("Expected throw")
+        } catch {
+            #expect((error as? SdkError)?.isOffline == true)
+        }
     }
 
     // MARK: - Payments
@@ -343,23 +382,6 @@ extension NetworkSuite {
         #expect(json?["package_type_id"] as? String == "46576")
     }
 
-    @Test("Payments: startSmartPayPayment default implementation throws 501")
-    func smartPayDefaultThrows() async {
-        struct Bare: PaymentsRepositoryType {
-            func fetchPayment(transactionType: TransactionType, packageTypeId: Int, iccid: String?, autoTopUp: Bool, savePaymentDetail: Bool, loyaltyPointsAmount: Double?) async throws -> PaymentData { PaymentData() }
-            func sendKredsQuote(packageTypeId: Int, loyaltyPointsAmount: Double) async throws -> KredsQuoteResponse { fatalError() }
-            func fetchPaymentMethods() async throws -> [SavedPaymentMethod] { [] }
-            func fetchPaymentMethods(eligibleFor discountCode: String) async throws -> [SavedPaymentMethod] { [] }
-            func deletePaymentMethod(_ paymentMethodID: String) async throws -> DeletePaymentMethodResponse { DeletePaymentMethodResponse() }
-            func createPaymentMethodSetupIntent() async throws -> PaymentMethodSetupIntent { fatalError() }
-            func verifyPaymentMethod(_ paymentMethodID: String, discountCode: String) async throws -> SavedPaymentMethod { fatalError() }
-            func payWithStoredPaymentMethod(_ paymentMethodID: String, transactionType: TransactionType, packageTypeId: Int, iccid: String?, discountCode: String?) async throws -> PaymentData { PaymentData() }
-        }
-        await #expect(throws: SdkError.self) {
-            _ = try await Bare().startSmartPayPayment(transactionType: .buy, packageTypeId: 1, iccid: nil, loyaltyPointsAmount: nil, redirectUrl: "https://x/order")
-        }
-    }
-
     @Test("Payments: sendKredsQuote hits /payments/quote")
     func paymentsKredsQuoteEndpoint() async throws {
         MockURLProtocol.reset()
@@ -371,7 +393,7 @@ extension NetworkSuite {
         do {
             _ = try await repo.sendKredsQuote(packageTypeId: 42, loyaltyPointsAmount: 10.0)
             Issue.record("Expected throw")
-        } catch let SdkError.networkError(_, message, _) {
+        } catch let SdkError.apiError(_, message, _) {
             #expect(message == "sentinel")
         }
 
@@ -387,12 +409,13 @@ extension NetworkSuite {
 
         let (client, _, session, _) = makeRepoEnv()
         let repo = PaymentsRepositoryImpl(client: client, sessionProvider: session)
-        let methods = try await repo.fetchPaymentMethods()
+        let methods = try await repo.fetchPaymentMethods(discountCode: nil)
 
         #expect(methods == [SavedPaymentMethod(paymentMethodID: "pm_1", cardBrand: "visa", cardLast4: "4242", cardExpMonth: 2, cardExpYear: 2044)])
         let captured = MockURLProtocol.capturedRequests.first
         #expect(captured?.httpMethod == "GET")
         #expect(captured?.url?.absoluteString.hasSuffix("/api/v2/customer/payment-methods/") == true)
+        #expect(captured?.url?.query == nil)
         #expect(captured?.value(forHTTPHeaderField: "Authorization") == "Bearer a")
     }
 
@@ -421,7 +444,7 @@ extension NetworkSuite {
         #expect(json["save_payment_method"] == nil)
     }
 
-    @Test("Payments: fetchPaymentMethods(eligibleFor:) GETs /customer/payment-methods/ filtered by discount_code")
+    @Test("Payments: fetchPaymentMethods(discountCode:) GETs /customer/payment-methods/ filtered by discount_code")
     func paymentsSavedMethodsEligibleForDiscount() async throws {
         MockURLProtocol.reset()
         let json = #"[{"payment_method_id":"pm_1","card_brand":"visa","card_last4":"4242","card_exp_month":2,"card_exp_year":2044}]"#
@@ -429,7 +452,7 @@ extension NetworkSuite {
 
         let (client, _, session, _) = makeRepoEnv()
         let repo = PaymentsRepositoryImpl(client: client, sessionProvider: session)
-        let methods = try await repo.fetchPaymentMethods(eligibleFor: "EXAMPLE10")
+        let methods = try await repo.fetchPaymentMethods(discountCode: "EXAMPLE10")
 
         #expect(methods == [SavedPaymentMethod(paymentMethodID: "pm_1", cardBrand: "visa", cardLast4: "4242", cardExpMonth: 2, cardExpYear: 2044)])
         let captured = MockURLProtocol.capturedRequests.first
@@ -469,7 +492,7 @@ extension NetworkSuite {
         #expect(MockURLProtocol.capturedRequests.count == 1)
     }
 
-    @Test("Payments: deletePaymentMethod surfaces a 404 as networkError")
+    @Test("Payments: deletePaymentMethod surfaces a 404 as apiError")
     func paymentsDeleteMethodNotFound() async throws {
         MockURLProtocol.reset()
         MockURLProtocol.handler = MockSession.jsonResponse(statusCode: 404, json: #"{"error":"not_found","detail":"Payment method not found."}"#)
@@ -480,7 +503,7 @@ extension NetworkSuite {
         do {
             _ = try await repo.deletePaymentMethod("pm_missing")
             Issue.record("Expected throw")
-        } catch let SdkError.networkError(statusCode, message, _) {
+        } catch let SdkError.apiError(statusCode, message, _) {
             #expect(statusCode == 404)
             #expect(message == "Payment method not found.")
         }
@@ -540,7 +563,7 @@ extension NetworkSuite {
         do {
             _ = try await repo.verifyPaymentMethod("pm_1", discountCode: "EXAMPLE10")
             Issue.record("Expected throw")
-        } catch let SdkError.networkError(statusCode, message, _) {
+        } catch let SdkError.apiError(statusCode, message, _) {
             #expect(statusCode == 400)
             #expect(message == detail)
         }
@@ -612,10 +635,12 @@ extension NetworkSuite {
 
         let (client, _, _, _) = makeRepoEnv()
         let repo = PromoCodeRepositoryImpl(client: client)
-        _ = try await repo.deletePromocode(code: "SAVE")
+        _ = try await repo.deletePromocode()
 
         let req = MockURLProtocol.capturedRequests.first
         #expect(req?.httpMethod == "DELETE")
+        #expect(req?.httpBody == nil)
+        #expect(req?.url?.query == nil)
     }
 
     // MARK: - Loyalty / Mokafaa
@@ -631,7 +656,7 @@ extension NetworkSuite {
         do {
             _ = try await repo.fetchKredsBalance(forceRefresh: true, cacheTTL: 3600)
             Issue.record("Expected throw")
-        } catch let SdkError.networkError(_, message, _) {
+        } catch let SdkError.apiError(_, message, _) {
             #expect(message == "loyalty-hit")
         }
 
@@ -742,14 +767,30 @@ extension NetworkSuite {
 
     // MARK: - Notification
 
-    @Test("Notification: fetchNotificationSettings returns empty on error")
-    func notificationFetchErrorReturnsEmpty() async throws {
+    @Test("Notification: fetchNotificationSettings throws the server error instead of an empty list")
+    func notificationFetchErrorThrows() async throws {
         MockURLProtocol.reset()
         MockURLProtocol.handler = MockSession.jsonResponse(statusCode: 500, json: #"{"error":"x","detail":"y"}"#)
 
         let (client, _, _, _) = makeRepoEnv()
         let repo = NotificationRepositoryImpl(client: client)
-        let settings = await repo.fetchNotificationSettings()
+        do {
+            _ = try await repo.fetchNotificationSettings()
+            Issue.record("Expected throw")
+        } catch let SdkError.apiError(statusCode, message, _) {
+            #expect(statusCode == 500)
+            #expect(message == "y")
+        }
+    }
+
+    @Test("Notification: fetchNotificationSettings returns an empty list the server sent")
+    func notificationFetchEmptyIsNotAFailure() async throws {
+        MockURLProtocol.reset()
+        MockURLProtocol.handler = MockSession.jsonResponse(json: "[]")
+
+        let (client, _, _, _) = makeRepoEnv()
+        let repo = NotificationRepositoryImpl(client: client)
+        let settings = try await repo.fetchNotificationSettings()
         #expect(settings.isEmpty)
     }
 
@@ -778,7 +819,7 @@ extension NetworkSuite {
         do {
             _ = try await repo.fetchVisaReward(isEU: false)
             Issue.record("Expected throw")
-        } catch let SdkError.networkError(statusCode, message, _) {
+        } catch let SdkError.apiError(statusCode, message, _) {
             #expect(statusCode == 500)
             #expect(message == "y")
         }
@@ -794,7 +835,7 @@ extension NetworkSuite {
         do {
             _ = try await repo.fetchVisaValidation(token: "abc")
             Issue.record("Expected throw")
-        } catch let SdkError.networkError(statusCode, _, _) {
+        } catch let SdkError.apiError(statusCode, _, _) {
             #expect(statusCode == 500)
         }
     }
@@ -807,8 +848,26 @@ extension NetworkSuite {
         let (client, _, _, _) = makeRepoEnv()
         let repo = VisaRewardsRepositoryImpl(client: client)
         await #expect(throws: SdkError.self) {
-            _ = try await repo.redeemVisaReward(token: "tok", body: ["a": "b"])
+            _ = try await repo.redeemVisaReward(token: "tok", rewardCode: "GLOBAL_1GB", iccid: nil)
         }
+    }
+
+    @Test("VisaRewards: redeemVisaReward PATCHes reward_type and the iccid when given")
+    func visaRedeemSendsTypedFields() async throws {
+        MockURLProtocol.reset()
+        MockURLProtocol.handler = MockSession.jsonResponse(json: "{}")
+
+        let (client, _, _, _) = makeRepoEnv()
+        let repo = VisaRewardsRepositoryImpl(client: client)
+        _ = try await repo.redeemVisaReward(token: "tok", rewardCode: "GLOBAL_1GB", iccid: "8901")
+        _ = try await repo.redeemVisaReward(token: "tok", rewardCode: "LOCAL_1GB", iccid: nil)
+
+        let requests = MockURLProtocol.capturedRequests
+        let bodies = MockURLProtocol.capturedBodies.map { $0.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: String] } }
+        #expect(requests.count == 2)
+        #expect(requests.allSatisfy { $0.httpMethod == "PATCH" && $0.url?.path.hasSuffix("/customer/promotions/validate/tok") == true })
+        #expect(bodies.first ?? nil == ["reward_type": "GLOBAL_1GB", "iccid": "8901"])
+        #expect(bodies.last ?? nil == ["reward_type": "LOCAL_1GB"])
     }
 
     // MARK: - Vouchers
@@ -973,7 +1032,7 @@ extension NetworkSuite {
 
         let (client, cache, _, _) = makeRepoEnv()
         let repo = StoreReviewRepositoryImpl(client: client, cache: cache)
-        let response = try await repo.fetchStoreReview(cacheTTL: 60)
+        let response = try await repo.fetchStoreReview(forceRefresh: false, cacheTTL: 60)
         #expect(response.averageRating == "4.5")
         #expect(response.reviewCount == 1000)
 
@@ -989,11 +1048,11 @@ extension NetworkSuite {
 
         let (client, cache, _, _) = makeRepoEnv()
         let repo = StoreReviewRepositoryImpl(client: client, cache: cache)
-        _ = try await repo.fetchStoreReview(cacheTTL: 60)
+        _ = try await repo.fetchStoreReview(forceRefresh: false, cacheTTL: 60)
 
         // Second fetch should hit cache, not network
         MockURLProtocol.handler = MockSession.jsonResponse(statusCode: 500, json: #"{"error":"x","detail":"y"}"#)
-        let cached = try await repo.fetchStoreReview(cacheTTL: 60)
+        let cached = try await repo.fetchStoreReview(forceRefresh: false, cacheTTL: 60)
         #expect(cached.averageRating == "4.5")
     }
 }

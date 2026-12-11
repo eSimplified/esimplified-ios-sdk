@@ -18,24 +18,18 @@ final class LoyaltyRepositoryImpl: LoyaltyRepositoryType {
 
     // MARK: Kreds functions
 
-    func fetchKredsBalance(forceRefresh: Bool = true, cacheTTL: TimeInterval = 3600) async throws -> KredsLoyaltyBalanceResponse {
-        let cacheKey = "kreds_balance"
-        if !forceRefresh, let cached: KredsLoyaltyBalanceResponse = await cache.get(cacheKey) {
-            return cached
-        }
-        do {
+    func fetchKredsBalanceResult(forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<KredsLoyaltyBalanceResponse?> {
+        await cachedRead(cache, key: "kreds_balance", forceRefresh: forceRefresh, cacheTTL: cacheTTL) {
             let response: KredsLoyaltyBalanceResponse = try await client.fetch(
                 endpoint: .loyaltyPoints,
                 method: .GET
             )
-            await cache.set(cacheKey, value: response, ttl: cacheTTL)
             return response
-        } catch {
-            if let expired: KredsLoyaltyBalanceResponse = await cache.getExpired(cacheKey) {
-                return expired
-            }
-            throw error
         }
+    }
+
+    func fetchKredsBalance(forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> KredsLoyaltyBalanceResponse {
+        try await fetchKredsBalanceResult(forceRefresh: forceRefresh, cacheTTL: cacheTTL).requiredValue()
     }
 
     // MARK: Mokafaa functions

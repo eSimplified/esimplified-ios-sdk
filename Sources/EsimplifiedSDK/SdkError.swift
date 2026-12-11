@@ -7,12 +7,10 @@
 import Foundation
 
 public enum SdkError: Error, LocalizedError, CustomDebugStringConvertible {
-    case networkError(statusCode: Int, message: String, code: String? = nil)
+    case apiError(statusCode: Int, message: String, apiCode: String? = nil)
     case decodingError(Error)
     case authenticationRequired
     case noInternetConnection
-    case serverError(String)
-    case missingCredentials
     case invalidURL
     case unknown(Error)
 
@@ -22,12 +20,12 @@ public enum SdkError: Error, LocalizedError, CustomDebugStringConvertible {
     }
 
     public var statusCode: Int? {
-        if case .networkError(let statusCode, _, _) = self { return statusCode }
+        if case .apiError(let statusCode, _, _) = self { return statusCode }
         return nil
     }
 
     public var apiCode: String? {
-        if case .networkError(_, _, let code) = self { return code }
+        if case .apiError(_, _, let apiCode) = self { return apiCode }
         return nil
     }
 
@@ -37,14 +35,22 @@ public enum SdkError: Error, LocalizedError, CustomDebugStringConvertible {
 
     public var isEmailNotVerified: Bool {
         if hasApiCode(.emailNotVerified) { return true }
-        guard case .networkError(_, let message, let code) = self, code == "invalid_grant" else { return false }
+        guard case .apiError(_, let message, let apiCode) = self, apiCode == "invalid_grant" else { return false }
         return message.localizedCaseInsensitiveContains("not verified")
+    }
+
+    var isCancellation: Bool {
+        if case .unknown(let error) = self { return error is CancellationError }
+        return false
+    }
+
+    static func wrapping(_ error: Error) -> SdkError {
+        error as? SdkError ?? .unknown(error)
     }
 
     public var debugDescription: String {
         switch self {
         case .decodingError(let error): return "Decoding failed: \(Self.describe(error))"
-        case .serverError(let message): return "Server error: \(message)"
         default: return errorDescription ?? "\(self)"
         }
     }
@@ -72,12 +78,10 @@ public enum SdkError: Error, LocalizedError, CustomDebugStringConvertible {
 
     public var errorDescription: String? {
         switch self {
-        case .networkError(_, let message, _): return message
+        case .apiError(_, let message, _): return message
         case .decodingError: return "Something went wrong. Please try again."
         case .authenticationRequired: return "Authentication required"
         case .noInternetConnection: return "No internet connection"
-        case .serverError(let message): return message
-        case .missingCredentials: return "Missing API credentials"
         case .invalidURL: return "Invalid URL"
         case .unknown(let error): return error.localizedDescription
         }

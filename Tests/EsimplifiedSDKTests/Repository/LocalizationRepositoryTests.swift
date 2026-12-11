@@ -44,12 +44,12 @@ extension NetworkSuite {
     // MARK: Request shape
 
     @Test("Localization: include currencies GETs /api/v2/localization/ with include=currencies")
-    func localizationCurrenciesRequest() async {
+    func localizationCurrenciesRequest() async throws {
         MockURLProtocol.reset()
         MockURLProtocol.handler = MockSession.jsonResponse(json: Self.currenciesJson)
 
         let (repo, _) = makeLocalizationRepo()
-        let localization = await repo.fetchLocalization(include: .currencies)
+        let localization = try await repo.fetchLocalization(include: .currencies)
 
         let request = MockURLProtocol.capturedRequests.first
         #expect(request?.httpMethod == "GET")
@@ -63,12 +63,12 @@ extension NetworkSuite {
     }
 
     @Test("Localization: include languages sends include=languages and decodes a response with no currencies")
-    func localizationLanguagesRequest() async {
+    func localizationLanguagesRequest() async throws {
         MockURLProtocol.reset()
         MockURLProtocol.handler = MockSession.jsonResponse(json: Self.languagesJson)
 
         let (repo, _) = makeLocalizationRepo()
-        let localization = await repo.fetchLocalization(include: .languages)
+        let localization = try await repo.fetchLocalization(include: .languages)
 
         #expect(localizationQuery() == [URLQueryItem(name: "include", value: "languages")])
         #expect(localization.languages.map(\.code) == ["en", "ar"])
@@ -78,12 +78,12 @@ extension NetworkSuite {
     }
 
     @Test("Localization: no include sends no query")
-    func localizationFullRequest() async {
+    func localizationFullRequest() async throws {
         MockURLProtocol.reset()
         MockURLProtocol.handler = MockSession.jsonResponse(json: Self.currenciesJson)
 
         let (repo, _) = makeLocalizationRepo()
-        _ = await repo.fetchLocalization()
+        _ = try await repo.fetchLocalization()
 
         let url = MockURLProtocol.capturedRequests.first?.url
         #expect(url?.absoluteString.hasSuffix("/api/v2/localization/") == true)
@@ -93,26 +93,26 @@ extension NetworkSuite {
     // MARK: Authorization
 
     @Test("Localization: a signed-out call sends the client's Basic credentials")
-    func localizationSignedOutSendsBasic() async {
+    func localizationSignedOutSendsBasic() async throws {
         MockURLProtocol.reset()
         MockURLProtocol.handler = MockSession.jsonResponse(json: Self.currenciesJson)
 
         let (repo, _) = makeLocalizationRepo()
-        _ = await repo.fetchLocalization(include: .currencies)
+        _ = try await repo.fetchLocalization(include: .currencies)
 
         let authorization = MockURLProtocol.capturedRequests.first?.value(forHTTPHeaderField: "Authorization")
         #expect(authorization?.hasPrefix("Basic ") == true)
     }
 
     @Test("Localization: a signed-in call sends the customer's token, so the list can be per customer")
-    func localizationSignedInSendsBearer() async {
+    func localizationSignedInSendsBearer() async throws {
         MockURLProtocol.reset()
         MockURLProtocol.handler = MockSession.jsonResponse(json: Self.currenciesJson)
 
         let (repo, _) = makeLocalizationRepo(
             initial: .authenticated(accessToken: "a", refreshToken: "r", expiresAt: Date().addingTimeInterval(3600))
         )
-        _ = await repo.fetchLocalization(include: .currencies)
+        _ = try await repo.fetchLocalization(include: .currencies)
 
         let authorization = MockURLProtocol.capturedRequests.first?.value(forHTTPHeaderField: "Authorization")
         #expect(authorization == "Bearer a")
@@ -121,39 +121,39 @@ extension NetworkSuite {
     // MARK: Cache
 
     @Test("Localization: a warm cache skips the network, forceRefresh and invalidateCache do not")
-    func localizationCache() async {
+    func localizationCache() async throws {
         MockURLProtocol.reset()
         MockURLProtocol.handler = MockSession.jsonResponse(json: Self.currenciesJson)
 
         let (repo, _) = makeLocalizationRepo()
 
-        _ = await repo.fetchLocalization(include: .currencies)
-        _ = await repo.fetchLocalization(include: .currencies)
+        _ = try await repo.fetchLocalization(include: .currencies)
+        _ = try await repo.fetchLocalization(include: .currencies)
         #expect(MockURLProtocol.capturedRequests.count == 1)
 
-        _ = await repo.fetchLocalization(include: .currencies, forceRefresh: true)
+        _ = try await repo.fetchLocalization(include: .currencies, forceRefresh: true)
         #expect(MockURLProtocol.capturedRequests.count == 2)
 
         await repo.invalidateCache()
-        _ = await repo.fetchLocalization(include: .currencies)
+        _ = try await repo.fetchLocalization(include: .currencies)
         #expect(MockURLProtocol.capturedRequests.count == 3)
     }
 
     @Test("Localization: currencies and languages are cached under different keys")
-    func localizationCacheKeys() async {
+    func localizationCacheKeys() async throws {
         MockURLProtocol.reset()
         MockURLProtocol.handler = MockSession.jsonResponse(json: Self.currenciesJson)
 
         let (repo, _) = makeLocalizationRepo()
 
-        _ = await repo.fetchLocalization(include: .currencies)
-        _ = await repo.fetchLocalization(include: .languages)
+        _ = try await repo.fetchLocalization(include: .currencies)
+        _ = try await repo.fetchLocalization(include: .languages)
 
         #expect(MockURLProtocol.capturedRequests.count == 2)
     }
 
     @Test("Localization: with caching switched off, every read goes to the network")
-    func localizationCachingSwitchedOff() async {
+    func localizationCachingSwitchedOff() async throws {
         MockURLProtocol.reset()
         MockURLProtocol.handler = MockSession.jsonResponse(json: Self.currenciesJson)
 
@@ -162,8 +162,8 @@ extension NetworkSuite {
         let client = HTTPClient(config: config, sessionProvider: session, session: MockSession.make())
         let repo = LocalizationRepositoryImpl(client: client, cache: SdkCache(isEnabled: false))
 
-        _ = await repo.fetchLocalization(include: .currencies)
-        _ = await repo.fetchLocalization(include: .currencies)
+        _ = try await repo.fetchLocalization(include: .currencies)
+        _ = try await repo.fetchLocalization(include: .currencies)
 
         #expect(MockURLProtocol.capturedRequests.count == 2)
     }

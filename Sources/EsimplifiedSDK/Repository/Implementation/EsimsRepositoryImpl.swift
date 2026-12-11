@@ -16,7 +16,6 @@ final class EsimsRepositoryImpl: EsimsRepositoryType {
         self.cache = cache
     }
 
-
     func fetchEsimsResult(
         archivedEsims: Bool,
         showLegacy: Bool?,
@@ -26,9 +25,6 @@ final class EsimsRepositoryImpl: EsimsRepositoryType {
         cacheTTL: TimeInterval
     ) async -> RepositoryResult<[Esim]> {
         let cacheKey = "esims_\(archivedEsims)_legacy\(showLegacy.map(String.init) ?? "any")_primary\(isPrimary.map(String.init) ?? "any")_qr\(includeBase64QrCode)"
-        if !forceRefresh, let cached: [Esim] = await cache.get(cacheKey) {
-            return RepositoryResult(value: cached)
-        }
         var parameters = [
             "show_package_details": "true",
             "show_balance_remaining": "true",
@@ -40,26 +36,19 @@ final class EsimsRepositoryImpl: EsimsRepositoryType {
         if let showLegacy {
             parameters["show_legacy"] = showLegacy ? "true" : "false"
         }
-
         if let isPrimary {
             parameters["is_primary"] = isPrimary ? "true" : "false"
         }
         if includeBase64QrCode {
             parameters["include_base64_qr_code"] = "true"
         }
-        do {
+        return await cachedListRead(cache, key: cacheKey, forceRefresh: forceRefresh, cacheTTL: cacheTTL) {
             let response: EsimsResponse = try await client.fetch(
                 endpoint: .esims,
                 method: .GET,
                 parameters: parameters
             )
-            let esims = response.esims
-            await cache.set(cacheKey, value: esims, ttl: cacheTTL)
-            return RepositoryResult(value: esims)
-        } catch {
-            let failure = error as? SdkError ?? .unknown(error)
-            let expired: [Esim] = await cache.getExpired(cacheKey) ?? []
-            return RepositoryResult(value: expired, isStale: !expired.isEmpty, failure: failure)
+            return response.esims
         }
     }
 
@@ -70,15 +59,15 @@ final class EsimsRepositoryImpl: EsimsRepositoryType {
         includeBase64QrCode: Bool,
         forceRefresh: Bool,
         cacheTTL: TimeInterval
-    ) async -> [Esim] {
-        await fetchEsimsResult(
+    ) async throws -> [Esim] {
+        try await fetchEsimsResult(
             archivedEsims: archivedEsims,
             showLegacy: showLegacy,
             isPrimary: isPrimary,
             includeBase64QrCode: includeBase64QrCode,
             forceRefresh: forceRefresh,
             cacheTTL: cacheTTL
-        ).value
+        ).valueOrThrow()
     }
 
     func fetchEsimDetailsResult(
@@ -87,132 +76,66 @@ final class EsimsRepositoryImpl: EsimsRepositoryType {
         forceRefresh: Bool,
         cacheTTL: TimeInterval
     ) async -> RepositoryResult<Esim?> {
-        let cacheKey = "esim_details_\(iccid)_qr\(includeBase64QrCode)"
-        if !forceRefresh, let cached: Esim = await cache.get(cacheKey) {
-            return RepositoryResult(value: cached)
-        }
-        do {
+        await cachedRead(cache, key: Self.detailsKeyPrefix(iccid) + "qr\(includeBase64QrCode)", forceRefresh: forceRefresh, cacheTTL: cacheTTL) {
             let esim: Esim = try await client.fetch(
                 endpoint: .esimDetails,
                 method: .GET,
                 parameters: includeBase64QrCode ? ["include_base64_qr_code": "true"] : nil,
                 id: iccid
             )
-            await cache.set(cacheKey, value: esim, ttl: cacheTTL)
-            return RepositoryResult(value: esim)
-        } catch {
-            let failure = error as? SdkError ?? .unknown(error)
-            let expired: Esim? = await cache.getExpired(cacheKey)
-            return RepositoryResult(value: expired, isStale: expired != nil, failure: failure)
+            return esim
         }
     }
 
-    func fetchEsimDetails(iccid: String, includeBase64QrCode: Bool, forceRefresh: Bool, cacheTTL: TimeInterval) async -> Esim? {
-        await fetchEsimDetailsResult(
+    func fetchEsimDetails(iccid: String, includeBase64QrCode: Bool, forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> Esim {
+        try await fetchEsimDetailsResult(
             iccid: iccid,
             includeBase64QrCode: includeBase64QrCode,
             forceRefresh: forceRefresh,
             cacheTTL: cacheTTL
-        ).value
+        ).requiredValue()
     }
 
-    func updateEsimNameOrThrow(customName: String, iccid: String) async throws {
-        await invalidateEsimCaches(iccid: iccid)
-        let response: UpdateEsimResponse = try await client.fetch(
-            endpoint: .updateEsim,
-            method: .PUT,
-            body: ["esim_name": customName],
-            id: iccid
-        )
-        guard response.message == Self.updateSucceededMessage else {
-            throw SdkError.serverError(response.message ?? "The update did not succeed")
-        }
+    func updateEsimName(customName: String, iccid: String) async throws {
+        try await updateEsim(iccid: iccid, body: ["esim_name": customName])
     }
 
-    func updateEsimName(customName: String, iccid: String) async -> Bool {
-        do {
-            try await updateEsimNameOrThrow(customName: customName, iccid: iccid)
-            return true
-        } catch {
-            return false
-        }
+    func updateEsimAutoTopUpStatus(status: Bool, iccid: String) async throws {
+        try await updateEsim(iccid: iccid, body: ["auto_top_up": status])
     }
 
-    func updateEsimAutoTopUpStatusOrThrow(status: Bool, iccid: String) async throws {
-        await invalidateEsimCaches(iccid: iccid)
-        let response: UpdateEsimResponse = try await client.fetch(
-            endpoint: .updateEsim,
-            method: .PUT,
-            body: ["auto_top_up": status],
-            id: iccid
-        )
-        guard response.message == Self.updateSucceededMessage else {
-            throw SdkError.serverError(response.message ?? "The update did not succeed")
-        }
+    func updateEsimArchivedStatus(status: Bool, iccid: String) async throws {
+        try await updateEsim(iccid: iccid, body: ["archived": status])
     }
 
-    func updateEsimAutoTopUpStatus(status: Bool, iccid: String) async -> Bool {
-        do {
-            try await updateEsimAutoTopUpStatusOrThrow(status: status, iccid: iccid)
-            return true
-        } catch {
-            return false
-        }
-    }
-
-    func updateEsimArchivedStatusOrThrow(status: Bool, iccid: String) async throws {
-        await invalidateEsimCaches(iccid: iccid)
-        let response: UpdateEsimResponse = try await client.fetch(
-            endpoint: .updateEsim,
-            method: .PUT,
-            body: ["archived": status],
-            id: iccid
-        )
-        guard response.message == Self.updateSucceededMessage else {
-            throw SdkError.serverError(response.message ?? "The update did not succeed")
-        }
-    }
-
-    func updateEsimArchivedStatus(status: Bool, iccid: String) async -> Bool {
-        do {
-            try await updateEsimArchivedStatusOrThrow(status: status, iccid: iccid)
-            return true
-        } catch {
-            return false
-        }
-    }
-
-    func updateEsimPrimaryStatusOrThrow(status: Bool, iccid: String) async throws {
-        await invalidateEsimCaches(iccid: iccid)
-        let response: UpdateEsimResponse = try await client.fetch(
-            endpoint: .updateEsim,
-            method: .PUT,
-            body: ["is_primary": status],
-            id: iccid
-        )
-        guard response.message == Self.updateSucceededMessage else {
-            throw SdkError.serverError(response.message ?? "The update did not succeed")
-        }
-    }
-
-    func updateEsimPrimaryStatus(status: Bool, iccid: String) async -> Bool {
-        do {
-            try await updateEsimPrimaryStatusOrThrow(status: status, iccid: iccid)
-            return true
-        } catch {
-            return false
-        }
-    }
-
-    private static let updateSucceededMessage = "eSIM updated successfully"
-
-    private func invalidateEsimCaches(iccid: String) async {
-        await cache.remove("esim_details_\(iccid)")
-        await cache.removeWithPrefix("esims_")
+    func updateEsimPrimaryStatus(status: Bool, iccid: String) async throws {
+        try await updateEsim(iccid: iccid, body: ["is_primary": status])
     }
 
     func invalidateCache() async {
         await cache.removeWithPrefix("esims_")
         await cache.removeWithPrefix("esim_details_")
+    }
+
+    private static let updateSucceededMessage = "eSIM updated successfully"
+    private static let updateFailedMessage = "The update did not succeed"
+
+    private static func detailsKeyPrefix(_ iccid: String) -> String {
+        "esim_details_\(iccid)_"
+    }
+
+    private func updateEsim(iccid: String, body: Encodable) async throws {
+        await cache.removeWithPrefix(Self.detailsKeyPrefix(iccid))
+        await cache.removeWithPrefix("esims_")
+        let response: UpdateEsimResponse = try await client.fetch(
+            endpoint: .updateEsim,
+            method: .PUT,
+            body: body,
+            id: iccid
+        )
+        guard response.message == Self.updateSucceededMessage else {
+            let message = response.message?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            throw SdkError.apiError(statusCode: 200, message: message.isEmpty ? Self.updateFailedMessage : message)
+        }
     }
 }

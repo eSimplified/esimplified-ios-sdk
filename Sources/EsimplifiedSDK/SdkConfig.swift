@@ -21,7 +21,6 @@ public struct SdkConfig {
     public let awsWafToken: String
     public let enableLogging: Bool
     public let enableCaching: Bool
-    public let defaultCacheTTL: TimeInterval
     public let customHeadersProvider: (() async -> [String: String])?
 
     public init(
@@ -33,7 +32,6 @@ public struct SdkConfig {
         awsWafToken: String = "",
         enableLogging: Bool = false,
         enableCaching: Bool = true,
-        defaultCacheTTL: TimeInterval = 3600,
         customHeadersProvider: (() async -> [String: String])? = nil
     ) {
         self.environment = environment
@@ -44,7 +42,6 @@ public struct SdkConfig {
         self.awsWafToken = awsWafToken
         self.enableLogging = enableLogging
         self.enableCaching = enableCaching
-        self.defaultCacheTTL = defaultCacheTTL
         self.customHeadersProvider = customHeadersProvider
     }
 

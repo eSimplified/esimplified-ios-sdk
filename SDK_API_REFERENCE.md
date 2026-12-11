@@ -6,6 +6,8 @@ The reference sections below are generated from the SDK source, so they match th
 
 For a shorter tour with worked examples, see [README.md](README.md). This document is the complete reference.
 
+Upgrading from 3.x? [MIGRATION.md](MIGRATION.md) lists every change you have to make for 4.0.0.
+
 For the same journey as slides, see the [Integration guide (PDF)](docs/eSimplified-iOS-SDK-integration-guide.pdf).
 
 ---
@@ -26,6 +28,7 @@ For the same journey as slides, see the [Integration guide (PDF)](docs/eSimplifi
 8. [Caching](#8-caching)
 9. [Repository reference](#9-repository-reference)
 9b. [Supporting types](#9b-supporting-types)
+9c. [iOS and Android side by side](#9c-ios-and-android-side-by-side)
 10. [Model reference](#10-model-reference)
 
 ---
@@ -34,7 +37,7 @@ For the same journey as slides, see the [Integration guide (PDF)](docs/eSimplifi
 
 | | |
 |---|---|
-| Platforms | iOS 17.0+ |
+| Platforms | iOS 16.0+, macOS 13.0+ |
 | Swift | 5.9+ |
 | Xcode | 16.0+ |
 | Dependencies | None. The SDK is pure Swift with no third-party packages |
@@ -58,14 +61,14 @@ Treat the client secret as a secret. Do not commit it; inject it at build time o
 
 1. **File → Add Package Dependencies…**
 2. Enter `https://github.com/eSimplified/esimplified-ios-sdk.git`
-3. Dependency Rule: **Up to Next Major Version** from `3.0.0`
+3. Dependency Rule: **Up to Next Major Version** from `4.0.0`
 4. Add the `EsimplifiedSDK` library to your app target
 
 ### Package.swift
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/eSimplified/esimplified-ios-sdk.git", from: "3.0.0")
+    .package(url: "https://github.com/eSimplified/esimplified-ios-sdk.git", from: "4.0.0")
 ],
 targets: [
     .target(
@@ -124,7 +127,6 @@ let sdk = EsimplifiedSdk.initialize(
 | `awsWafToken` | `String` | `""` | Sent as the `x-auth-validation` header when non-empty |
 | `enableLogging` | `Bool` | `false` | Logs every request and response. Debug builds only |
 | `enableCaching` | `Bool` | `true` | Turns the in-memory response cache on or off |
-| `defaultCacheTTL` | `TimeInterval` | `3600` | Default cache lifetime in seconds |
 | `customHeadersProvider` | `(() async -> [String: String])?` | `nil` | Extra headers added to every request. This is where `accept-language` and `accept-currency` belong |
 
 ### Language and currency
@@ -175,21 +177,67 @@ public protocol SessionProvider {
 
 Pass either to `EsimplifiedSdk.initialize` as `storageProvider:` or `sessionProvider:`. Supply neither and the SDK uses its own defaults, `DefaultSessionProvider` over the Keychain-backed `DefaultStorageProvider`, so the customer stays signed in across launches.
 
+```swift
+public static func initialize(
+    config: SdkConfig,
+    storageProvider: StorageProvider? = nil,
+    sessionProvider: SessionProvider? = nil,
+    tokenRefresher: TokenRefresher? = nil
+) -> EsimplifiedSdk
+```
+
 Token refresh is automatic: an expiring access token is refreshed before the request goes out, and a 401, or a 403 with no `code` in the body, triggers one refresh-and-retry. A 403 whose body carries a `code` is a server decision and is thrown back after a single request, with no refresh. Concurrent calls share a single refresh rather than racing. A rejected refresh token ends the session; a network failure during refresh does not.
+
+### Renewing tokens through your own server
+
+If your server, not the app, gets the customer's tokens from eSimplified, pass a `tokenRefresher`. When a token needs renewing, the SDK calls it instead of posting the refresh token to `auth/token/`.
+
+```swift
+public protocol TokenRefresher {
+    func refreshTokens() async throws -> RefreshedTokens
+}
+
+public struct RefreshedTokens: Equatable {
+    public let accessToken: String
+    public let refreshToken: String
+    public let expiresInSeconds: Int
+}
+```
+
+```swift
+struct PartnerTokenRefresher: TokenRefresher {
+    func refreshTokens() async throws -> RefreshedTokens {
+        let tokens = try await partnerBackend.renewEsimplifiedTokens()
+        return RefreshedTokens(
+            accessToken: tokens.accessToken,
+            refreshToken: tokens.refreshToken,
+            expiresInSeconds: tokens.expiresIn
+        )
+    }
+}
+
+let sdk = EsimplifiedSdk.initialize(config: config, tokenRefresher: PartnerTokenRefresher())
+```
+
+- The hook runs at the same moments the built-in refresh would: before a request whose token is about to expire, and after a 401 (or a 403 with no `code`). It runs only while the customer is signed in.
+- The SDK saves what you return through the session (`saveAuthState`, then `onTokenRefreshed`) and retries the request once with the new access token.
+- If the hook throws, or returns an empty access token, the SDK calls `onAuthenticationFailed` and the request fails with `SdkError.authenticationRequired`. Cancelling the task while the hook runs throws `CancellationError` and keeps the session.
+- If several requests need a token at once, the hook runs once and all of them wait for it. If that one call fails, every waiting request fails with `authenticationRequired`.
+- With no hook, the SDK refreshes through `auth/token/` exactly as described above.
 
 ## 6. Making your first call
 
 ```swift
 // Browse, no sign-in needed
-let countries = await sdk.countriesRepository.fetchAllCountries()
-let packages = await sdk.packagesRepository.fetchPackagesForCountry(
+let countries = try await sdk.countriesRepository.fetchAllCountries()
+let packages = try await sdk.packagesRepository.fetchPackagesForCountry(
     countryCode: "ZA",
     countryNameSlug: "south-africa"
 )
 
 // Sign in, then read the customer's eSIMs
 _ = try await sdk.authRepository.login(email: email, password: password)
-let esims = await sdk.esimsRepository.fetchEsims(archivedEsims: false, showLegacy: false)
+let esims = try await sdk.esimsRepository.fetchEsims(archivedEsims: false, showLegacy: false)
 ```
 
 ## 6b. The full purchase journey
@@ -198,12 +246,12 @@ The SDK gets you an order. It does **not** take the payment and it does **not** 
 
 ```swift
 // 1. Browse, no sign-in needed
-let countries = await sdk.countriesRepository.fetchAllCountries()
-let response  = await sdk.packagesRepository.fetchPackagesForCountry(
+let countries = try await sdk.countriesRepository.fetchAllCountries()
+let response  = try await sdk.packagesRepository.fetchPackagesForCountry(
     countryCode: "ZA",
     countryNameSlug: "south-africa"
 )
-let packages = response?.packages ?? []
+let packages = response.packages
 
 // 2. The customer must be signed in to buy
 _ = try await sdk.authRepository.login(email: email, password: password)
@@ -231,7 +279,7 @@ let order = try await sdk.ordersRepository.fetchOrder(orderUUID: payment.orderID
 //    order.smDpAddress, order.activationCode
 
 // 7. Tell the API the conversion is recorded, so it is not counted twice
-await sdk.ordersRepository.trackedOrder(orderUUID: payment.orderID!)
+try await sdk.ordersRepository.trackedOrder(orderUUID: payment.orderID!)
 ```
 
 ### An order is not ready the instant it is paid
@@ -323,18 +371,46 @@ Clear the caches as well as the session. Cached responses are keyed by endpoint,
 
 ## 7. Error handling
 
-Most read methods swallow failures and return an empty or `nil` value, so a list screen degrades quietly. Where you need the reason, use the variants:
+Every method is one of three kinds, and each kind fails the same way.
 
-| Variant | Behaviour |
+| Kind | Methods | What you get |
+|---|---|---|
+| Cached read | `fetchX(...)` | The newest data available: fresh, or the cached copy if the refresh failed. Throws `SdkError` only when there is no data at all |
+| Cached read | `fetchXResult(...)` | Never throws. Returns `RepositoryResult<T>`: the value, `isStale` (the value is an old cached copy) and `failure` (why the refresh failed) |
+| Uncached read, or any write | one method | The result, or it throws `SdkError` |
+
+Pick by need: the plain method when an old copy is fine and you only care about "nothing at all"; the `Result` method when the screen should say "can't refresh, showing saved data". No method returns an empty list, `nil` or `false` to mean it failed. An empty list from a plain read is what the server sent. The theme reads return `nil` when the server has no theme for that page or destination, which is not a failure.
+
+```swift
+do {
+    let esims = try await sdk.esimsRepository.fetchEsims(archivedEsims: false)
+    show(esims)
+} catch let error as SdkError {
+    showError(error.errorDescription)
+}
+
+let result = await sdk.esimsRepository.fetchEsimsResult(archivedEsims: false)
+show(result.value)
+if result.isStale { showBanner("Showing saved eSIMs") }
+if let failure = result.failure { log(failure.debugDescription) }
+```
+
+Cancelling the task that makes a call cancels the request. A plain method or a write then throws `CancellationError`, not an `SdkError`, and a cached copy is not returned in its place. A `Result` method cannot throw, so it reports the cancellation as its `failure` (`SdkError.unknown` wrapping `CancellationError`) with no value.
+
+`SdkError` cases:
+
+| Case | Meaning |
 |---|---|
-| `fetchX(...)` | Returns the value, or empty/`nil` on failure. No reason given |
-| `fetchXResult(...)` | Returns `RepositoryResult<T>` — the value, whether it came from a stale cache, and the `SdkError` that caused that. Lets you show data and an error together |
-| `updateX(...)` | Returns `Bool`. Tells you it failed, not why |
-| `updateXOrThrow(...)` | Throws the `SdkError` instead, so you can show the reason |
+| `apiError(statusCode:message:apiCode:)` | The server answered with an error. `message` is the backend's text, `apiCode` its machine-readable code when it sends one |
+| `decodingError(Error)` | The response could not be read |
+| `authenticationRequired` | Signed out: the refresh or the token hook failed, or the call needs a signed-in customer |
+| `noInternetConnection` | No connection. `error.isOffline` is `true` |
+| `invalidURL` | The request address could not be built |
+| `unknown(Error)` | Anything else, with the original error inside |
 
-`SdkError` cases: `networkError(statusCode:message:code:)`, `decodingError`, `authenticationRequired`, `noInternetConnection`, `serverError`, `missingCredentials`, `invalidURL`, `unknown`.
+An eSIM update that the server answers with HTTP 200 but `success: false` throws `apiError` with status 200 and the server's message.
 
-When the API names the reason for a failure it sends a machine-readable `code` in the error body, for example `invalid_code`, `phone_verification_required`, the `gift_card_*` verdicts or, from the token endpoint, `email_not_verified`. It rides along on `networkError` and is exposed through `error.apiCode` (the raw string) and `error.hasApiCode(.invalidCode)` (the `ApiErrorCode` enum, which lists the codes the SDK knows). Branch on the code, show `errorDescription` to the customer — the API translates it.
+When the API names the reason for a failure it sends a machine-readable `code` in the error body, for example `invalid_code`, `phone_verification_required`, the `gift_card_*` verdicts or, from the token endpoint, `email_not_verified`. It rides along on `apiError` and is exposed through `error.apiCode` (the raw string) and `error.hasApiCode(.invalidCode)` (the `ApiErrorCode` enum, which lists the codes the SDK knows). Branch on the code, show `errorDescription` to the customer — the API translates it.
 
 The token endpoint reports an unverified email as `invalid_grant` with the description "Email not verified, new verification email sent."; `error.isEmailNotVerified` recognises that (and a future `email_not_verified` code) so you can show the code entry instead of a login error.
 
@@ -344,11 +420,25 @@ Two descriptions, and the difference matters: **`errorDescription`** is safe to 
 
 ## 8. Caching
 
-Reads are cached in memory with a default TTL of one hour. Pass `forceRefresh: true` to bypass the cache for one call. Writes invalidate what they affect — changing an eSIM's primary flag clears every cached eSIM list, for example. `sdk.clearAllCaches()` empties everything, which is what you want on sign-out.
+Cached reads keep their responses in memory. Each one takes `forceRefresh` (default `false`, so a fresh cached copy is returned without a request) and `cacheTTL` in seconds, whose default depends on the data:
+
+| Data | Default `cacheTTL` |
+|---|---|
+| Countries, popular countries | 24 hours |
+| eSIM list | 24 hours |
+| eSIM details | 5 minutes |
+| FAQs, terms, privacy | 24 hours |
+| Store review prompt | 24 hours |
+| Packages, top-up packages, stock check | 1 hour |
+| Promos, localization, themes, Kreds balance | 1 hour |
+| Order list and order pages | 10 minutes |
+| Order details | 5 minutes |
+
+`fetchKredsBalance` and `fetchKredsBalanceResult` default to `forceRefresh: true`, so a balance is fetched every time unless you ask for the cached one. A plain read and its `Result` twin share one cache entry. An expired entry is kept so a failed refresh can still return it. Writes invalidate what they affect: changing an eSIM drops that eSIM's cached details and every cached eSIM list. Each cached repository has `invalidateCache()`, and `sdk.clearAllCaches()` empties everything, which is what you want on sign-out. `SdkConfig(enableCaching: false)` turns the cache off.
 
 ## 9. Repository reference
 
-Every method below is reachable as `sdk.<repository>.<method>`. 92 methods across 18 repositories. Each row shows the form you call, with its default arguments. Cached reads also accept a `cacheTTL: TimeInterval` you can pass to override the lifetime shown in section 8.
+Every method below is reachable as `sdk.<repository>.<method>`. 95 methods across 18 repositories. Each row shows the form you call, with its default arguments. Cached reads also accept a `cacheTTL: TimeInterval` you can pass to override the lifetime shown in section 8.
 
 ### AuthRepository
 
@@ -401,12 +491,12 @@ Access: `sdk.countriesRepository`
 
 | Method | Signature |
 |---|---|
-| `fetchAllCountries` | `func fetchAllCountries(forceRefresh: Bool = false) async -> [Country]` |
+| `fetchAllCountries` | `func fetchAllCountries(forceRefresh: Bool = false) async throws -> [Country]` |
 | `fetchAllCountriesResult` | `func fetchAllCountriesResult(forceRefresh: Bool = false) async -> RepositoryResult<[Country]>` |
-| `fetchPopularCountries` | `func fetchPopularCountries(forceRefresh: Bool = false) async -> [Country]` |
-| `fetchPopularCountriesResult` | `func fetchPopularCountriesResult(forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<[Country]>` |
+| `fetchPopularCountries` | `func fetchPopularCountries(forceRefresh: Bool = false) async throws -> [Country]` |
+| `fetchPopularCountriesResult` | `func fetchPopularCountriesResult(forceRefresh: Bool = false) async -> RepositoryResult<[Country]>` |
 | `invalidateCache` | `func invalidateCache() async` |
-| `searchCountries` | `func searchCountries(searchTerm: String) async -> [Country]` |
+| `searchCountries` | `func searchCountries(searchTerm: String) async throws -> [Country]` |
 
 ### PackagesRepository
 
@@ -415,10 +505,11 @@ Access: `sdk.packagesRepository`
 
 | Method | Signature |
 |---|---|
-| `fetchCheckStockForPackage` | `func fetchCheckStockForPackage(packageTypeId: Int, forceRefresh: Bool = false) async -> CheckStockResponse?` |
-| `fetchPackagesForCountry` | `func fetchPackagesForCountry(countryCode: String?, countryNameSlug: String, promoCode: String? = nil, forceRefresh: Bool = false) async -> PackageResponse?` |
+| `fetchCheckStockForPackage` | `func fetchCheckStockForPackage(packageTypeId: Int, forceRefresh: Bool = false) async throws -> CheckStockResponse` |
+| `fetchCheckStockForPackageResult` | `func fetchCheckStockForPackageResult(packageTypeId: Int, forceRefresh: Bool = false) async -> RepositoryResult<CheckStockResponse?>` |
+| `fetchPackagesForCountry` | `func fetchPackagesForCountry(countryCode: String?, countryNameSlug: String, promoCode: String? = nil, forceRefresh: Bool = false) async throws -> PackageResponse` |
 | `fetchPackagesForCountryResult` | `func fetchPackagesForCountryResult(countryCode: String?, countryNameSlug: String, promoCode: String? = nil, forceRefresh: Bool = false) async -> RepositoryResult<PackageResponse?>` |
-| `fetchPackagesForTopUpEsim` | `func fetchPackagesForTopUpEsim(iccid: String, forceRefresh: Bool = false) async -> [Package]` |
+| `fetchPackagesForTopUpEsim` | `func fetchPackagesForTopUpEsim(iccid: String, forceRefresh: Bool = false) async throws -> [Package]` |
 | `fetchPackagesForTopUpEsimResult` | `func fetchPackagesForTopUpEsimResult(iccid: String, forceRefresh: Bool = false) async -> RepositoryResult<[Package]>` |
 | `invalidateCache` | `func invalidateCache() async` |
 
@@ -431,19 +522,17 @@ Access: `sdk.esimsRepository`
 
 | Method | Signature |
 |---|---|
-| `fetchEsimDetails` | `func fetchEsimDetails(iccid: String, includeBase64QrCode: Bool = false, forceRefresh: Bool = false) async -> Esim?` |
+| `fetchEsimDetails` | `func fetchEsimDetails(iccid: String, includeBase64QrCode: Bool = false, forceRefresh: Bool = false) async throws -> Esim` |
 | `fetchEsimDetailsResult` | `func fetchEsimDetailsResult(iccid: String, includeBase64QrCode: Bool = false, forceRefresh: Bool = false) async -> RepositoryResult<Esim?>` |
-| `fetchEsims` | `func fetchEsims(archivedEsims: Bool, showLegacy: Bool? = nil, isPrimary: Bool? = nil, includeBase64QrCode: Bool = false, forceRefresh: Bool = false) async -> [Esim]` |
+| `fetchEsims` | `func fetchEsims(archivedEsims: Bool, showLegacy: Bool? = nil, isPrimary: Bool? = nil, includeBase64QrCode: Bool = false, forceRefresh: Bool = false) async throws -> [Esim]` |
 | `fetchEsimsResult` | `func fetchEsimsResult(archivedEsims: Bool, showLegacy: Bool? = nil, isPrimary: Bool? = nil, includeBase64QrCode: Bool = false, forceRefresh: Bool = false) async -> RepositoryResult<[Esim]>` |
 | `invalidateCache` | `func invalidateCache() async` |
-| `updateEsimArchivedStatus` | `func updateEsimArchivedStatus(status: Bool, iccid: String) async -> Bool` |
-| `updateEsimArchivedStatusOrThrow` | `func updateEsimArchivedStatusOrThrow(status: Bool, iccid: String) async throws` |
-| `updateEsimAutoTopUpStatus` | `func updateEsimAutoTopUpStatus(status: Bool, iccid: String) async -> Bool` |
-| `updateEsimAutoTopUpStatusOrThrow` | `func updateEsimAutoTopUpStatusOrThrow(status: Bool, iccid: String) async throws` |
-| `updateEsimName` | `func updateEsimName(customName: String, iccid: String) async -> Bool` |
-| `updateEsimNameOrThrow` | `func updateEsimNameOrThrow(customName: String, iccid: String) async throws` |
-| `updateEsimPrimaryStatus` | `func updateEsimPrimaryStatus(status: Bool, iccid: String) async -> Bool` |
-| `updateEsimPrimaryStatusOrThrow` | `func updateEsimPrimaryStatusOrThrow(status: Bool, iccid: String) async throws` |
+| `updateEsimArchivedStatus` | `func updateEsimArchivedStatus(status: Bool, iccid: String) async throws` |
+| `updateEsimAutoTopUpStatus` | `func updateEsimAutoTopUpStatus(status: Bool, iccid: String) async throws` |
+| `updateEsimName` | `func updateEsimName(customName: String, iccid: String) async throws` |
+| `updateEsimPrimaryStatus` | `func updateEsimPrimaryStatus(status: Bool, iccid: String) async throws` |
+
+The four updates return nothing when the change is saved and throw `SdkError` when it is not, including `apiError` with status 200 when the server answers `success: false`.
 
 ### OrdersRepository
 
@@ -455,11 +544,15 @@ Access: `sdk.ordersRepository`
 | `awaitSettlement` | `func awaitSettlement(orderUUID: String) async -> OrderSettlement` |
 | `fetchInvoice` | `func fetchInvoice(orderUUID: String) async throws -> Data` |
 | `fetchOrder` | `func fetchOrder(orderUUID: String, forceRefresh: Bool = false) async throws -> OrderDetail` |
-| `fetchOrders` | `func fetchOrders(forceRefresh: Bool = false, withLoyaltyPoints: Bool) async -> [Order]` |
-| `fetchOrdersPageResult` | `func fetchOrdersPageResult(limit: Int = 100, offset: Int = 0, withLoyaltyPoints: Bool) async -> RepositoryResult<OrdersPage>` |
+| `fetchOrderResult` | `func fetchOrderResult(orderUUID: String, forceRefresh: Bool = false) async -> RepositoryResult<OrderDetail?>` |
+| `fetchOrders` | `func fetchOrders(forceRefresh: Bool = false, withLoyaltyPoints: Bool) async throws -> [Order]` |
+| `fetchOrdersPage` | `func fetchOrdersPage(limit: Int = 100, offset: Int = 0, withLoyaltyPoints: Bool, forceRefresh: Bool = false) async throws -> OrdersPage` |
+| `fetchOrdersPageResult` | `func fetchOrdersPageResult(limit: Int = 100, offset: Int = 0, withLoyaltyPoints: Bool, forceRefresh: Bool = false) async -> RepositoryResult<OrdersPage>` |
 | `fetchOrdersResult` | `func fetchOrdersResult(forceRefresh: Bool = false, withLoyaltyPoints: Bool) async -> RepositoryResult<[Order]>` |
 | `invalidateCache` | `func invalidateCache() async` |
-| `trackedOrder` | `func trackedOrder(orderUUID: String) async` |
+| `trackedOrder` | `func trackedOrder(orderUUID: String) async throws` |
+
+`fetchOrdersPage` and `fetchOrdersPageResult` read one page of the order list; `hasMore` on the page says whether to ask for the next `offset`. `trackedOrder` throws when the backend does not record the conversion; it is safe to call again.
 
 ### PaymentsRepository
 
@@ -468,16 +561,16 @@ Access: `sdk.paymentsRepository`
 
 | Method | Signature |
 |---|---|
-| `fetchPayment` | `func fetchPayment(transactionType: TransactionType, packageTypeId: Int, iccid: String?, autoTopUp: Bool, savePaymentDetail: Bool, loyaltyPointsAmount: Double?) async throws -> PaymentData` |
-| `sendKredsQuote` | `func sendKredsQuote(packageTypeId: Int, loyaltyPointsAmount: Double) async throws -> KredsQuoteResponse` |
-| `fetchPaymentMethods` | `func fetchPaymentMethods() async throws -> [SavedPaymentMethod]` |
-| `payWithStoredPaymentMethod` | `func payWithStoredPaymentMethod(_ paymentMethodID: String, transactionType: TransactionType, packageTypeId: Int, iccid: String?) async throws -> PaymentData` |
 | `createPaymentMethodSetupIntent` | `func createPaymentMethodSetupIntent() async throws -> PaymentMethodSetupIntent` |
-| `verifyPaymentMethod` | `func verifyPaymentMethod(_ paymentMethodID: String, discountCode: String) async throws -> SavedPaymentMethod` |
 | `deletePaymentMethod` | `func deletePaymentMethod(_ paymentMethodID: String) async throws -> DeletePaymentMethodResponse` |
+| `fetchPayment` | `func fetchPayment(transactionType: TransactionType, packageTypeId: Int, iccid: String?, autoTopUp: Bool, savePaymentDetail: Bool, loyaltyPointsAmount: Double?) async throws -> PaymentData` |
+| `fetchPaymentMethods` | `func fetchPaymentMethods(discountCode: String?) async throws -> [SavedPaymentMethod]` |
+| `payWithStoredPaymentMethod` | `func payWithStoredPaymentMethod(_ paymentMethodID: String, transactionType: TransactionType, packageTypeId: Int, iccid: String?) async throws -> PaymentData` |
+| `sendKredsQuote` | `func sendKredsQuote(packageTypeId: Int, loyaltyPointsAmount: Double) async throws -> KredsQuoteResponse` |
 | `startSmartPayPayment` | `func startSmartPayPayment(transactionType: TransactionType, packageTypeId: Int, iccid: String?, loyaltyPointsAmount: Double?, redirectUrl: String) async throws -> PaymentData` |
+| `verifyPaymentMethod` | `func verifyPaymentMethod(_ paymentMethodID: String, discountCode: String) async throws -> SavedPaymentMethod` |
 
-Partner-card offers add a discount code to three of these. `fetchPaymentMethods(eligibleFor: "EXAMPLE10")` lists only the saved cards eligible for that code, `payWithStoredPaymentMethod(_:transactionType:packageTypeId:iccid:discountCode:)` pays with a saved card and applies the code, and `verifyPaymentMethod` checks a card the customer has just added. Adding a card is a three-step handoff: `createPaymentMethodSetupIntent` returns the Stripe client secret, your app confirms the setup intent with Stripe's SDK, and `verifyPaymentMethod(_:discountCode:)` reports back the card's details once the backend has attached it. Verification throws `SdkError.networkError` with status 400 when the card is saved but not eligible for the code, and 404 when the payment method is not attached to this customer; the `message` carries the backend's `detail`, written for the customer. `deletePaymentMethod` returns the backend's confirmation, `DeletePaymentMethodResponse(detail: "Payment method removed.")`, and throws `networkError` with status 404 for a card that is not the customer's.
+Partner-card offers add a discount code to three of these. `fetchPaymentMethods(discountCode: nil)` lists every saved card and `fetchPaymentMethods(discountCode: "EXAMPLE10")` only the cards eligible for that code, `payWithStoredPaymentMethod(_:transactionType:packageTypeId:iccid:discountCode:)` pays with a saved card and applies the code, and `verifyPaymentMethod` checks a card the customer has just added. Adding a card is a three-step handoff: `createPaymentMethodSetupIntent` returns the Stripe client secret, your app confirms the setup intent with Stripe's SDK, and `verifyPaymentMethod(_:discountCode:)` reports back the card's details once the backend has attached it. Verification throws `SdkError.apiError` with status 400 when the card is saved but not eligible for the code, and 404 when the payment method is not attached to this customer; the `message` carries the backend's `detail`, written for the customer. `deletePaymentMethod` returns the backend's confirmation, `DeletePaymentMethodResponse(detail: "Payment method removed.")`, and throws `apiError` with status 404 for a card that is not the customer's.
 
 ### PromoCodeRepository
 
@@ -487,8 +580,10 @@ Access: `sdk.promoCodeRepository`
 | Method | Signature |
 |---|---|
 | `applyPromocode` | `func applyPromocode(code: String) async throws -> PromoCodeResponse` |
-| `deletePromocode` | `func deletePromocode(code: String) async throws -> PromoCodeResponse` |
+| `deletePromocode` | `func deletePromocode() async throws -> PromoCodeResponse` |
 | `fetchPromocode` | `func fetchPromocode() async throws -> PromoCodeResponse` |
+
+`deletePromocode()` releases the promo code applied to the customer; the backend knows which one, so it takes no argument.
 
 ### VouchersRepository
 
@@ -511,6 +606,7 @@ Access: `sdk.loyaltyRepository`
 | Method | Signature |
 |---|---|
 | `fetchKredsBalance` | `func fetchKredsBalance(forceRefresh: Bool = true) async throws -> KredsLoyaltyBalanceResponse` |
+| `fetchKredsBalanceResult` | `func fetchKredsBalanceResult(forceRefresh: Bool = true) async -> RepositoryResult<KredsLoyaltyBalanceResponse?>` |
 | `initiateOtp` | `func initiateOtp(purpose: MokafaaOtpPurpose) async throws -> MokafaaOtpInitiateResponse` |
 | `invalidateCache` | `func invalidateCache() async` |
 | `validateOtp` | `func validateOtp(sessionId: String, otp: String, points: Int? = nil) async throws -> MokafaaOtpValidateResponse` |
@@ -522,7 +618,7 @@ Access: `sdk.notificationRepository`
 
 | Method | Signature |
 |---|---|
-| `fetchNotificationSettings` | `func fetchNotificationSettings() async -> [NotificationSettings]` |
+| `fetchNotificationSettings` | `func fetchNotificationSettings() async throws -> [NotificationSettings]` |
 | `updateNotificationSettings` | `func updateNotificationSettings(settings: [NotificationSettings]) async throws` |
 
 ### ThemeRepository
@@ -533,8 +629,12 @@ Access: `sdk.themeRepository`
 | Method | Signature |
 |---|---|
 | `fetchDestinationTheme` | `func fetchDestinationTheme(countryCode: String, forceRefresh: Bool = false) async throws -> ThemeDestination?` |
+| `fetchDestinationThemeResult` | `func fetchDestinationThemeResult(countryCode: String, forceRefresh: Bool = false) async -> RepositoryResult<ThemeDestination?>` |
 | `fetchPageTheme` | `func fetchPageTheme(page: String, forceRefresh: Bool = false) async throws -> ThemePage?` |
+| `fetchPageThemeResult` | `func fetchPageThemeResult(page: String, forceRefresh: Bool = false) async -> RepositoryResult<ThemePage?>` |
 | `invalidateCache` | `func invalidateCache() async` |
+
+A `nil` theme means the server has none for that page or destination; it is not a failure.
 
 ### FaqAndSupportRepository
 
@@ -543,13 +643,13 @@ Access: `sdk.faqAndSupportRepository`
 
 | Method | Signature |
 |---|---|
-| `fetchDestinationFaqs` | `func fetchDestinationFaqs(countryNameSlug: String, forceRefresh: Bool = false) async -> [Faq]` |
+| `fetchDestinationFaqs` | `func fetchDestinationFaqs(countryNameSlug: String, forceRefresh: Bool = false) async throws -> [Faq]` |
 | `fetchDestinationFaqsResult` | `func fetchDestinationFaqsResult(countryNameSlug: String, forceRefresh: Bool = false) async -> RepositoryResult<[Faq]>` |
-| `fetchFaqs` | `func fetchFaqs(language: String, forceRefresh: Bool = false) async -> ContentDocument?` |
+| `fetchFaqs` | `func fetchFaqs(language: String, forceRefresh: Bool = false) async throws -> ContentDocument` |
 | `fetchFaqsResult` | `func fetchFaqsResult(language: String, forceRefresh: Bool = false) async -> RepositoryResult<ContentDocument?>` |
-| `fetchPrivacy` | `func fetchPrivacy(language: String, forceRefresh: Bool = false) async -> ContentDocument?` |
+| `fetchPrivacy` | `func fetchPrivacy(language: String, forceRefresh: Bool = false) async throws -> ContentDocument` |
 | `fetchPrivacyResult` | `func fetchPrivacyResult(language: String, forceRefresh: Bool = false) async -> RepositoryResult<ContentDocument?>` |
-| `fetchTerms` | `func fetchTerms(language: String, forceRefresh: Bool = false) async -> ContentDocument?` |
+| `fetchTerms` | `func fetchTerms(language: String, forceRefresh: Bool = false) async throws -> ContentDocument` |
 | `fetchTermsResult` | `func fetchTermsResult(language: String, forceRefresh: Bool = false) async -> RepositoryResult<ContentDocument?>` |
 | `invalidateCache` | `func invalidateCache() async` |
 
@@ -560,7 +660,7 @@ Access: `sdk.marketingRepository`
 
 | Method | Signature |
 |---|---|
-| `fetchPromos` | `func fetchPromos(language: String, forceRefresh: Bool = false) async -> [Promo]` |
+| `fetchPromos` | `func fetchPromos(language: String, forceRefresh: Bool = false) async throws -> [Promo]` |
 | `fetchPromosResult` | `func fetchPromosResult(language: String, forceRefresh: Bool = false) async -> RepositoryResult<[Promo]>` |
 | `invalidateCache` | `func invalidateCache() async` |
 
@@ -571,11 +671,11 @@ Access: `sdk.localizationRepository`
 
 | Method | Signature |
 |---|---|
-| `fetchLocalization` | `func fetchLocalization(include: LocalizationInclude? = nil, forceRefresh: Bool = false) async -> Localization` |
+| `fetchLocalization` | `func fetchLocalization(include: LocalizationInclude? = nil, forceRefresh: Bool = false) async throws -> Localization` |
 | `fetchLocalizationResult` | `func fetchLocalizationResult(include: LocalizationInclude? = nil, forceRefresh: Bool = false) async -> RepositoryResult<Localization>` |
 | `invalidateCache` | `func invalidateCache() async` |
 
-Pass `include: .currencies` or `include: .languages` to fetch one list; the other comes back empty. With no `include` you get both. The call needs no sign-in, and sends the customer's token when there is one. When a refresh fails, `fetchLocalization` returns the last cached value if there is one and an empty `Localization` if there is none; use `fetchLocalizationResult` to tell a failure from a fresh answer. The cache is in memory only, so keep your own last good list if the app must work offline.
+Pass `include: .currencies` or `include: .languages` to fetch one list; the other comes back empty. With no `include` you get both. The call needs no sign-in, and sends the customer's token when there is one. When a refresh fails, `fetchLocalization` returns the last cached value if there is one and throws if there is none; `fetchLocalizationResult` never throws and returns an empty `Localization` with the failure when nothing is cached. The cache is in memory only, so keep your own last good list if the app must work offline.
 
 ### VisaRewardsRepository
 
@@ -586,7 +686,9 @@ Access: `sdk.visaRewardsRepository`
 |---|---|
 | `fetchVisaReward` | `func fetchVisaReward(isEU: Bool) async throws -> VisaRewardResponse` |
 | `fetchVisaValidation` | `func fetchVisaValidation(token: String) async throws -> VisaValidateResponse` |
-| `redeemVisaReward` | `func redeemVisaReward(token: String, body: [String: String]) async throws -> RedeemVisaResponse` |
+| `redeemVisaReward` | `func redeemVisaReward(token: String, rewardCode: String, iccid: String?) async throws -> RedeemVisaResponse` |
+
+`rewardCode` is the reward the customer picked, sent as `reward_type`. Pass the `iccid` of the eSIM to top up, or `nil` for a new eSIM.
 
 ### StoreReviewRepository
 
@@ -595,7 +697,8 @@ Access: `sdk.storeReviewRepository`
 
 | Method | Signature |
 |---|---|
-| `fetchStoreReview` | `func fetchStoreReview() async throws -> StoreReviewResponse` |
+| `fetchStoreReview` | `func fetchStoreReview(forceRefresh: Bool = false) async throws -> StoreReviewResponse` |
+| `fetchStoreReviewResult` | `func fetchStoreReviewResult(forceRefresh: Bool = false) async -> RepositoryResult<StoreReviewResponse?>` |
 | `invalidateCache` | `func invalidateCache() async` |
 
 ## 9b. Supporting types
@@ -604,13 +707,23 @@ These are declared outside the model layer but you will meet them in signatures.
 
 ### `RepositoryResult<Value>`
 
-What every `…Result` method returns.
+What every `…Result` method returns. These methods never throw.
 
 | Property | Type | Meaning |
 |---|---|---|
 | `value` | `Value` | The data. Present even when the call failed, if a stale cache could serve it |
 | `isStale` | `Bool` | `true` when `value` came from the cache because the refresh failed, rather than from the network |
 | `failure` | `SdkError?` | Why the network call failed, or `nil` if it did not |
+
+### `TokenRefresher` and `RefreshedTokens`
+
+The optional token hook passed to `EsimplifiedSdk.initialize`. See [Renewing tokens through your own server](#renewing-tokens-through-your-own-server).
+
+| Property of `RefreshedTokens` | Type | Meaning |
+|---|---|---|
+| `accessToken` | `String` | The new access token. An empty string signs the customer out |
+| `refreshToken` | `String` | The new refresh token, saved with the access token |
+| `expiresInSeconds` | `Int` | Seconds until the access token expires |
 
 ### `SdkEnvironment`
 
@@ -637,6 +750,75 @@ Returned by `fetchOrdersPage` and `fetchOrdersPageResult`.
 ### `EsimplifiedSDKVersion`
 
 `EsimplifiedSDKVersion.version` is the SDK version string. Useful in bug reports and diagnostics.
+
+## 9c. iOS and Android side by side
+
+The same features on both SDKs, iOS 4.0.0 and Android 5.0.0. Names follow each platform's habits; parameters mean the same. "/ Result" means the method has a `Result` twin.
+
+| Area | iOS 4.0.0 | Android 5.0.0 | Kind |
+|---|---|---|---|
+| Sign-in | `login(email:password:)` | `login(email, password)` | write |
+| Sign-in | `loginWithProvider(...)`, Apple or Google | `signInWithGoogle(...)` | write |
+| Sign-in | `refreshSession()` | `loginWithRefreshToken(refreshToken)` | write |
+| Sign-in | `register(request:)` | `register(email, password, ...)` | write |
+| Sign-in | `forgotPassword(email:)` | `forgotPassword(email)` | write |
+| Sign-in | `resetPassword(email:token:newPassword:)` | `resetPassword(email, token, newPassword)` | write |
+| Sign-in | `changePassword(email:currentPassword:newPassword:)` | `changePassword(currentPassword, newPassword)` | write |
+| Sign-in | `verifyEmail(...)` | `verifyEmail(...)` | write |
+| Sign-in | `deleteAccount()` | `deleteProfile()` | write |
+| Sign-in | `logout()` | `logout()` | write |
+| Profile | `fetchProfile()` | `fetchProfile()` | read |
+| Profile | `updateProfile(_:)` | `updateProfile(firstName, lastName, phoneNumber, email, password)` | write |
+| Profile | `updatePreferences(_:)` | `updatePreferences(language, currency)` | write |
+| Profile | `fetchUserLocation()` | `getUserLocation()` | read |
+| Countries | `fetchAllCountries` / Result | `getCountries` / Result | cached read |
+| Countries | `fetchPopularCountries` / Result | `getPopularCountries` / Result | cached read |
+| Countries | `searchCountries(searchTerm:)` | `search(query)` | read |
+| eSIMs | `fetchEsims(archivedEsims:...)` / Result | `getEsims`, `getActiveEsims`, `getArchivedEsims` / Result | cached read |
+| eSIMs | `fetchEsimDetails(iccid:...)` / Result | `getEsimByIccid(iccid)` / Result | cached read |
+| eSIMs | `updateEsimName`, `updateEsimAutoTopUpStatus`, `updateEsimArchivedStatus`, `updateEsimPrimaryStatus` | `updateEsim(iccid, name, isAutoTopUp, isArchived, isPrimary)` | write |
+| Packages | `fetchPackagesForCountry(...)` / Result | `getPackagesPage(destination, promoCode)` / Result | cached read |
+| Packages | `fetchPackagesForTopUpEsim(iccid:)` / Result | `getTopUpPackages(iccid)` / Result | cached read |
+| Packages | `fetchCheckStockForPackage` / Result | `checkStock` / Result | cached read |
+| Orders | `fetchOrders(withLoyaltyPoints:)` / Result | `getOrderHistory(withLoyaltyPoints)` / Result | cached read |
+| Orders | `fetchOrdersPage` / Result | `getOrdersPage` / Result | cached read |
+| Orders | `fetchOrder(orderUUID:)` / Result | `getOrderDetails(orderUuid)` / Result | cached read |
+| Orders | `fetchInvoice(orderUUID:)` | `getOrderInvoice(orderUuid)` | read |
+| Orders | `awaitSettlement(orderUUID:...)` | `awaitSettlement(orderUuid, ...)` | waits |
+| Orders | `trackedOrder(orderUUID:)` | `trackOrder(orderUuid)` | write |
+| Payments | `fetchPayment(...)` | `getPaymentIntent(request)` | write |
+| Payments | `fetchPaymentMethods(discountCode:)` | `getPaymentMethods(discountCode)` | read |
+| Payments | `deletePaymentMethod` | `deletePaymentMethod` | write |
+| Payments | `createPaymentMethodSetupIntent` | `createPaymentMethodSetupIntent` | write |
+| Payments | `verifyPaymentMethod` | `verifyPaymentMethod` | write |
+| Payments | `payWithStoredPaymentMethod` | `payWithStoredPaymentMethod` | write |
+| Payments | `startSmartPayPayment` | `startSmartPayPayment` | write |
+| Payments | `sendKredsQuote` | `getKredsQuote` | read |
+| Loyalty | `fetchKredsBalance` / Result | `getLoyaltyBalance` / Result | cached read, refreshes by default |
+| Loyalty | `initiateOtp(purpose:)` | `initiateMokafaaOtp(purpose, platform)` | write |
+| Loyalty | `validateOtp(...)` | `validateMokafaaOtp(...)` | write |
+| Loyalty | none | `getMokafaaQuote` | read |
+| Promo codes | `fetchPromocode()` | `getPromoCode()` | read |
+| Promo codes | `applyPromocode(code:)` | `addPromoCode(code)` | write |
+| Promo codes | `deletePromocode()` | `removePromoCode()` | write |
+| Vouchers | `redeemVoucher(code:)` | `redeemVoucher(code)` | write |
+| Vouchers | `previewGiftCard(pin:)` | `previewGiftCard(pin)` | write |
+| Vouchers | `redeemGiftCard(request:)` | `redeemGiftCard(request)` | write |
+| Visa rewards | `fetchVisaReward(isEU:)` | `getIframe(isEU)` | read |
+| Visa rewards | `fetchVisaValidation(token:)` | `verify(token)` | read |
+| Visa rewards | `redeemVisaReward(token:rewardCode:iccid:)` | `activate(token, rewardCode, iccid)` | write |
+| Phone | `sendCode(phoneNumber:channel:)` | `sendCode(phoneNumber, channel)` | write |
+| Phone | `verifyCode(_:)` | `verifyCode(code)` | write |
+| Notifications | `fetchNotificationSettings()` | `getSettings()` | read |
+| Notifications | `updateNotificationSettings(settings:)` | `updateSettings(settings)` | write |
+| Content | `fetchTerms`, `fetchPrivacy`, `fetchFaqs` / Result | same names / Result | cached read |
+| Content | `fetchDestinationFaqs` / Result | same / Result | cached read |
+| Content | `fetchLocalization` / Result | same / Result | cached read |
+| Content | `fetchPromos` / Result | same / Result | cached read |
+| Content | `fetchPageTheme`, `fetchDestinationTheme` / Result | same / Result | cached read |
+| Content | `fetchStoreReview(forceRefresh:cacheTTL:)` / Result | `fetchStoreReview(forceRefresh, cacheTTL)` / Result | cached read |
+
+Every cached repository also has `invalidateCache()` on both. Model names differ by platform (`User` / `Customer`, `Esim` / `AssignedEsim`, `Package` / `PackagePlan`).
 
 ## 10. Model reference
 

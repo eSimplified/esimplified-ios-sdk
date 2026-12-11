@@ -359,7 +359,7 @@ extension NetworkSuite {
         do {
             let _: CountriesPayload = try await client.fetch(endpoint: .countries)
             Issue.record("Expected throw")
-        } catch let SdkError.networkError(statusCode, message, _) {
+        } catch let SdkError.apiError(statusCode, message, _) {
             #expect(statusCode == 422)
             #expect(message == "Email is required")
         }
@@ -386,9 +386,91 @@ extension NetworkSuite {
                 requiresAuth: false
             )
             Issue.record("Expected throw")
-        } catch let SdkError.networkError(statusCode, message, _) {
+        } catch let SdkError.apiError(statusCode, message, _) {
             #expect(statusCode == 400)
             #expect(message == "Bad password")
+        }
+    }
+
+    @Test("apiError carries the HTTP status, the backend's message and its code")
+    func apiErrorCarriesStatusMessageAndCode() async throws {
+        MockURLProtocol.reset()
+        MockURLProtocol.handler = MockSession.jsonResponse(
+            statusCode: 400,
+            json: #"{"code":"gift_card_invalid","detail":"This gift card is not valid."}"#
+        )
+
+        let session = RecordingSessionProvider(initial: authenticatedState())
+        let client = HTTPClient(config: makeConfig(), sessionProvider: session, session: MockSession.make())
+
+        do {
+            let _: CountriesPayload = try await client.fetch(endpoint: .countries)
+            Issue.record("Expected throw")
+        } catch let SdkError.apiError(statusCode, message, apiCode) {
+            #expect(statusCode == 400)
+            #expect(message == "This gift card is not valid.")
+            #expect(apiCode == "gift_card_invalid")
+        }
+    }
+
+    @Test("apiError has no apiCode when the body carries none")
+    func apiErrorWithoutCode() async throws {
+        MockURLProtocol.reset()
+        MockURLProtocol.handler = MockSession.jsonResponse(statusCode: 500, json: #"{"detail":"Server exploded"}"#)
+
+        let session = RecordingSessionProvider(initial: authenticatedState())
+        let client = HTTPClient(config: makeConfig(), sessionProvider: session, session: MockSession.make())
+
+        do {
+            let _: CountriesPayload = try await client.fetch(endpoint: .countries)
+            Issue.record("Expected throw")
+        } catch let SdkError.apiError(statusCode, message, apiCode) {
+            #expect(statusCode == 500)
+            #expect(message == "Server exploded")
+            #expect(apiCode == nil)
+        }
+    }
+
+    @Test("A rejected login carries the OAuth error as apiCode")
+    func rejectedLoginCarriesOAuthErrorAsApiCode() async throws {
+        MockURLProtocol.reset()
+        MockURLProtocol.handler = MockSession.jsonResponse(
+            statusCode: 400,
+            json: #"{"error":"invalid_grant","error_description":"Invalid credentials"}"#
+        )
+
+        let client = HTTPClient(config: makeConfig(), sessionProvider: RecordingSessionProvider(), session: MockSession.make())
+
+        do {
+            let _: SignInCustomerResponse = try await client.fetch(
+                endpoint: .auth,
+                method: .POST,
+                body: ["grant_type": "password"],
+                requiresAuth: false
+            )
+            Issue.record("Expected throw")
+        } catch let SdkError.apiError(statusCode, message, apiCode) {
+            #expect(statusCode == 400)
+            #expect(message == "Invalid credentials")
+            #expect(apiCode == "invalid_grant")
+        }
+    }
+
+    @Test("A failed file download is an apiError with status, message and code")
+    func failedDownloadIsApiError() async throws {
+        MockURLProtocol.reset()
+        MockURLProtocol.handler = MockSession.jsonResponse(statusCode: 404, json: #"{"detail":"No invoice yet","code":"invoice_pending"}"#)
+
+        let session = RecordingSessionProvider(initial: authenticatedState())
+        let client = HTTPClient(config: makeConfig(), sessionProvider: session, session: MockSession.make())
+
+        do {
+            _ = try await client.fetchData(endpoint: .orderInvoice, id: "o-1")
+            Issue.record("Expected throw")
+        } catch let SdkError.apiError(statusCode, message, apiCode) {
+            #expect(statusCode == 404)
+            #expect(message == "No invoice yet")
+            #expect(apiCode == "invoice_pending")
         }
     }
 

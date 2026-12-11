@@ -41,11 +41,11 @@ extension NetworkSuite {
     @Test("eSIMs: the default sends no show_legacy, so the backend decides what a list contains")
     func esimsDefaultOmitsShowLegacy() async throws {
         MockURLProtocol.reset()
-        MockURLProtocol.handler = MockSession.jsonResponse(json: #"{"esims": []}"#)
+        MockURLProtocol.handler = MockSession.jsonResponse(json: #"{"count":0,"results":[]}"#)
         let (client, cache) = makeEsimsEnv()
         let repo = EsimsRepositoryImpl(client: client, cache: cache)
 
-        _ = await repo.fetchEsims(archivedEsims: false)
+        _ = try await repo.fetchEsims(archivedEsims: false)
 
         #expect(esimsQuery()["show_legacy"] == nil)
     }
@@ -53,11 +53,11 @@ extension NetworkSuite {
     @Test("eSIMs: universal-only sends show_legacy=false explicitly")
     func esimsUniversalOnlySendsFalse() async throws {
         MockURLProtocol.reset()
-        MockURLProtocol.handler = MockSession.jsonResponse(json: #"{"esims": []}"#)
+        MockURLProtocol.handler = MockSession.jsonResponse(json: #"{"count":0,"results":[]}"#)
         let (client, cache) = makeEsimsEnv()
         let repo = EsimsRepositoryImpl(client: client, cache: cache)
 
-        _ = await repo.fetchEsims(archivedEsims: false, showLegacy: false)
+        _ = try await repo.fetchEsims(archivedEsims: false, showLegacy: false)
 
         #expect(esimsQuery()["show_legacy"] == "false")
     }
@@ -65,11 +65,11 @@ extension NetworkSuite {
     @Test("eSIMs: is_primary is sent when asked for")
     func esimsIsPrimarySent() async throws {
         MockURLProtocol.reset()
-        MockURLProtocol.handler = MockSession.jsonResponse(json: #"{"esims": []}"#)
+        MockURLProtocol.handler = MockSession.jsonResponse(json: #"{"count":0,"results":[]}"#)
         let (client, cache) = makeEsimsEnv()
         let repo = EsimsRepositoryImpl(client: client, cache: cache)
 
-        _ = await repo.fetchEsims(archivedEsims: false, isPrimary: true)
+        _ = try await repo.fetchEsims(archivedEsims: false, isPrimary: true)
 
         #expect(esimsQuery()["is_primary"] == "true")
     }
@@ -77,11 +77,11 @@ extension NetworkSuite {
     @Test("eSIMs: is_primary is omitted unless asked for")
     func esimsIsPrimaryOmittedByDefault() async throws {
         MockURLProtocol.reset()
-        MockURLProtocol.handler = MockSession.jsonResponse(json: #"{"esims": []}"#)
+        MockURLProtocol.handler = MockSession.jsonResponse(json: #"{"count":0,"results":[]}"#)
         let (client, cache) = makeEsimsEnv()
         let repo = EsimsRepositoryImpl(client: client, cache: cache)
 
-        _ = await repo.fetchEsims(archivedEsims: false)
+        _ = try await repo.fetchEsims(archivedEsims: false)
 
         #expect(esimsQuery()["is_primary"] == nil)
     }
@@ -89,11 +89,11 @@ extension NetworkSuite {
     @Test("eSIMs: asks for a high limit so a long list is not silently truncated")
     func esimsAsksForAHighLimit() async throws {
         MockURLProtocol.reset()
-        MockURLProtocol.handler = MockSession.jsonResponse(json: #"{"esims": []}"#)
+        MockURLProtocol.handler = MockSession.jsonResponse(json: #"{"count":0,"results":[]}"#)
         let (client, cache) = makeEsimsEnv()
         let repo = EsimsRepositoryImpl(client: client, cache: cache)
 
-        _ = await repo.fetchEsims(archivedEsims: false)
+        _ = try await repo.fetchEsims(archivedEsims: false)
 
         #expect(esimsQuery()["limit"] == "1000")
     }
@@ -101,13 +101,13 @@ extension NetworkSuite {
     @Test("eSIMs: each distinct query caches separately")
     func esimsDistinctQueriesCacheSeparately() async throws {
         MockURLProtocol.reset()
-        MockURLProtocol.handler = MockSession.jsonResponse(json: #"{"esims": []}"#)
+        MockURLProtocol.handler = MockSession.jsonResponse(json: #"{"count":0,"results":[]}"#)
         let (client, cache) = makeEsimsEnv()
         let repo = EsimsRepositoryImpl(client: client, cache: cache)
 
-        _ = await repo.fetchEsims(archivedEsims: false)
-        _ = await repo.fetchEsims(archivedEsims: false, showLegacy: false)
-        _ = await repo.fetchEsims(archivedEsims: false, isPrimary: true)
+        _ = try await repo.fetchEsims(archivedEsims: false)
+        _ = try await repo.fetchEsims(archivedEsims: false, showLegacy: false)
+        _ = try await repo.fetchEsims(archivedEsims: false, isPrimary: true)
 
         #expect(MockURLProtocol.capturedRequests.count == 3)
     }
@@ -118,21 +118,20 @@ extension NetworkSuite {
         MockURLProtocol.handler = { request in
             let url = request.url!
             let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: ["Content-Type": "application/json"])!
-            let json = request.httpMethod == "PUT" ? #"{"message": "eSIM updated successfully"}"# : #"{"esims": []}"#
+            let json = request.httpMethod == "PUT" ? #"{"message": "eSIM updated successfully"}"# : #"{"count":0,"results":[]}"#
             return (response, Data(json.utf8))
         }
         let (client, cache) = makeEsimsEnv()
         let repo = EsimsRepositoryImpl(client: client, cache: cache)
 
-        _ = await repo.fetchEsims(archivedEsims: false, showLegacy: false)
-        _ = await repo.fetchEsims(archivedEsims: false, showLegacy: false, isPrimary: true)
+        _ = try await repo.fetchEsims(archivedEsims: false, showLegacy: false)
+        _ = try await repo.fetchEsims(archivedEsims: false, showLegacy: false, isPrimary: true)
         let requestsBeforeUpdate = MockURLProtocol.capturedRequests.count
 
-        let didUpdate = await repo.updateEsimPrimaryStatus(status: true, iccid: "8900")
-        _ = await repo.fetchEsims(archivedEsims: false, showLegacy: false)
-        _ = await repo.fetchEsims(archivedEsims: false, showLegacy: false, isPrimary: true)
+        try await repo.updateEsimPrimaryStatus(status: true, iccid: "8900")
+        _ = try await repo.fetchEsims(archivedEsims: false, showLegacy: false)
+        _ = try await repo.fetchEsims(archivedEsims: false, showLegacy: false, isPrimary: true)
 
-        #expect(didUpdate)
         #expect(requestsBeforeUpdate == 2)
         #expect(MockURLProtocol.capturedRequests.count == 5)
     }

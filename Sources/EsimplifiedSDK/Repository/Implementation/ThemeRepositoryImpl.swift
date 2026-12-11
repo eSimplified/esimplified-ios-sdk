@@ -17,58 +17,64 @@ final class ThemeRepositoryImpl: ThemeRepositoryType {
         self.cache = cache
     }
 
+    func fetchPageThemeResult(page: String, forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<ThemePage?> {
+        await fetchThemeResult(
+            cacheKey: Self.cacheKeyPrefix + "page_" + page,
+            url: "/" + page,
+            forceRefresh: forceRefresh,
+            cacheTTL: cacheTTL
+        ) { $0.pages[page] }
+    }
+
     func fetchPageTheme(page: String, forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> ThemePage? {
-        let cacheKey = Self.cacheKeyPrefix + "page_" + page
-        if !forceRefresh, let cached: ThemePage = await cache.get(cacheKey) {
-            return cached
-        }
-        do {
-            let response: ThemeResponse = try await client.fetch(
-                endpoint: .theme,
-                method: .GET,
-                parameters: ["url": "/" + page],
-                requiresAuth: false
-            )
-            let theme = response.pages[page]
-            if let theme {
-                await cache.set(cacheKey, value: theme, ttl: cacheTTL)
-            }
-            return theme
-        } catch {
-            if let expired: ThemePage = await cache.getExpired(cacheKey) {
-                return expired
-            }
-            throw error
+        try await fetchPageThemeResult(page: page, forceRefresh: forceRefresh, cacheTTL: cacheTTL).valueOrThrow()
+    }
+
+    func fetchDestinationThemeResult(countryCode: String, forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<ThemeDestination?> {
+        let code = countryCode.lowercased()
+        return await fetchThemeResult(
+            cacheKey: Self.cacheKeyPrefix + "destination_" + code,
+            url: "/destinations/" + code,
+            forceRefresh: forceRefresh,
+            cacheTTL: cacheTTL
+        ) { response in
+            response.destinations.values.first { $0.countryCode?.lowercased() == code }
         }
     }
 
     func fetchDestinationTheme(countryCode: String, forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> ThemeDestination? {
-        let code = countryCode.lowercased()
-        let cacheKey = Self.cacheKeyPrefix + "destination_" + code
-        if !forceRefresh, let cached: ThemeDestination = await cache.get(cacheKey) {
-            return cached
+        try await fetchDestinationThemeResult(countryCode: countryCode, forceRefresh: forceRefresh, cacheTTL: cacheTTL).valueOrThrow()
+    }
+
+    func invalidateCache() async {
+        await cache.removeWithPrefix(Self.cacheKeyPrefix)
+    }
+
+    private func fetchThemeResult<Theme>(
+        cacheKey: String,
+        url: String,
+        forceRefresh: Bool,
+        cacheTTL: TimeInterval,
+        select: (ThemeResponse) -> Theme?
+    ) async -> RepositoryResult<Theme?> {
+        if !forceRefresh, let cached: Theme = await cache.get(cacheKey) {
+            return RepositoryResult(value: cached)
         }
         do {
             let response: ThemeResponse = try await client.fetch(
                 endpoint: .theme,
                 method: .GET,
-                parameters: ["url": "/destinations/" + code],
+                parameters: ["url": url],
                 requiresAuth: false
             )
-            let theme = response.destinations.values.first { $0.countryCode?.lowercased() == code }
+            let theme = select(response)
             if let theme {
                 await cache.set(cacheKey, value: theme, ttl: cacheTTL)
             }
-            return theme
+            return RepositoryResult(value: theme)
         } catch {
-            if let expired: ThemeDestination = await cache.getExpired(cacheKey) {
-                return expired
-            }
-            throw error
+            let expired: Theme? = await cache.getExpired(cacheKey)
+            return RepositoryResult(value: expired, isStale: expired != nil, failure: .wrapping(error))
         }
-    }
-
-    func invalidateCache() async {
-        await cache.removeWithPrefix(Self.cacheKeyPrefix)
     }
 }

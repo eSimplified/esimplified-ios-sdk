@@ -16,20 +16,20 @@ final class StoreReviewRepositoryImpl: StoreReviewRepositoryType {
         self.cache = cache
     }
 
-    func fetchStoreReview(cacheTTL: TimeInterval = 86400) async throws -> StoreReviewResponse {
-        let cacheKey = "store_review"
-        if let cached: StoreReviewResponse = await cache.get(cacheKey) {
-            return cached
+    func fetchStoreReviewResult(forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<StoreReviewResponse?> {
+        await cachedRead(cache, key: "store_review", forceRefresh: forceRefresh, cacheTTL: cacheTTL) {
+            let response: StoreReviewResponse = try await client.fetch(
+                endpoint: .storeReview,
+                method: .GET,
+                parameters: ["type": "store_review"],
+                requiresAuth: false
+            )
+            return response
         }
-        let parameters = ["type": "store_review"]
-        let response: StoreReviewResponse = try await client.fetch(
-            endpoint: .storeReview,
-            method: .GET,
-            parameters: parameters,
-            requiresAuth: false
-        )
-        await cache.set(cacheKey, value: response, ttl: cacheTTL)
-        return response
+    }
+
+    func fetchStoreReview(forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> StoreReviewResponse {
+        try await fetchStoreReviewResult(forceRefresh: forceRefresh, cacheTTL: cacheTTL).requiredValue()
     }
 
     func invalidateCache() async {

@@ -10,13 +10,15 @@ actor HTTPClient {
 
     private let config: SdkConfig
     private let sessionProvider: SessionProvider
+    private let tokenRefresher: TokenRefresher?
     private let logger: NetworkLogger
     private let session: URLSession
     private var refreshTask: Task<Void, Error>?
 
-    init(config: SdkConfig, sessionProvider: SessionProvider, session: URLSession? = nil) {
+    init(config: SdkConfig, sessionProvider: SessionProvider, tokenRefresher: TokenRefresher? = nil, session: URLSession? = nil) {
         self.config = config
         self.sessionProvider = sessionProvider
+        self.tokenRefresher = tokenRefresher
         self.logger = NetworkLogger(isEnabled: config.enableLogging)
         if let session {
             self.session = session
@@ -99,16 +101,16 @@ actor HTTPClient {
             guard (200..<300).contains(httpResponse.statusCode) else {
                 if endpoint == .auth,
                    let serverError = try? JSONDecoder().decode(ServerErrorResponse.self, from: data) {
-                    throw SdkError.networkError(
+                    throw SdkError.apiError(
                         statusCode: httpResponse.statusCode,
                         message: serverError.errorDescription ?? serverError.error ?? "Authentication failed",
-                        code: ApiErrorMessage.code(data) ?? serverError.error
+                        apiCode: ApiErrorMessage.code(data) ?? serverError.error
                     )
                 }
-                throw SdkError.networkError(
+                throw SdkError.apiError(
                     statusCode: httpResponse.statusCode,
                     message: ApiErrorMessage.parse(data),
-                    code: ApiErrorMessage.code(data)
+                    apiCode: ApiErrorMessage.code(data)
                 )
             }
 
@@ -121,6 +123,9 @@ actor HTTPClient {
         } catch let error as SdkError {
             throw error
         } catch {
+            if Self.isCancellation(error) {
+                throw CancellationError()
+            }
             logger.logError(method: method.rawValue, url: url.absoluteString, error: error)
             if let urlError = error as? URLError, urlError.isOffline {
                 throw SdkError.noInternetConnection
@@ -168,20 +173,23 @@ actor HTTPClient {
             }
 
             guard (200..<300).contains(httpResponse.statusCode) else {
-                throw SdkError.networkError(
+                throw SdkError.apiError(
                     statusCode: httpResponse.statusCode,
                     message: ApiErrorMessage.parse(data),
-                    code: ApiErrorMessage.code(data)
+                    apiCode: ApiErrorMessage.code(data)
                 )
             }
 
             guard !data.isEmpty else {
-                throw SdkError.networkError(statusCode: httpResponse.statusCode, message: "Empty response")
+                throw SdkError.apiError(statusCode: httpResponse.statusCode, message: "Empty response")
             }
             return data
         } catch let error as SdkError {
             throw error
         } catch {
+            if Self.isCancellation(error) {
+                throw CancellationError()
+            }
             logger.logError(method: method.rawValue, url: url.absoluteString, error: error)
             if let urlError = error as? URLError, urlError.isOffline {
                 throw SdkError.noInternetConnection
@@ -278,7 +286,11 @@ actor HTTPClient {
 
     private func serializedRefresh(staleAccessToken: String?) async throws {
         if let inFlight = refreshTask {
-            _ = try? await inFlight.value
+            do {
+                try await inFlight.value
+            } catch SdkError.authenticationRequired where tokenRefresher != nil {
+                throw SdkError.authenticationRequired
+            } catch {}
             return try await serializedRefresh(staleAccessToken: staleAccessToken)
         }
 
@@ -299,7 +311,11 @@ actor HTTPClient {
 
         let task = Task {
             defer { self.refreshTask = nil }
-            try await self.executeRefresh(refreshToken: refreshToken)
+            if let tokenRefresher = self.tokenRefresher {
+                try await self.executeHookRefresh(tokenRefresher)
+            } else {
+                try await self.executeRefresh(refreshToken: refreshToken)
+            }
         }
         refreshTask = task
         try await task.value
@@ -320,7 +336,7 @@ actor HTTPClient {
                 requiresAuth: false
             )
         } catch let error as SdkError {
-            if case .networkError(let statusCode, _, _) = error,
+            if case .apiError(let statusCode, _, _) = error,
                statusCode == 400 || statusCode == 401 || statusCode == 403 {
                 sessionProvider.onAuthenticationFailed()
                 throw SdkError.authenticationRequired
@@ -335,6 +351,43 @@ actor HTTPClient {
             expiresAt: expiresAt
         ))
         sessionProvider.onTokenRefreshed(response: response)
+    }
+
+    private func executeHookRefresh(_ tokenRefresher: TokenRefresher) async throws {
+        let tokens: RefreshedTokens
+        do {
+            tokens = try await tokenRefresher.refreshTokens()
+        } catch {
+            if Self.isCancellation(error) {
+                throw CancellationError()
+            }
+            sessionProvider.onAuthenticationFailed()
+            throw SdkError.authenticationRequired
+        }
+
+        guard !tokens.accessToken.isEmpty else {
+            sessionProvider.onAuthenticationFailed()
+            throw SdkError.authenticationRequired
+        }
+
+        try sessionProvider.saveAuthState(.authenticated(
+            accessToken: tokens.accessToken,
+            refreshToken: tokens.refreshToken,
+            expiresAt: Date().addingTimeInterval(TimeInterval(tokens.expiresInSeconds))
+        ))
+        sessionProvider.onTokenRefreshed(response: SignInCustomerResponse(
+            accessToken: tokens.accessToken,
+            tokenExpiresIn: tokens.expiresInSeconds,
+            tokenType: "Bearer",
+            refreshToken: tokens.refreshToken,
+            user: nil
+        ))
+    }
+
+    private static func isCancellation(_ error: Error) -> Bool {
+        if error is CancellationError { return true }
+        if let urlError = error as? URLError, urlError.code == .cancelled { return Task.isCancelled }
+        return false
     }
 
     private func handleTokenRefreshAndRetry<T: Decodable>(

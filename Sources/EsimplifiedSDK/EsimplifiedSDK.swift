@@ -5,7 +5,7 @@
 //
 
 public enum EsimplifiedSDKVersion {
-    public static let version = "3.0.0"
+    public static let version = "4.0.0"
 }
 
 public final class EsimplifiedSdk {
@@ -37,33 +37,20 @@ public final class EsimplifiedSdk {
         config: SdkConfig,
         storageProvider: StorageProvider? = nil,
         sessionProvider: SessionProvider? = nil,
-        customHeadersProvider: (() async -> [String: String])? = nil
+        tokenRefresher: TokenRefresher? = nil
     ) -> EsimplifiedSdk {
-        let resolvedConfig = SdkConfig(
-            environment: config.environment,
-            clientName: config.clientName,
-            apiVersion: config.apiVersion,
-            clientId: config.clientId,
-            clientSecret: config.clientSecret,
-            awsWafToken: config.awsWafToken,
-            enableLogging: config.enableLogging,
-            enableCaching: config.enableCaching,
-            defaultCacheTTL: config.defaultCacheTTL,
-            customHeadersProvider: customHeadersProvider ?? config.customHeadersProvider
-        )
-
         let storage = storageProvider ?? DefaultStorageProvider()
         let session = sessionProvider ?? DefaultSessionProvider(storage: storage)
-        let client = HTTPClient(config: resolvedConfig, sessionProvider: session)
+        let client = HTTPClient(config: config, sessionProvider: session, tokenRefresher: tokenRefresher)
 
-        return EsimplifiedSdk(config: resolvedConfig, client: client, sessionProvider: session)
+        return EsimplifiedSdk(config: config, client: client, sessionProvider: session)
     }
 
     private init(config: SdkConfig, client: HTTPClient, sessionProvider: SessionProvider) {
         self.config = config
         self.sessionProvider = sessionProvider
 
-        let cache = SdkCache(defaultTTL: config.defaultCacheTTL, isEnabled: config.enableCaching)
+        let cache = SdkCache(isEnabled: config.enableCaching)
 
         self.authRepository = AuthRepositoryImpl(client: client, sessionProvider: sessionProvider, config: config)
         self.countriesRepository = CountriesRepositoryImpl(client: client, cache: cache)
