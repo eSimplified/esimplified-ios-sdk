@@ -63,6 +63,11 @@ final class SessionScope: @unchecked Sendable {
         return generation
     }
 
+    var currentCustomer: String? {
+        lock.lock(); defer { lock.unlock() }
+        return customer
+    }
+
     func invalidateCache() {
         lock.lock(); defer { lock.unlock() }
         generation += 1

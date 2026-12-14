@@ -95,6 +95,7 @@ actor HTTPClient {
             }
 
             try await addHeaders(to: &request, requiresAuth: requiresAuth, forceBasicAuth: endpoint == .auth || endpoint == .theme)
+            let sentFor = scope.currentCustomer
 
             logger.logRequest(method: method.rawValue, url: url.absoluteString, headers: request.allHTTPHeaderFields, body: request.httpBody)
             let start = Date()
@@ -116,7 +117,7 @@ actor HTTPClient {
                 return try await handleTokenRefreshAndRetry(
                     endpoint: endpoint, method: method, parameters: parameters,
                     body: body, id: id, requiresAuth: requiresAuth,
-                    staleAccessToken: bearerToken(of: request), timeout: timeout
+                    staleAccessToken: bearerToken(of: request), sentFor: sentFor, timeout: timeout
                 )
             }
 
@@ -175,6 +176,7 @@ actor HTTPClient {
 
         do {
             try await addHeaders(to: &request, requiresAuth: requiresAuth)
+            let sentFor = scope.currentCustomer
 
             logger.logRequest(method: method.rawValue, url: url.absoluteString, headers: request.allHTTPHeaderFields, body: nil)
             let start = Date()
@@ -193,7 +195,7 @@ actor HTTPClient {
             )
 
             if !isRetry, shouldRefreshAndRetry(statusCode: httpResponse.statusCode, requiresAuth: requiresAuth, request: request, data: data) {
-                try await serializedRefresh(staleAccessToken: bearerToken(of: request))
+                try await refreshForRetry(staleAccessToken: bearerToken(of: request), sentFor: sentFor)
                 return try await fetchData(
                     endpoint: endpoint, method: method, parameters: parameters,
                     id: id, requiresAuth: requiresAuth, isRetry: true
@@ -274,7 +276,9 @@ actor HTTPClient {
     private func addHeaders(to request: inout URLRequest, requiresAuth: Bool, forceBasicAuth: Bool = false) async throws {
         let sendsUserToken = requiresAuth || (!forceBasicAuth && sessionProvider.getAccessToken() != nil)
         if sendsUserToken, sessionProvider.getRefreshToken() != nil, needsRenewal() {
+            let customer = scope.currentCustomer
             try await serializedRefresh(staleAccessToken: nil)
+            try refuseAnotherCustomer(than: customer)
         }
 
         if !forceBasicAuth, let token = sessionProvider.getAccessToken() {
@@ -348,6 +352,18 @@ actor HTTPClient {
         let refreshToken = sessionProvider.getRefreshToken()
         guard accessToken != nil || refreshToken != nil else { return nil }
         return SessionTokens(accessToken: accessToken ?? "", refreshToken: refreshToken ?? "")
+    }
+
+    private func refreshForRetry(staleAccessToken: String?, sentFor customer: String?) async throws {
+        try refuseAnotherCustomer(than: customer)
+        try await serializedRefresh(staleAccessToken: staleAccessToken)
+        try refuseAnotherCustomer(than: customer)
+    }
+
+    private func refuseAnotherCustomer(than customer: String?) throws {
+        if let customer, let current = scope.currentCustomer, current != customer {
+            throw SdkError.authenticationRequired
+        }
     }
 
     private func serializedRefresh(staleAccessToken: String?) async throws {
@@ -547,9 +563,10 @@ actor HTTPClient {
         id: String?,
         requiresAuth: Bool,
         staleAccessToken: String?,
+        sentFor: String?,
         timeout: TimeInterval? = nil
     ) async throws -> T {
-        try await serializedRefresh(staleAccessToken: staleAccessToken)
+        try await refreshForRetry(staleAccessToken: staleAccessToken, sentFor: sentFor)
 
         return try await fetch(
             endpoint: endpoint,

@@ -649,6 +649,87 @@ extension NetworkSuite {
         #expect(count == 42)
     }
 
+    @Test("A request the server rejected is not sent again as the customer who signed in meanwhile")
+    func rejectedRequestIsNotResentAsAnotherCustomer() async throws {
+        MockURLProtocol.reset()
+        let login = LockedBox("anna")
+        MockURLProtocol.handler = { [self] request in
+            guard let url = request.url else { throw URLError(.badURL) }
+            if url.path.contains("/auth/token") {
+                let name = login.value
+                return json(url, 200, #"{"access_token":"\#(name)-access","expires_in":3600,"token_type":"Bearer","scope":"all","refresh_token":"\#(name)-refresh","user":{"customer_id":"\#(name)","email":"\#(name)@example.com"}}"#)
+            }
+            if request.value(forHTTPHeaderField: "Authorization") == "Bearer anna-access" {
+                Thread.sleep(forTimeInterval: 0.4)
+                return json(url, 401, #"{"detail":"Token expired"}"#)
+            }
+            return json(url, 200, #"{"count":1,"results":[{"iccid":"esim-of-ben"}]}"#)
+        }
+        let sdk = safetySdk(session: RecordingSessionProvider())
+        _ = try await sdk.authRepository.login(email: "anna@example.com", password: "pw")
+
+        let request = Task { () -> Result<String?, Error> in
+            do {
+                return .success(try await sdk.esimsRepository.fetchEsims(archivedEsims: false).first?.iccid)
+            } catch {
+                return .failure(error)
+            }
+        }
+        try await Task.sleep(nanoseconds: 100_000_000)
+        login.value = "ben"
+        _ = try await sdk.authRepository.login(email: "ben@example.com", password: "pw")
+        let outcome = await request.value
+
+        let sentAsBen = MockURLProtocol.capturedRequests.filter {
+            $0.url?.path.contains("/customer/esims") == true && $0.value(forHTTPHeaderField: "Authorization") == "Bearer ben-access"
+        }.count
+        #expect(sentAsBen == 0)
+        guard case .failure(let failure) = outcome, case .authenticationRequired? = failure as? SdkError else {
+            Issue.record("expected authenticationRequired, got \(outcome)")
+            return
+        }
+        #expect(sdk.sessionProvider.getAccessToken() == "ben-access")
+    }
+
+    @Test("A request waiting on a renewal is not sent as the customer who signed in meanwhile")
+    func waitingRequestIsNotSentAsAnotherCustomer() async throws {
+        MockURLProtocol.reset()
+        MockURLProtocol.handler = { [self] request in
+            guard let url = request.url else { throw URLError(.badURL) }
+            if url.path.contains("/auth/token") {
+                Thread.sleep(forTimeInterval: 0.3)
+                return json(url, 200, #"{"access_token":"anna-access-2","expires_in":3600,"token_type":"Bearer","scope":"all","refresh_token":"anna-refresh-2"}"#)
+            }
+            return json(url, 200, #"{"count":42}"#)
+        }
+        let session = RecordingSessionProvider(initial: signedInAs("anna", expiresIn: 30))
+        let client = HTTPClient(config: safetyConfig(), sessionProvider: session, session: MockSession.make())
+        client.scope.sessionStarted(customer: "anna", accessToken: "anna-access", lifetime: 3600)
+
+        let request = Task { () -> Result<Int, Error> in
+            do {
+                let payload: SafetyPayload = try await client.fetch(endpoint: .countries)
+                return .success(payload.count)
+            } catch {
+                return .failure(error)
+            }
+        }
+        try await Task.sleep(nanoseconds: 100_000_000)
+        try session.saveAuthState(signedInAs("ben"))
+        client.scope.sessionStarted(customer: "ben", accessToken: "ben-access", lifetime: 3600)
+        let outcome = await request.value
+
+        let sentAsBen = MockURLProtocol.capturedRequests.filter {
+            $0.value(forHTTPHeaderField: "Authorization") == "Bearer ben-access"
+        }.count
+        #expect(sentAsBen == 0)
+        guard case .failure(let failure) = outcome, case .authenticationRequired? = failure as? SdkError else {
+            Issue.record("expected authenticationRequired, got \(outcome)")
+            return
+        }
+        #expect(session.getAccessToken() == "ben-access")
+    }
+
     @Test("Token hook: a hook that fails after another session was saved does not sign that session out")
     func lateHookFailureDoesNotEndANewSession() async throws {
         MockURLProtocol.reset()
