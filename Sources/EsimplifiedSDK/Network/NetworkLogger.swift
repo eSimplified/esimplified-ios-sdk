@@ -98,7 +98,7 @@ struct NetworkLogger {
     private static func redactJSON(_ raw: String) -> String {
         guard let data = raw.data(using: .utf8),
               let parsed = try? JSONSerialization.jsonObject(with: data, options: .fragmentsAllowed) else {
-            return raw
+            return "\(redactedPlaceholder) (not valid JSON, \(raw.utf8.count) bytes)"
         }
         let redacted = redactValue(parsed)
         guard let outputData = try? JSONSerialization.data(withJSONObject: redacted, options: .prettyPrinted),

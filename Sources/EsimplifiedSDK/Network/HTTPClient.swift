@@ -136,6 +136,10 @@ actor HTTPClient {
                 )
             }
 
+            if let ignored = IgnoredResponseBody() as? T {
+                return ignored
+            }
+
             do {
                 let decoder = JSONDecoder()
                 return try decoder.decode(T.self, from: data)
@@ -496,9 +500,11 @@ actor HTTPClient {
     private static func run(_ tokenRefresher: TokenRefresher, timeout: TimeInterval) async throws -> RefreshedTokens {
         let race = ResumeOnce<RefreshedTokens>()
         let hook = Task {
+            let hookRun = TokenHookRun()
             do {
-                let tokens = try await TokenHookContext.$isRunning.withValue(true) {
-                    try await tokenRefresher.refreshTokens()
+                let tokens = try await TokenHookContext.$run.withValue(hookRun) {
+                    defer { hookRun.finish() }
+                    return try await tokenRefresher.refreshTokens()
                 }
                 race.resume(with: .success(tokens))
             } catch {
@@ -590,6 +596,8 @@ final class ResumeOnce<Success>: @unchecked Sendable {
         return true
     }
 }
+
+struct IgnoredResponseBody: Decodable {}
 
 // MARK: - Type-erased Encodable wrapper
 

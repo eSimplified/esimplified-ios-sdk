@@ -78,6 +78,18 @@ final class ClearThrowingSessionProvider: SessionProvider, @unchecked Sendable {
     }
 }
 
+final class SaveRefusingStorageProvider: MockStorageProvider {
+
+    var refusesSaves = false
+
+    override func save(_ value: String, forKey key: String) throws {
+        if refusesSaves {
+            throw NSError(domain: "keychain", code: -25308)
+        }
+        try super.save(value, forKey: key)
+    }
+}
+
 final class SplitTokenSessionProvider: SessionProvider, @unchecked Sendable {
 
     private let lock = NSLock()
@@ -263,6 +275,44 @@ extension NetworkSuite {
         _ = try await sdk.authRepository.login(email: "ben@example.com", password: "pw")
 
         #expect(try await sdk.esimsRepository.fetchEsims(archivedEsims: false).first?.iccid == "esim-of-ben")
+    }
+
+    @Test("Cache: a login for a different customer whose tokens cannot be stored still drops the cached reads")
+    func loginForAnotherCustomerThatCannotBeStoredClearsTheCache() async throws {
+        MockURLProtocol.reset()
+        let login = LockedBox("anna")
+        serveEsimsOfTheSignedInCustomer(login: login)
+        let storage = SaveRefusingStorageProvider()
+        let sdk = safetySdk(storage: storage)
+
+        _ = try await sdk.authRepository.login(email: "anna@example.com", password: "pw")
+        #expect(try await sdk.esimsRepository.fetchEsims(archivedEsims: false).first?.iccid == "esim-of-anna")
+        login.value = "ben"
+        storage.refusesSaves = true
+        await #expect(throws: SdkError.self) {
+            _ = try await sdk.authRepository.login(email: "ben@example.com", password: "pw")
+        }
+
+        let sentAs = sdk.sessionProvider.getAccessToken()?.replacingOccurrences(of: "-access", with: "") ?? "nobody"
+        let shown = try await sdk.esimsRepository.fetchEsims(archivedEsims: false).first?.iccid
+        #expect(shown == "esim-of-\(sentAs)", "the SDK sends the token of \(sentAs) and served \(shown ?? "nothing")")
+    }
+
+    @Test("Cache: a login an app's own session provider cannot save still serves the customer whose session it kept")
+    func loginTheAppCannotSaveKeepsServingItsSession() async throws {
+        MockURLProtocol.reset()
+        let login = LockedBox("ben")
+        serveEsimsOfTheSignedInCustomer(login: login)
+        let session = SaveThrowingSessionProvider(initial: signedInAs("anna"))
+        let sdk = safetySdk(session: session)
+
+        #expect(try await sdk.esimsRepository.fetchEsims(archivedEsims: false).first?.iccid == "esim-of-anna")
+        await #expect(throws: SdkError.self) {
+            _ = try await sdk.authRepository.login(email: "ben@example.com", password: "pw")
+        }
+
+        #expect(try await sdk.esimsRepository.fetchEsims(archivedEsims: false).first?.iccid == "esim-of-anna")
+        #expect(session.getAccessToken() == "anna-access")
     }
 
     @Test("Cache: a login or a refresh for the same customer keeps the cached reads")
@@ -476,6 +526,70 @@ extension NetworkSuite {
         #expect(failure != nil, "the request never finished: the hook is deadlocked on its own SDK call")
         #expect(hook.innerFailure.value is SdkError, "got \(String(describing: hook.innerFailure.value))")
         #expect(hook.calls.current() == 1)
+    }
+
+    @Test("Token hook: a task the hook started can call the SDK once the hook has returned")
+    func taskStartedByTheHookCanCallTheSdkOnceTheHookReturned() async throws {
+        MockURLProtocol.reset()
+        MockURLProtocol.handler = { [self] request in
+            guard let url = request.url else { throw URLError(.badURL) }
+            let accepted = request.value(forHTTPHeaderField: "Authorization") == "Bearer hook-access"
+            return json(url, accepted ? 200 : 401, accepted ? #"{"count":42}"# : "{}")
+        }
+        let client = LockedBox<HTTPClient?>(nil)
+        let lateCall = LockedBox<Task<String, Never>?>(nil)
+        let hook = ClosureTokenRefresher {
+            lateCall.value = Task {
+                try? await Task.sleep(nanoseconds: 300_000_000)
+                do {
+                    let payload: SafetyPayload? = try await client.value?.fetch(endpoint: .countries)
+                    return payload?.count == 42 ? "succeeded" : "returned nothing"
+                } catch {
+                    return "failed: \(error.localizedDescription)"
+                }
+            }
+            return RefreshedTokens(accessToken: "hook-access", refreshToken: "hook-refresh", expiresInSeconds: 3600)
+        }
+        let session = RecordingSessionProvider(initial: signedInAs("anna"))
+        let sdkClient = HTTPClient(config: safetyConfig(), sessionProvider: session, tokenRefresher: hook, session: MockSession.make())
+        client.value = sdkClient
+
+        let first: SafetyPayload = try await sdkClient.fetch(endpoint: .countries)
+        let late = await lateCall.value?.value
+
+        #expect(first.count == 42)
+        #expect(late == "succeeded")
+    }
+
+    @Test("Token hook: a task the hook started and waits for cannot call the SDK, it fails at once and never deadlocks")
+    func taskTheHookWaitsForCannotCallTheSdk() async throws {
+        MockURLProtocol.reset()
+        MockURLProtocol.handler = MockSession.emptyResponse(statusCode: 401)
+        let client = LockedBox<HTTPClient?>(nil)
+        let innerFailure = LockedBox<Error?>(nil)
+        let hook = ClosureTokenRefresher {
+            let inner = Task { () -> Error? in
+                do {
+                    let _: SafetyPayload? = try await client.value?.fetch(endpoint: .countries)
+                    return nil
+                } catch {
+                    return error
+                }
+            }
+            innerFailure.value = await inner.value
+            return RefreshedTokens(accessToken: "hook-access", refreshToken: "hook-refresh", expiresInSeconds: 3600)
+        }
+        let session = RecordingSessionProvider(initial: signedInAs("anna"))
+        let sdkClient = HTTPClient(config: safetyConfig(), sessionProvider: session, tokenRefresher: hook, session: MockSession.make())
+        client.value = sdkClient
+
+        let finished = await finishes(within: 3) { () -> Bool in
+            let _: SafetyPayload? = try? await sdkClient.fetch(endpoint: .countries)
+            return true
+        }
+
+        #expect(finished == true, "the request never finished: the hook is deadlocked on the SDK call of its own task")
+        #expect(innerFailure.value is SdkError, "got \(String(describing: innerFailure.value))")
     }
 
     // MARK: - H4

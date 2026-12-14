@@ -192,7 +192,7 @@ public static func initialize(
 
 Token refresh is automatic: an expiring access token is refreshed before the request goes out, and a 401, or a 403 with no `code` in the body, triggers one refresh-and-retry. A 403 whose body carries a `code` is a server decision and is thrown back after a single request, with no refresh. Concurrent calls share a single refresh and its outcome rather than racing. A rejected refresh token ends the session; a network failure during refresh does not. `refreshSession()` goes through that same single refresh.
 
-`onAuthenticationFailed()` is called only when there was a session, and once for that session. A late 401 from a request that was already on its way fails with `authenticationRequired` without another refresh or another call, and so does a signed-out request that gets a 401. A token is renewed five minutes before it expires, or in the last fifth of its life when it lives less than 25 minutes. The SDK learns a token's lifetime when it signs in or renews; for tokens it has only been handed, it uses five minutes until the first renewal.
+`onAuthenticationFailed()` is called only when there was a session, and once for each rejection. A late 401 from a request that was already on its way fails with `authenticationRequired` without another refresh or another call, and so does a signed-out request that gets a 401. Calling `refreshSession()` again while your `SessionProvider` still holds the rejected tokens asks the server again, and calls `onAuthenticationFailed()` again if they are rejected again. A token is renewed five minutes before it expires, or in the last fifth of its life when it lives less than 25 minutes. The SDK learns a token's lifetime when it signs in or renews; for tokens it has only been handed, it uses five minutes until the first renewal.
 
 ### Renewing tokens through your own server
 
@@ -231,7 +231,8 @@ let sdk = EsimplifiedSdk.initialize(config: config, tokenRefresher: PartnerToken
 - If several requests need a token at once, the hook runs once and all of them wait for it. If that one call fails, every waiting request fails with the same error.
 - Timeout: The hook has 60 seconds, the same as a normal request. After that the request fails with `SdkError.unknown` wrapping `URLError(.timedOut)`, the session is kept, and the next request calls the hook again. The SDK treats this like a network failure during its own refresh.
 - Cancelling: a request whose task is cancelled while the hook runs stops waiting and throws `CancellationError`. The hook is not cancelled; it carries on for the other requests, and the session is kept.
-- No SDK calls inside the hook: a call made from the hook would wait for the token the hook is fetching. The SDK refuses it at once with `SdkError.unknown` instead of deadlocking. Reading `sdk.sessionProvider` from the hook is fine.
+- No SDK calls inside the hook: a call made from the hook would wait for the token the hook is fetching. The SDK refuses it at once with `SdkError.unknown` instead of deadlocking. A task the hook started can call the SDK once the hook has returned. Reading `sdk.sessionProvider` from the hook is fine.
+- Return the tokens and let the SDK save them. A hook that also saves them through `sdk.sessionProvider` looks like a new sign-in, so the SDK does not learn the token's lifetime and renews a token of five minutes or less before every request.
 - Tokens that come back after the customer signed out, or after another session was saved, are discarded. A late failure does not sign the new session out either.
 - A hook that returns the same access token it was asked to replace runs once for all waiting requests; each request is still retried only once.
 - `refreshSession()` calls the hook too. With a hook, the `SignInCustomerResponse` it returns carries the tokens and no `user`.
@@ -332,7 +333,7 @@ case .pending: break
 }
 ```
 
-`awaitSettlement` checks the order's status roughly every 3 seconds for about 2 minutes and returns an [`OrderSettlement`](#ordersettlement), or `.pending` when polling stopped without a settled answer: the order may still be pending, every status check may have failed, or the task was cancelled. Treat `.pending` as unknown, not as unpaid, and check the order again later. Each check reads only the order's status; the full `OrderDetail` is fetched once the order has settled. The `awaitSettlement(orderUUID:interval:timeout:sleep:)` overload takes your own interval, deadline and sleep function; if the sleep throws (for example because the task was cancelled) polling stops and it returns `.pending`.
+`awaitSettlement` checks the order's status roughly every 3 seconds for about 2 minutes and returns an [`OrderSettlement`](#ordersettlement), or `.pending` when polling stopped without a settled answer: the order may still be pending, every status check may have failed, or the task was cancelled. Treat `.pending` as unknown, not as unpaid, and check the order again later. Each check reads only the order's status; the full `OrderDetail` is fetched once the order has settled. The `awaitSettlement(orderUUID:interval:timeout:sleep:)` overload takes your own interval, deadline and sleep function; if the sleep throws (for example because the task was cancelled) polling stops and it returns `.pending`. The eSIM list is cached for 24 hours and a purchase or top-up does not refresh it, so once the order has settled read it with `fetchEsims(archivedEsims: false, forceRefresh: true)`.
 
 ## 6c. Installing the eSIM
 

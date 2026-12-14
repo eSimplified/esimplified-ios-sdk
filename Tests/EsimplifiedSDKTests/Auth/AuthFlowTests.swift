@@ -97,6 +97,39 @@ extension NetworkSuite {
         #expect(!wrongPassword.isEmailNotVerified)
     }
 
+    @Test("login: a 200 whose body cannot be decoded never puts the tokens in the error", arguments: [
+        #"{"access_token":"secret-access-1234567890","expires_in":3600,"token_type":"Bearer","scope":"all","refresh_token":"secret-refresh-09876"#,
+        #"{"access_token":"secret-access-1234567890","expires_in":"soon","token_type":"Bearer","scope":"all","refresh_token":"secret-refresh-0987654321"}"#,
+        #"{"access_token":"secret-access-1234567890","refresh_token":"secret-refresh-0987654321"}"#,
+        #"{"access_token":"secret-access-1234567890","expires_in":3600,"token_type":"Bearer","scope":"all","refresh_token":"secret-refresh-0987654321"} trailing"#,
+        #"access_token=secret-access-1234567890&refresh_token=secret-refresh-0987654321"#
+    ])
+    func undecodableLoginNeverLeaksTheTokens(_ body: String) async throws {
+        MockURLProtocol.reset()
+        MockURLProtocol.handler = MockSession.jsonResponse(json: body)
+        let (repo, session) = makeRepo()
+        var thrown: Error?
+
+        do {
+            _ = try await repo.login(email: "u@example.com", password: "p")
+        } catch {
+            thrown = error
+        }
+
+        guard case .decodingError(let underlying)? = thrown as? SdkError else {
+            Issue.record("threw \(String(describing: thrown)), expected decodingError")
+            return
+        }
+        let described = [
+            String(describing: thrown), String(reflecting: thrown), thrown?.localizedDescription ?? "",
+            String(describing: underlying), String(reflecting: underlying), underlying.localizedDescription,
+            String(describing: (underlying as NSError).userInfo)
+        ].joined(separator: "\n")
+        #expect(!described.contains("secret-access"), "\(described)")
+        #expect(!described.contains("secret-refresh"), "\(described)")
+        #expect(session.saveAuthStateCalls.isEmpty)
+    }
+
     @Test("loginWithProvider persists tokens")
     func loginWithProviderPersists() async throws {
         MockURLProtocol.reset()

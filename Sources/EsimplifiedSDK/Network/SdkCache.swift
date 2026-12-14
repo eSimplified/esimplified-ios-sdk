@@ -67,6 +67,7 @@ actor SdkCache {
     }
 
     func removeWithPrefix(_ prefix: String) {
+        clears += 1
         let keysToRemove = store.keys.filter { $0.hasPrefix(prefix) }
         for key in keysToRemove {
             store.removeValue(forKey: key)

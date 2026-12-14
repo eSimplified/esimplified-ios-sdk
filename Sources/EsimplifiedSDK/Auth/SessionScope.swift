@@ -24,8 +24,28 @@ enum SessionRefreshFailure: LocalizedError {
     }
 }
 
+final class TokenHookRun: @unchecked Sendable {
+
+    private let lock = NSLock()
+    private var finished = false
+
+    var isInProgress: Bool {
+        lock.lock(); defer { lock.unlock() }
+        return !finished
+    }
+
+    func finish() {
+        lock.lock(); defer { lock.unlock() }
+        finished = true
+    }
+}
+
 enum TokenHookContext {
-    @TaskLocal static var isRunning = false
+    @TaskLocal static var run: TokenHookRun?
+
+    static var isRunning: Bool {
+        run?.isInProgress ?? false
+    }
 }
 
 final class SessionScope: @unchecked Sendable {

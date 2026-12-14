@@ -122,13 +122,23 @@ final class EsimsRepositoryImpl: EsimsRepositoryType {
     }
 
     private func updateEsim(iccid: String, body: Encodable) async throws {
+        await dropCached(iccid: iccid)
+        do {
+            let _: IgnoredResponseBody = try await client.fetch(
+                endpoint: .updateEsim,
+                method: .PUT,
+                body: body,
+                id: iccid
+            )
+        } catch {
+            await dropCached(iccid: iccid)
+            throw error
+        }
+        await dropCached(iccid: iccid)
+    }
+
+    private func dropCached(iccid: String) async {
         await cache.removeWithPrefix(Self.detailsKeyPrefix(iccid))
         await cache.removeWithPrefix("esims_")
-        let _: UpdateEsimResponse = try await client.fetch(
-            endpoint: .updateEsim,
-            method: .PUT,
-            body: body,
-            id: iccid
-        )
     }
 }

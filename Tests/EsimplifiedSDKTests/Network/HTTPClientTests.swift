@@ -481,6 +481,66 @@ extension NetworkSuite {
         }
     }
 
+    @Test("A 502 or 503 that answers with an HTML page never puts the page in the error message", arguments: [502, 503])
+    func gatewayPageIsNotTheMessage(_ status: Int) async throws {
+        MockURLProtocol.reset()
+        let page = "<html>\r\n<head><title>\(status) Gateway</title></head>\r\n<body><center><h1>\(status) Gateway</h1></center><hr><center>nginx</center></body>\r\n</html>"
+        MockURLProtocol.handler = { request in
+            guard let url = request.url else { throw URLError(.badURL) }
+            let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: "HTTP/1.1", headerFields: ["Content-Type": "text/html"])!
+            return (response, Data(page.utf8))
+        }
+        let session = RecordingSessionProvider(initial: authenticatedState())
+        let client = HTTPClient(config: makeConfig(), sessionProvider: session, session: MockSession.make())
+        var thrown: [Error] = []
+
+        do {
+            let _: CountriesPayload = try await client.fetch(endpoint: .countries)
+        } catch {
+            thrown.append(error)
+        }
+        do {
+            let _: SignInCustomerResponse = try await client.fetch(endpoint: .auth, method: .POST, body: ["grant_type": "password"], requiresAuth: false)
+        } catch {
+            thrown.append(error)
+        }
+        do {
+            _ = try await client.fetchData(endpoint: .orderInvoice, id: "o-1")
+        } catch {
+            thrown.append(error)
+        }
+
+        #expect(thrown.count == 3)
+        for error in thrown {
+            guard case .apiError(let statusCode, let message, _)? = error as? SdkError else {
+                Issue.record("threw \(error), expected apiError")
+                continue
+            }
+            #expect(statusCode == status)
+            #expect(message == ApiErrorMessage.fallback, "the message is \(message)")
+        }
+    }
+
+    @Test("A 502 that answers with plain text keeps that text as the error message")
+    func gatewayPlainTextIsTheMessage() async throws {
+        MockURLProtocol.reset()
+        MockURLProtocol.handler = { request in
+            guard let url = request.url else { throw URLError(.badURL) }
+            let response = HTTPURLResponse(url: url, statusCode: 502, httpVersion: "HTTP/1.1", headerFields: ["Content-Type": "text/plain"])!
+            return (response, Data("Bad Gateway".utf8))
+        }
+        let session = RecordingSessionProvider(initial: authenticatedState())
+        let client = HTTPClient(config: makeConfig(), sessionProvider: session, session: MockSession.make())
+
+        do {
+            let _: CountriesPayload = try await client.fetch(endpoint: .countries)
+            Issue.record("Expected throw")
+        } catch let SdkError.apiError(statusCode, message, _) {
+            #expect(statusCode == 502)
+            #expect(message == "Bad Gateway")
+        }
+    }
+
     @Test("Decoding failure yields SdkError.decodingError")
     func decodingErrorOnGarbledResponse() async throws {
         MockURLProtocol.reset()

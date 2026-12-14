@@ -179,7 +179,7 @@ case .pending: break
 }
 ```
 
-`awaitSettlement` checks the order's status roughly every 3 seconds for about 2 minutes and returns `.pending` if it is still unsettled, so check it again later.
+`awaitSettlement` checks the order's status roughly every 3 seconds for about 2 minutes and returns `.pending` if it is still unsettled, so check it again later. The eSIM list is cached for 24 hours and a purchase or top-up does not refresh it, so once the order has settled read it with `fetchEsims(archivedEsims: false, forceRefresh: true)`.
 
 - `.fulfilled(order)`: `isFulfilled` is true, meaning the iccid is present and not empty and `payment_status` (or `order_status` when `payment_status` is missing or blank) is `success`.
 - `.failed(order)`: `payment_status` or `order_status` is `failed`, `cancelled`, `canceled`, `declined` or `expired`. `order` is optional: it is `nil` when the failed order cannot be read as a full `OrderDetail`.
@@ -598,7 +598,7 @@ The `HTTPClient` handles token refresh transparently:
    - Sends a refresh token request to `POST /auth/token/` (grant_type=refresh_token)
    - Updates the stored tokens via `SessionProvider.saveAuthState()`
    - Retries the original request with the new access token
-3. If the refresh token is rejected, `SessionProvider.onAuthenticationFailed()` is called and `SdkError.authenticationRequired` is thrown. It is called only when there was a session, and once for that session: a late `401` from a request that was already on its way fails with `authenticationRequired` without another refresh or another call. A signed-out request that gets a `401` just throws `authenticationRequired`
+3. If the refresh token is rejected, `SessionProvider.onAuthenticationFailed()` is called and `SdkError.authenticationRequired` is thrown. It is called only when there was a session, and once for each rejection: a late `401` from a request that was already on its way fails with `authenticationRequired` without another refresh or another call. Calling `refreshSession()` again while your `SessionProvider` still holds the rejected tokens asks the server again, and calls it again if they are rejected again. A signed-out request that gets a `401` just throws `authenticationRequired`
 4. A `403` whose body carries a `code` is a server decision (for example `phone_verification_required` or `redemption_blocked`), not a session problem. It is thrown to the caller after exactly one request, with no refresh and no retry, so a rejection that the server counts is never counted twice
 
 Requests that need a token at the same moment share one refresh and its outcome: if it fails, each of them fails with that same error. A token is renewed five minutes before it expires, or in the last fifth of its life when it lives less than 25 minutes, so a short-lived token is not renewed before every request. `refreshSession()` goes through the same single refresh.
@@ -628,7 +628,8 @@ let sdk = EsimplifiedSdk.initialize(config: config, tokenRefresher: PartnerToken
 - If several requests need a token at once, the hook runs once and they all wait for it.
 - The hook has 60 seconds, the same as a normal request. After that the request fails with `SdkError.unknown` wrapping `URLError(.timedOut)`, the session is kept, and the next request calls the hook again.
 - A request whose task is cancelled stops waiting and throws `CancellationError`. The hook carries on for the other requests.
-- Do not call the SDK from inside the hook. The call would wait for the very token the hook is fetching, so it fails at once with an `SdkError` instead.
+- Do not call the SDK from inside the hook. The call would wait for the very token the hook is fetching, so it fails at once with an `SdkError` instead. A task the hook started can call the SDK once the hook has returned.
+- Return the tokens and let the SDK save them. A hook that also saves them through `sdk.sessionProvider` looks like a new sign-in, so the SDK does not learn the token's lifetime and renews a token of five minutes or less before every request.
 - Tokens that come back after the customer signed out, or after another session was saved, are discarded.
 - With no hook, the SDK refreshes through `POST /auth/token/` as described above.
 

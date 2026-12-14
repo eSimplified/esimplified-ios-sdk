@@ -24,7 +24,7 @@ enum ApiErrorMessage {
             return messages.isEmpty ? fallback : messages.joined(separator: "\n")
         }
         if let text = String(data: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines),
-           !text.isEmpty {
+           !text.isEmpty, !text.hasPrefix("<") {
             return text
         }
         return fallback

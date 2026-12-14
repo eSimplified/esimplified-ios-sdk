@@ -35,6 +35,38 @@ struct NetworkLoggerTests {
         #expect(logged.contains("9a2c"))
     }
 
+    @Test("A token response logs both tokens redacted")
+    func tokenResponseIsRedacted() throws {
+        let raw = #"{"access_token":"secret-access-1234567890","expires_in":3600,"token_type":"Bearer","scope":"all","refresh_token":"secret-refresh-0987654321"}"#
+
+        let logged = NetworkLogger.redactBody(raw: raw, contentType: "application/json")
+
+        #expect(!logged.contains("secret-access"))
+        #expect(!logged.contains("secret-refresh"))
+        #expect(logged.contains("Bearer"))
+    }
+
+    @Test("A token response that is not valid JSON never logs the tokens", arguments: [
+        #"{"access_token":"secret-access-1234567890","expires_in":3600,"token_type":"Bearer","scope":"all","refresh_token":"secret-refresh-09876"#,
+        #"{"access_token":"secret-access-1234567890","refresh_token":"secret-refresh-0987654321"} trailing"#,
+        #"access_token=secret-access-1234567890&refresh_token=secret-refresh-0987654321"#
+    ])
+    func unreadableTokenResponseIsNotLogged(_ raw: String) throws {
+        let logged = NetworkLogger.redactBody(raw: raw, contentType: "application/json")
+
+        #expect(!logged.contains("secret-access"), "\(logged)")
+        #expect(!logged.contains("secret-refresh"), "\(logged)")
+    }
+
+    @Test("A JSON body that cannot be read is logged as its size only")
+    func unreadableJsonBodyIsLoggedAsItsSize() throws {
+        let raw = "<html><head><title>502 Bad Gateway</title></head><body>nginx</body></html>"
+
+        let logged = NetworkLogger.redactBody(raw: raw, contentType: "application/json")
+
+        #expect(logged == "***REDACTED*** (not valid JSON, \(raw.utf8.count) bytes)")
+    }
+
     @Test("A profile response logs names and phone numbers redacted")
     func profileIsRedacted() throws {
         let raw = #"{"first_name":"Ada","last_name":"Lovelace","email":"ada@example.com","mobile_number":"+27821234567","preferred_currency":"ZAR"}"#

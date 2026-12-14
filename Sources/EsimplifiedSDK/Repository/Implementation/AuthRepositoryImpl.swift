@@ -146,6 +146,7 @@ final class AuthRepositoryImpl: AuthRepositoryType {
                 userEmail: response.customerEmail
             )
         } catch {
+            client.scope.sessionEnded()
             throw SdkError.wrapping(error)
         }
         client.scope.sessionStarted(customer: response.customerKey, accessToken: response.accessToken, lifetime: lifetime)

@@ -229,6 +229,29 @@ extension NetworkSuite {
         }
     }
 
+    @Test("Every eSIM update the server accepts succeeds whatever the 2xx body holds, or with no body at all")
+    func everyUpdateSucceedsWhateverTheBody() async {
+        let answers: [(status: Int, body: String?)] = [
+            (204, nil), (200, nil), (200, "\"ok\""), (200, "[]"), (200, #"{"message":{"en":"saved"}}"#), (200, "OK"), (201, #"{"message":null}"#)
+        ]
+        for answer in answers {
+            for update in everyEsimUpdate {
+                MockURLProtocol.reset()
+                MockURLProtocol.handler = { request in
+                    guard let url = request.url else { throw URLError(.badURL) }
+                    let response = HTTPURLResponse(url: url, statusCode: answer.status, httpVersion: "HTTP/1.1", headerFields: nil)!
+                    return (response, answer.body.map { Data($0.utf8) })
+                }
+
+                do {
+                    try await update.call(makeEsimsRepo())
+                } catch {
+                    Issue.record("\(update.name) threw \(String(reflecting: error)) on HTTP \(answer.status) with body \(answer.body ?? "none")")
+                }
+            }
+        }
+    }
+
     @Test("Every eSIM update the server refuses throws apiError with the server's status and message")
     func everyUpdateThrowsWhenTheServerRefuses() async {
         for update in everyEsimUpdate {
@@ -309,5 +332,95 @@ extension NetworkSuite {
         #expect(withoutQr == nil)
         #expect(withQr == nil)
         #expect(other != nil)
+    }
+
+    private func serveAnEsimWhoseSlowReadsAnswerWhatWasSavedWhenTheyArrived(_ saved: LockedBox<String>) {
+        MockURLProtocol.handler = { request in
+            guard let url = request.url else { throw URLError(.badURL) }
+            let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: ["Content-Type": "application/json"])!
+            if request.httpMethod == "PUT" {
+                saved.value = "after"
+                return (response, Data(#"{"message":"eSIM updated successfully"}"#.utf8))
+            }
+            let answered = saved.value
+            if answered == "before" {
+                Thread.sleep(forTimeInterval: 0.4)
+            }
+            let esim = #"{"iccid":"123","esim_name":"\#(answered)"}"#
+            let isList = !url.path.contains("/details")
+            return (response, Data((isList ? #"{"count":1,"results":[\#(esim)]}"# : esim).utf8))
+        }
+    }
+
+    @Test("Every eSIM update: a list read that was on its way during the update is not served from the cache afterwards")
+    func listReadOnItsWayDuringAnUpdateIsNotCached() async throws {
+        for update in everyEsimUpdate {
+            MockURLProtocol.reset()
+            serveAnEsimWhoseSlowReadsAnswerWhatWasSavedWhenTheyArrived(LockedBox("before"))
+            let repo = makeEsimsRepo()
+
+            let readOnItsWay = Task { try await repo.fetchEsims(archivedEsims: false) }
+            try await Task.sleep(nanoseconds: 150_000_000)
+            try await update.call(repo)
+            _ = try await readOnItsWay.value
+            let afterwards = try await repo.fetchEsims(archivedEsims: false)
+
+            #expect(afterwards.first?.esimName == "after", "\(update.name): the list after the update holds \(afterwards.first?.esimName ?? "nothing")")
+        }
+    }
+
+    @Test("An eSIM update: a details read that was on its way during the update is not served from the cache afterwards")
+    func detailsReadOnItsWayDuringAnUpdateIsNotCached() async throws {
+        MockURLProtocol.reset()
+        serveAnEsimWhoseSlowReadsAnswerWhatWasSavedWhenTheyArrived(LockedBox("before"))
+        let repo = makeEsimsRepo()
+
+        let readOnItsWay = Task { try await repo.fetchEsimDetails(iccid: "123") }
+        try await Task.sleep(nanoseconds: 150_000_000)
+        try await repo.updateEsimName(customName: "after", iccid: "123")
+        _ = try await readOnItsWay.value
+        let afterwards = try await repo.fetchEsimDetails(iccid: "123")
+
+        #expect(afterwards.esimName == "after")
+    }
+
+    @Test("Every eSIM update drops what was cached while the update was being sent, also when it times out", arguments: [false, true])
+    func updateDropsWhatWasCachedWhileItWasSent(timesOut: Bool) async throws {
+        for update in everyEsimUpdate {
+            MockURLProtocol.reset()
+            let config = SdkConfig(environment: .staging, clientName: "acme", clientId: "id", clientSecret: "secret")
+            let session = RecordingSessionProvider(
+                initial: .authenticated(accessToken: "a", refreshToken: "r", expiresAt: Date().addingTimeInterval(3600))
+            )
+            let cache = SdkCache()
+            let repo = EsimsRepositoryImpl(client: HTTPClient(config: config, sessionProvider: session, session: MockSession.make()), cache: cache)
+            MockURLProtocol.handler = { request in
+                guard let url = request.url else { throw URLError(.badURL) }
+                let cached = DispatchSemaphore(value: 0)
+                Task {
+                    await cache.set("esims_false_legacyany_primaryany_qrfalse", value: [Esim(iccid: "123")], ttl: 600)
+                    await cache.set("esim_details_123_qrfalse", value: Esim(iccid: "123"), ttl: 600)
+                    cached.signal()
+                }
+                cached.wait()
+                if timesOut {
+                    throw URLError(.timedOut)
+                }
+                let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: ["Content-Type": "application/json"])!
+                return (response, Data(#"{"message":"eSIM updated successfully"}"#.utf8))
+            }
+
+            do {
+                try await update.call(repo)
+                #expect(!timesOut, "\(update.name) did not throw")
+            } catch {
+                #expect(timesOut, "\(update.name) threw \(error)")
+            }
+
+            let list: [Esim]? = await cache.get("esims_false_legacyany_primaryany_qrfalse")
+            let details: Esim? = await cache.get("esim_details_123_qrfalse")
+            #expect(list == nil, "\(update.name)")
+            #expect(details == nil, "\(update.name)")
+        }
     }
 }
