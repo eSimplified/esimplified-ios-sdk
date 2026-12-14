@@ -734,7 +734,7 @@ extension NetworkSuite {
     func lateHookFailureDoesNotEndANewSession() async throws {
         MockURLProtocol.reset()
         MockURLProtocol.handler = MockSession.emptyResponse(statusCode: 401)
-        let hook = ScriptedTokenRefresher(.failure(URLError(.cannotConnectToHost)), delay: 0.3)
+        let hook = ScriptedTokenRefresher(.failure(PartnerRefusedTheSession()), delay: 0.3)
         let session = SignOutOnFailureSessionProvider(initial: signedInAs("anna"))
         let client = HTTPClient(config: safetyConfig(), sessionProvider: session, tokenRefresher: hook, session: MockSession.make())
 
@@ -823,7 +823,7 @@ extension NetworkSuite {
     func late401AfterAFailedHookIsQuiet() async throws {
         MockURLProtocol.reset()
         MockURLProtocol.handler = MockSession.emptyResponse(statusCode: 401)
-        let hook = ScriptedTokenRefresher(.failure(URLError(.cannotConnectToHost)))
+        let hook = ScriptedTokenRefresher(.failure(PartnerRefusedTheSession()))
         let session = RecordingSessionProvider(initial: signedInAs("anna"))
         let client = HTTPClient(config: safetyConfig(), sessionProvider: session, tokenRefresher: hook, session: MockSession.make())
 
@@ -876,7 +876,7 @@ extension NetworkSuite {
             guard let url = request.url else { throw URLError(.badURL) }
             return rejecting.value ? json(url, 401, "{}") : json(url, 200, #"{"count":42}"#)
         }
-        let hook = ScriptedTokenRefresher(.failure(URLError(.cannotConnectToHost)))
+        let hook = ScriptedTokenRefresher(.failure(PartnerRefusedTheSession()))
         let session = SignOutOnFailureSessionProvider(initial: signedInAs("anna"))
         let client = HTTPClient(config: safetyConfig(), sessionProvider: session, tokenRefresher: hook, session: MockSession.make())
 

@@ -38,6 +38,30 @@ final class ScriptedTokenRefresher: TokenRefresher, @unchecked Sendable {
     }
 }
 
+final class OfflineOnceTokenRefresher: TokenRefresher, @unchecked Sendable {
+
+    private let lock = NSLock()
+    private var callCount = 0
+
+    var calls: Int {
+        lock.lock(); defer { lock.unlock() }
+        return callCount
+    }
+
+    func refreshTokens() async throws -> RefreshedTokens {
+        lock.lock()
+        callCount += 1
+        let first = callCount == 1
+        lock.unlock()
+        if first {
+            throw URLError(.notConnectedToInternet)
+        }
+        return RefreshedTokens(accessToken: "hook-access", refreshToken: "hook-refresh", expiresInSeconds: 3600)
+    }
+}
+
+struct PartnerRefusedTheSession: Error {}
+
 final class SignOutOnFailureSessionProvider: SessionProvider, @unchecked Sendable {
 
     private let lock = NSLock()
@@ -208,7 +232,7 @@ extension NetworkSuite {
         MockURLProtocol.reset()
         let tokenCalls = LockedBox(0)
         serveAcceptingOnly("Bearer never", seen: LockedBox([]), tokenCalls: tokenCalls)
-        let hook = ScriptedTokenRefresher(.failure(URLError(.cannotConnectToHost)))
+        let hook = ScriptedTokenRefresher(.failure(PartnerRefusedTheSession()))
         let session = RecordingSessionProvider(initial: signedIn(expiresIn: 3600))
         let client = HTTPClient(config: hookConfig(), sessionProvider: session, tokenRefresher: hook, session: MockSession.make())
 
@@ -233,7 +257,7 @@ extension NetworkSuite {
         MockURLProtocol.reset()
         let seen = LockedBox<[String]>([])
         serveAcceptingOnly("Bearer never", seen: seen, tokenCalls: LockedBox(0))
-        let hook = ScriptedTokenRefresher(.failure(URLError(.cannotConnectToHost)))
+        let hook = ScriptedTokenRefresher(.failure(PartnerRefusedTheSession()))
         let session = RecordingSessionProvider(initial: signedIn(expiresIn: 60))
         let client = HTTPClient(config: hookConfig(), sessionProvider: session, tokenRefresher: hook, session: MockSession.make())
 
@@ -243,6 +267,85 @@ extension NetworkSuite {
         #expect(hook.calls == 1)
         #expect(session.authenticationFailedCalls == 1)
         #expect(seen.value.isEmpty)
+    }
+
+    @Test("Token hook: a hook that is offline keeps the session and the next request calls it again")
+    func offlineHookKeepsTheSession() async throws {
+        MockURLProtocol.reset()
+        serveAcceptingOnly("Bearer hook-access", seen: LockedBox([]), tokenCalls: LockedBox(0))
+        let hook = OfflineOnceTokenRefresher()
+        let session = RecordingSessionProvider(initial: signedIn(expiresIn: 3600))
+        let client = HTTPClient(config: hookConfig(), sessionProvider: session, tokenRefresher: hook, session: MockSession.make())
+
+        do {
+            let _: HookPayload = try await client.fetch(endpoint: .countries)
+            Issue.record("Expected throw")
+        } catch {
+            guard case .noInternetConnection? = error as? SdkError else {
+                Issue.record("expected noInternetConnection, got \(error)")
+                return
+            }
+        }
+        #expect(session.authenticationFailedCalls == 0)
+        #expect(session.getAccessToken() == "old-access")
+        #expect(session.getRefreshToken() == "old-refresh")
+
+        let payload: HookPayload = try await client.fetch(endpoint: .countries)
+        #expect(payload.count == 42)
+        #expect(hook.calls == 2)
+        #expect(session.getAccessToken() == "hook-access")
+    }
+
+    @Test("Token hook: a hook whose server fails keeps the session", arguments: [
+        URLError(.timedOut) as Error,
+        URLError(.cannotConnectToHost),
+        SdkError.apiError(statusCode: 503, message: "Service Unavailable"),
+        SdkError.noInternetConnection,
+    ])
+    func failingServerKeepsTheSession(failure: Error) async throws {
+        MockURLProtocol.reset()
+        serveAcceptingOnly("Bearer never", seen: LockedBox([]), tokenCalls: LockedBox(0))
+        let hook = ScriptedTokenRefresher(.failure(failure))
+        let session = RecordingSessionProvider(initial: signedIn(expiresIn: 3600))
+        let client = HTTPClient(config: hookConfig(), sessionProvider: session, tokenRefresher: hook, session: MockSession.make())
+
+        do {
+            let _: HookPayload = try await client.fetch(endpoint: .countries)
+            Issue.record("Expected throw")
+        } catch {
+            if case .authenticationRequired? = error as? SdkError {
+                Issue.record("\(failure) signed the customer out")
+            }
+            #expect(error is SdkError)
+        }
+        #expect(session.authenticationFailedCalls == 0)
+        #expect(session.getAccessToken() == "old-access")
+    }
+
+    @Test("Token hook: a hook whose server refuses the session ends it", arguments: [
+        SdkError.authenticationRequired as Error,
+        SdkError.apiError(statusCode: 400, message: "invalid_grant"),
+        SdkError.apiError(statusCode: 401, message: "Unauthorized"),
+        SdkError.apiError(statusCode: 403, message: "Forbidden"),
+        PartnerRefusedTheSession(),
+    ])
+    func refusingServerEndsTheSession(failure: Error) async throws {
+        MockURLProtocol.reset()
+        serveAcceptingOnly("Bearer never", seen: LockedBox([]), tokenCalls: LockedBox(0))
+        let hook = ScriptedTokenRefresher(.failure(failure))
+        let session = RecordingSessionProvider(initial: signedIn(expiresIn: 3600))
+        let client = HTTPClient(config: hookConfig(), sessionProvider: session, tokenRefresher: hook, session: MockSession.make())
+
+        do {
+            let _: HookPayload = try await client.fetch(endpoint: .countries)
+            Issue.record("Expected throw")
+        } catch {
+            guard case .authenticationRequired? = error as? SdkError else {
+                Issue.record("expected authenticationRequired, got \(error)")
+                return
+            }
+        }
+        #expect(session.authenticationFailedCalls == 1)
     }
 
     @Test("Token hook: an empty access token ends the session")
@@ -359,7 +462,7 @@ extension NetworkSuite {
     func concurrent401sShareOneFailingHookCall() async throws {
         MockURLProtocol.reset()
         serveAcceptingOnly("Bearer never", seen: LockedBox([]), tokenCalls: LockedBox(0))
-        let hook = ScriptedTokenRefresher(.failure(URLError(.cannotConnectToHost)), delay: 0.2)
+        let hook = ScriptedTokenRefresher(.failure(PartnerRefusedTheSession()), delay: 0.2)
         let session = SignOutOnFailureSessionProvider(initial: signedIn(expiresIn: 3600))
         let client = HTTPClient(config: hookConfig(), sessionProvider: session, tokenRefresher: hook, session: MockSession.make())
 
@@ -392,7 +495,7 @@ extension NetworkSuite {
     func failedHookIsNotRepeatedWhenTheSessionKeepsTokens() async throws {
         MockURLProtocol.reset()
         serveAcceptingOnly("Bearer never", seen: LockedBox([]), tokenCalls: LockedBox(0))
-        let hook = ScriptedTokenRefresher(.failure(URLError(.cannotConnectToHost)), delay: 0.2)
+        let hook = ScriptedTokenRefresher(.failure(PartnerRefusedTheSession()), delay: 0.2)
         let session = RecordingSessionProvider(initial: signedIn(expiresIn: 3600))
         let client = HTTPClient(config: hookConfig(), sessionProvider: session, tokenRefresher: hook, session: MockSession.make())
 

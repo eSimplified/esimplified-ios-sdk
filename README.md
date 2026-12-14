@@ -624,7 +624,8 @@ let sdk = EsimplifiedSdk.initialize(config: config, tokenRefresher: PartnerToken
 ```
 
 - The SDK saves the returned tokens through the session (`saveAuthState`, then `onTokenRefreshed`) and retries the request once.
-- If the hook throws or returns an empty access token, the SDK calls `onAuthenticationFailed()` and the request fails with `SdkError.authenticationRequired`.
+- A hook that cannot reach its server keeps the customer signed in, the same as the SDK's own refresh. If the hook throws a `URLError` (no connection, a timeout, a dropped connection), or an `SdkError` other than `authenticationRequired` and `apiError` with status 400, 401 or 403, the session is kept, `onAuthenticationFailed()` is not called, the request fails with that error (`SdkError.noInternetConnection` when the phone is offline), and the next request calls the hook again.
+- A hook whose server refuses the session ends it. If the hook throws `SdkError.authenticationRequired`, an `SdkError.apiError` with status 400, 401 or 403, or any other error, or returns an empty access token, the SDK calls `onAuthenticationFailed()` and the request fails with `SdkError.authenticationRequired`.
 - If several requests need a token at once, the hook runs once and they all wait for it.
 - The hook has 60 seconds, the same as a normal request. After that the request fails with `SdkError.unknown` wrapping `URLError(.timedOut)`, the session is kept, and the next request calls the hook again.
 - A request whose task is cancelled stops waiting and throws `CancellationError`. The hook carries on for the other requests.

@@ -488,6 +488,9 @@ actor HTTPClient {
         } catch is CancellationError {
             throw SdkError.unknown(SessionRefreshFailure.hookCancelled)
         } catch {
+            if let kept = Self.failureKeepingSession(error) {
+                throw kept
+            }
             throw endSession(tokens)
         }
 
@@ -501,6 +504,17 @@ actor HTTPClient {
             refreshToken: renewed.refreshToken,
             user: nil
         )
+    }
+
+    private static func failureKeepingSession(_ error: Error) -> SdkError? {
+        if let sdkError = error as? SdkError {
+            if case .authenticationRequired = sdkError { return nil }
+            return isRejectedRefresh(sdkError) ? nil : sdkError
+        }
+        if let urlError = error as? URLError {
+            return urlError.isOffline ? .noInternetConnection : .unknown(urlError)
+        }
+        return nil
     }
 
     private func endSession(_ tokens: SessionTokens) -> SdkError {
