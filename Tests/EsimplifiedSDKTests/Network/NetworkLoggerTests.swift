@@ -67,6 +67,18 @@ struct NetworkLoggerTests {
         #expect(logged == "***REDACTED*** (not valid JSON, \(raw.utf8.count) bytes)")
     }
 
+    @Test("A body that is a bare JSON value is logged without crashing", arguments: [
+        ("true", "true"),
+        ("42", "42"),
+        ("null", "null"),
+        (#""secret-access-1234567890""#, "***REDACTED*** (JSON text, 26 bytes)")
+    ])
+    func bareJsonValueIsLogged(_ raw: String, _ expected: String) throws {
+        let logged = NetworkLogger.redactBody(raw: raw, contentType: "application/json")
+
+        #expect(logged == expected)
+    }
+
     @Test("A profile response logs names and phone numbers redacted")
     func profileIsRedacted() throws {
         let raw = #"{"first_name":"Ada","last_name":"Lovelace","email":"ada@example.com","mobile_number":"+27821234567","preferred_currency":"ZAR"}"#
