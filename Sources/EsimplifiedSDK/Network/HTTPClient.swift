@@ -347,6 +347,14 @@ actor HTTPClient {
     }
 
     private func serializedRefresh(staleAccessToken: String?) async throws {
+        do {
+            try await refreshIfNeeded(staleAccessToken: staleAccessToken)
+        } catch where Self.isRejectedRefresh(error) {
+            throw SdkError.authenticationRequired
+        }
+    }
+
+    private func refreshIfNeeded(staleAccessToken: String?) async throws {
         if let inFlight = refreshTask {
             _ = try await Self.value(of: inFlight)
             return
@@ -439,12 +447,16 @@ actor HTTPClient {
                 requiresAuth: false
             )
         } catch let error as SdkError {
-            if case .apiError(let statusCode, _, _) = error,
-               statusCode == 400 || statusCode == 401 || statusCode == 403 {
-                throw endSession(tokens)
+            if Self.isRejectedRefresh(error) {
+                _ = endSession(tokens)
             }
             throw error
         }
+    }
+
+    private static func isRejectedRefresh(_ error: Error) -> Bool {
+        guard case .apiError(let statusCode, _, _)? = error as? SdkError else { return false }
+        return statusCode == 400 || statusCode == 401 || statusCode == 403
     }
 
     private func hookTokens(_ tokenRefresher: TokenRefresher, replacing tokens: SessionTokens) async throws -> SignInCustomerResponse {

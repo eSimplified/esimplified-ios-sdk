@@ -221,7 +221,7 @@ Test doubles that conform to a repository protocol must implement the new and ch
 
 **Not caught by the compiler.** None of this changes a signature.
 
-- `refreshSession()` uses the same single refresh as automatic renewal, and the token hook when one is set. When the refresh token is rejected (400, 401 or 403) it now calls `onAuthenticationFailed()` and throws `SdkError.authenticationRequired`, where 3.x threw the `networkError` and left the session alone. A network or server failure still keeps the session and throws that error.
+- `refreshSession()` uses the same single refresh as automatic renewal, and the token hook when one is set. When the refresh token is rejected (400, 401 or 403) it now calls `onAuthenticationFailed()` and still throws the backend's error (`apiError`, the 3.x `networkError`), where 3.x left the session alone. A failing token hook throws `SdkError.authenticationRequired`. A network or server failure still keeps the session and throws that error.
 - `onAuthenticationFailed()` is called only when there was a session, and once for that session. A signed-out request that gets a 401 throws `authenticationRequired` without calling it.
 - Requests waiting for one refresh share its outcome. If it fails they all fail with that error; they no longer each try again.
 - The SDK empties its cache on `logout()`, on `deleteAccount()`, when a refresh is rejected and when a sign-in returns a different customer. Calling `clearAllCaches()` after `logout()` still works and is no longer needed. `clearAllCaches()` now also clears the promos.

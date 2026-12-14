@@ -866,15 +866,35 @@ extension NetworkSuite {
         #expect(session.tokenRefreshedCalls.count == 1)
     }
 
-    @Test("refreshSession: a rejected refresh token ends the session with authenticationRequired")
+    @Test("refreshSession: a rejected refresh token ends the session and throws the backend's error")
     func refreshSessionRejectionEndsTheSession() async throws {
         MockURLProtocol.reset()
-        MockURLProtocol.handler = MockSession.jsonResponse(statusCode: 400, json: #"{"error":"invalid_grant"}"#)
+        MockURLProtocol.handler = MockSession.jsonResponse(statusCode: 400, json: #"{"error":"invalid_grant","error_description":"Invalid refresh token"}"#)
         let session = RecordingSessionProvider(initial: signedInAs("anna"))
         let sdk = safetySdk(session: session)
 
         do {
             _ = try await sdk.authRepository.refreshSession()
+            Issue.record("Expected throw")
+        } catch {
+            guard case .apiError(let statusCode, _, _)? = error as? SdkError else {
+                Issue.record("expected the backend's apiError, got \(error)")
+                return
+            }
+            #expect(statusCode == 400)
+        }
+        #expect(session.authenticationFailedCalls == 1)
+    }
+
+    @Test("A request whose automatic refresh is rejected still fails with authenticationRequired")
+    func automaticRefreshRejectionIsAuthenticationRequired() async throws {
+        MockURLProtocol.reset()
+        MockURLProtocol.handler = MockSession.jsonResponse(statusCode: 400, json: #"{"error":"invalid_grant"}"#)
+        let session = RecordingSessionProvider(initial: signedInAs("anna", expiresIn: -60))
+        let sdk = safetySdk(session: session)
+
+        do {
+            _ = try await sdk.esimsRepository.fetchEsims(archivedEsims: false)
             Issue.record("Expected throw")
         } catch {
             guard case .authenticationRequired? = error as? SdkError else {

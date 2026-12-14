@@ -344,7 +344,7 @@ Authentication, registration, password management, and profile operations.
 | `resetPassword` | `func resetPassword(email: String, token: String, newPassword: String) async throws -> ChangePasswordResponse` | Reset password using email token |
 | `verifyEmail` | `func verifyEmail(email: String?, token: String?, code: String?, orderUUID: String?) async throws -> VerifyEmailResponse` | Verify the email address with the token from the link or the 6-digit code from the email |
 | `deleteAccount` | `func deleteAccount() async throws -> DeleteAccountResponse` | Delete the authenticated user's account |
-| `refreshSession` | `func refreshSession() async throws -> SignInCustomerResponse` | Force a token refresh (e.g. for Face ID login, auth state validation). It uses the same single refresh as automatic renewal, so it calls the token hook when one is set. A rejected refresh calls `onAuthenticationFailed()` and throws `authenticationRequired` |
+| `refreshSession` | `func refreshSession() async throws -> SignInCustomerResponse` | Force a token refresh (e.g. for Face ID login, auth state validation). It uses the same single refresh as automatic renewal, so it calls the token hook when one is set. A rejected refresh (400, 401 or 403) calls `onAuthenticationFailed()` and throws the backend's `apiError`; a failing token hook throws `authenticationRequired` |
 | `logout` | `func logout() throws` | Clear the stored session and every cached read. Synchronous: call it with `try`, not `await` |
 
 ### CountriesRepository

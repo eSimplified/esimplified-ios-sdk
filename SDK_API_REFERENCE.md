@@ -487,7 +487,7 @@ Access: `sdk.authRepository`
 | `resetPassword` | `func resetPassword(email: String, token: String, newPassword: String) async throws -> ChangePasswordResponse` |
 | `verifyEmail` | `func verifyEmail(email: String?, token: String?, code: String?, orderUUID: String?) async throws -> VerifyEmailResponse` |
 
-`logout()` is synchronous and also empties the cache. `refreshSession()` uses the same single refresh as automatic renewal (the token hook when one is set); a rejected refresh calls `onAuthenticationFailed()` and throws `authenticationRequired`, while a network or server failure keeps the session and throws that error. `fetchOrder` asks again, up to five times, when the order is still pending or its reply cannot be read yet.
+`logout()` is synchronous and also empties the cache. `refreshSession()` uses the same single refresh as automatic renewal (the token hook when one is set); a rejected refresh (400, 401 or 403) calls `onAuthenticationFailed()` and throws the backend's `apiError`, so its message can be shown; a failing token hook throws `authenticationRequired`; a network or server failure keeps the session and throws that error. `fetchOrder` asks again, up to five times, when the order is still pending or its reply cannot be read yet.
 
 The confirmation email carries a link and a 6-digit code; pass `token` for the link or `code` for what the customer typed, and leave the other nil. A `400` with code `invalid_code` is a wrong code, `code_expired` means a fresh code has already been emailed.
 
