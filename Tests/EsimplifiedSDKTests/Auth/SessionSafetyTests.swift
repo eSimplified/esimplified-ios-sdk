@@ -1276,7 +1276,7 @@ extension NetworkSuite {
             transactionType: .buy, packageTypeId: 1, iccid: nil, autoTopUp: false, savePaymentDetail: false, loyaltyPointsAmount: nil
         )
 
-        let body = try #require(MockURLProtocol.capturedBodies.last ?? nil)
+        let body = try #require(MockURLProtocol.capturedBodies.last.flatMap { $0 })
         let sent = try JSONSerialization.jsonObject(with: body) as? [String: Any]
         #expect((sent?["customer"] as? [String: Any])?["email"] as? String == "anna@example.com")
         #expect(DefaultSessionProvider(storage: storage).getUserEmail() == "anna@example.com")
@@ -1292,7 +1292,7 @@ extension NetworkSuite {
             transactionType: .buy, packageTypeId: 1, iccid: nil, autoTopUp: false, savePaymentDetail: false, loyaltyPointsAmount: nil
         )
 
-        let body = try #require(MockURLProtocol.capturedBodies.last ?? nil)
+        let body = try #require(MockURLProtocol.capturedBodies.last.flatMap { $0 })
         let sent = try JSONSerialization.jsonObject(with: body) as? [String: Any]
         #expect((sent?["customer"] as? [String: Any])?["email"] as? String == "")
     }

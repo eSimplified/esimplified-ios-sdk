@@ -207,7 +207,7 @@ extension NetworkSuite {
             try await update.call(makeEsimsRepo())
 
             let request = try #require(MockURLProtocol.capturedRequests.first, "\(update.name) sent nothing")
-            let body = try #require(MockURLProtocol.capturedBodies.first ?? nil)
+            let body = try #require(MockURLProtocol.capturedBodies.first.flatMap { $0 })
             let sent = try JSONSerialization.jsonObject(with: body) as? [String: AnyHashable]
             #expect(request.httpMethod == "PUT", "\(update.name)")
             #expect(request.url?.path.hasSuffix("/customer/esims/123") == true, "\(update.name)")
