@@ -1,0 +1,20 @@
+<section id="install" data-transition="fade">
+<p class="eyebrow">SET-UP · 1 OF 2</p>
+<h2>Install the SDK in four clicks</h2>
+<div class="row">
+<div class="col">
+<div class="note"><p class="num">1</p><p class="ntxt">In Xcode, choose <b>File → Add Package Dependencies</b>.</p></div>
+<div class="note"><p class="num">2</p><p class="ntxt">Paste the package address shown on the right.</p></div>
+<div class="note"><p class="num">3</p><p class="ntxt">Set the rule to <b>Up to Next Major Version</b>, from <b>4.0.0</b>.</p></div>
+<div class="note"><p class="num">4</p><p class="ntxt">Add <b>EsimplifiedSDK</b> to your app target.</p></div>
+<p class="tip">With that rule you receive fixes and new features automatically. Only a new major version needs a code change.</p>
+</div>
+<div class="col">
+<p class="code"><span class="cm">// The package address</span><br>https://github.com/eSimplified/<br>&#160;&#160;esimplified-ios-sdk.git</p>
+<p class="code"><span class="cm">// Or, in Package.swift</span><br>dependencies: [<br>&#160;&#160;.package(<br>&#160;&#160;&#160;&#160;url: <span class="hl">"https://github.com/eSimplified/</span><br><span class="hl">&#160;&#160;&#160;&#160;&#160;&#160;esimplified-ios-sdk.git"</span>,<br>&#160;&#160;&#160;&#160;from: <span class="hl">"4.0.0"</span>)<br>]</p>
+</div>
+</div>
+<p class="foot">eSimplified iOS SDK · Integration guide</p>
+<img class="logo" src="images/logo.png" alt="eSimplified">
+<aside>The SDK is a Swift package, so there is nothing to download by hand. The address is written on two lines here only to fit the slide; paste it as one line. The current release is 4.0.0. Upgrading from 3.x? MIGRATION.md in the package lists every change. Release notes for every version are on the package’s Releases page on GitHub.</aside>
+</section>

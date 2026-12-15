@@ -1,0 +1,18 @@
+<section id="signin" data-transition="fade">
+<p class="eyebrow">STORE · STEP 3</p>
+<h2>Sign the customer in</h2>
+<div class="row">
+<div class="col wide">
+<p class="code"><span class="cm">// A new customer</span><br>_ = try await sdk.authRepository<br>&#160;&#160;.register(request: request)&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="mk">// 1</span><br><br><span class="cm">// A returning customer</span><br>_ = try await sdk.authRepository.login(<br>&#160;&#160;email: email,<br>&#160;&#160;password: password)&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="mk">// 2</span><br><br><span class="cm">// Signing out</span><br>try sdk.authRepository.logout()&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="mk">// 3</span></p>
+</div>
+<div class="col">
+<div class="note"><p class="num">1</p><p class="ntxt">The request holds name, email, mobile number and password. The customer then confirms their email with a code.</p></div>
+<div class="note"><p class="num">2</p><p class="ntxt">After this the SDK remembers the customer and renews their session by itself. You write no token code.</p></div>
+<div class="note"><p class="num">3</p><p class="ntxt">The SDK clears its saved data too, so the next person on the phone sees nothing from this account.</p></div>
+<p class="tip">Sign in with Apple or Google is supported through <b>loginWithProvider</b>.</p>
+</div>
+</div>
+<p class="foot">eSimplified iOS SDK · Integration guide</p>
+<img class="logo" src="images/logo.png" alt="eSimplified">
+<aside>A customer must be signed in to buy. The SDK stores the session in the iOS Keychain and refreshes it automatically; if the platform refuses a refresh, the call throws authenticationRequired and you show the sign-in screen again. A refresh that fails because the phone is offline keeps the customer signed in. Email confirmation uses verifyEmail with the six-digit code from the email. Password reset is forgotPassword followed by resetPassword.</aside>
+</section>

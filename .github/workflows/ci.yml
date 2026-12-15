@@ -95,3 +95,34 @@ jobs:
 
       - name: Run tests
         run: swift test
+
+  docs:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_16.app
+
+      - name: The public API list matches the code
+        run: python3 scripts/public-api.py
+
+      - name: README, reference and integration guide match the SDK
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ -n "$BASE_REF" ]; then
+            python3 scripts/check-docs.py --base "origin/$BASE_REF"
+          else
+            python3 scripts/check-docs.py
+          fi
+
+      - name: The integration guide builds
+        run: python3 scripts/build-integration-guide.py "$RUNNER_TEMP/eSimplified-iOS-SDK-integration-guide.pdf"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: integration-guide
+          path: ${{ runner.temp }}/eSimplified-iOS-SDK-integration-guide.pdf

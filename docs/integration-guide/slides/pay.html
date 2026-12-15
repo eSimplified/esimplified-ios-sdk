@@ -1,0 +1,18 @@
+<section id="pay" data-transition="fade">
+<p class="eyebrow">STORE · STEP 4</p>
+<h2>Take the payment</h2>
+<div class="row">
+<div class="col wide">
+<p class="code">let payment = try await sdk.paymentsRepository<br>&#160;&#160;.fetchPayment(<br>&#160;&#160;&#160;&#160;transactionType: .buy,&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="mk">// 1</span><br>&#160;&#160;&#160;&#160;packageTypeId: plan.packageTypeID,<br>&#160;&#160;&#160;&#160;iccid: nil,<br>&#160;&#160;&#160;&#160;autoTopUp: false,<br>&#160;&#160;&#160;&#160;savePaymentDetail: true,<br>&#160;&#160;&#160;&#160;loyaltyPointsAmount: nil)<br><br><span class="cm">// Hand these to the Stripe iOS SDK</span>&#160;&#160;&#160;&#160;&#160;&#160;<span class="mk">// 2</span><br><span class="cm">// payment.publishableKey, payment.uri,</span><br><span class="cm">// payment.ephemeralKey, payment.customerRef</span></p>
+</div>
+<div class="col">
+<div class="note"><p class="num">1</p><p class="ntxt">The SDK asks the platform to create the payment for the chosen plan.</p></div>
+<div class="note"><p class="num">2</p><p class="ntxt">Your app shows Stripe’s payment sheet with these four values. <b>payment.uri</b> is the Stripe client secret.</p></div>
+<p class="callout">If <b>payment.zeroCharge</b> is set, nothing is owed. Skip Stripe and go straight to step 5.</p>
+<p class="tip">Card details never pass through the SDK or your servers.</p>
+</div>
+</div>
+<p class="foot">eSimplified iOS SDK · Integration guide</p>
+<img class="logo" src="images/logo.png" alt="eSimplified">
+<aside>This is the first handoff. The SDK creates the payment and returns what Stripe needs; your app adds the Stripe iOS SDK and presents its payment sheet. Keep payment.orderID: the next step uses it. If you prefer a hosted checkout page instead of Stripe, startSmartPayPayment returns a web address to open in a secure browser window, and awaitSettlement tells you how it ended.</aside>
+</section>

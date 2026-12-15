@@ -1,0 +1,17 @@
+<section id="ref1" data-transition="fade">
+<p class="eyebrow">REFERENCE · 1 OF 3</p>
+<h2>Every repository: account, catalogue and payments</h2>
+<p class="sub">Each one is a property of the SDK, for example sdk.authRepository.</p>
+<table class="ref">
+<tr><th style="width:24%">Repository</th><th style="width:26%">What it is for</th><th>Main calls</th></tr>
+<tr><td>authRepository</td><td>Sign-up, sign-in and passwords</td><td>register, login, loginWithProvider, logout, verifyEmail, forgotPassword, resetPassword, changePassword, deleteAccount</td></tr>
+<tr><td>userRepository</td><td>The customer’s profile and preferences</td><td>fetchProfile, updateProfile, updatePreferences, fetchUserLocation</td></tr>
+<tr><td>phoneVerificationRepository</td><td>Confirming a phone number by code</td><td>sendCode, verifyCode</td></tr>
+<tr><td>countriesRepository</td><td>Destinations to browse and search</td><td>fetchAllCountries, fetchPopularCountries, searchCountries</td></tr>
+<tr><td>packagesRepository</td><td>Plans, top-up plans and stock</td><td>fetchPackagesForCountry, fetchPackagesForTopUpEsim, fetchCheckStockForPackage</td></tr>
+<tr><td>paymentsRepository</td><td>Payments and saved cards</td><td>fetchPayment, startSmartPayPayment, fetchPaymentMethods, payWithStoredPaymentMethod, deletePaymentMethod</td></tr>
+</table>
+<p class="foot">eSimplified iOS SDK · Integration guide</p>
+<img class="logo" src="images/logo.png" alt="eSimplified">
+<aside>These three slides list all eighteen repositories so a team can see what else the SDK offers beyond the store. The calls shown are the main ones, not every one. Calls that read a list also come in a version ending in Result, which returns the reason when something fails. SDK_API_REFERENCE.md in the package has every call with its exact inputs and outputs.</aside>
+</section>

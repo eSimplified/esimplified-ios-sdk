@@ -1,0 +1,18 @@
+<section id="browse" data-transition="fade">
+<p class="eyebrow">STORE · STEPS 1 AND 2</p>
+<h2>Show destinations and plans</h2>
+<div class="row">
+<div class="col wide">
+<p class="code"><span class="cm">// Step 1: every destination you sell</span><br>let countries = try await sdk.countriesRepository<br>&#160;&#160;.fetchAllCountries()&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="mk">// 1</span><br><br><span class="cm">// Step 2: plans for the one they picked</span><br>let response = try await sdk.packagesRepository<br>&#160;&#160;.fetchPackagesForCountry(<br>&#160;&#160;&#160;&#160;countryCode: <span class="hl">"ZA"</span>,&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="mk">// 2</span><br>&#160;&#160;&#160;&#160;countryNameSlug: <span class="hl">"south-africa"</span>)<br><br>let plans = response.packages&#160;&#160;&#160;&#160;&#160;<span class="mk">// 3</span></p>
+</div>
+<div class="col">
+<div class="note"><p class="num">1</p><p class="ntxt">No sign-in needed, so anyone can browse. Results are kept for an hour, so the list opens instantly next time, even offline.</p></div>
+<div class="note"><p class="num">2</p><p class="ntxt">Both values come from the country the customer tapped.</p></div>
+<div class="note"><p class="num">3</p><p class="ntxt">Each plan carries its data, days and price, ready to show.</p></div>
+<p class="tip">Also there: <b>fetchPopularCountries()</b> for a home screen and <b>searchCountries(searchTerm:)</b> for a search box.</p>
+</div>
+</div>
+<p class="foot">eSimplified iOS SDK · Integration guide</p>
+<img class="logo" src="images/logo.png" alt="eSimplified">
+<aside>These two calls are the whole catalogue. Build a destination list from the first and a plan list from the second. Prices come back in the customer’s currency exactly as the platform sends them, so show them as they are. A plan’s packageTypeID is what you pass to the payment step later.</aside>
+</section>

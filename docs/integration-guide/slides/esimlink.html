@@ -1,0 +1,19 @@
+<section id="esimlink" data-transition="fade">
+<p class="eyebrow">STORE · STEP 6 · WITHOUT THE ENTITLEMENT</p>
+<h2>No entitlement? Use Apple’s install link</h2>
+<div class="row">
+<div class="col wide">
+<p class="code"><span class="cm">// iOS 17.4 and newer. No entitlement needed</span><br>guard let address = order.smDpAddress,<br>&#160;&#160;&#160;&#160;&#160;&#160;let code = order.activationCode else { return }<br><br>let cardData = <span class="hl">"LPA:1$\(address)$\(code)"</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="mk">// 1</span><br>let link = <span class="hl">"https://esimsetup.apple.com/"</span><br>&#160;&#160;+ <span class="hl">"esim_qrcode_provisioning?carddata=\(cardData)"</span> <span class="mk">// 2</span><br><br>if let url = URL(string: link) {<br>&#160;&#160;await UIApplication.shared.open(url)&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="mk">// 3</span><br>}</p>
+<p class="tip">Have the entitlement? Use the previous slide instead: the install stays inside your app and reports how it ended.</p>
+</div>
+<div class="col">
+<div class="note"><p class="num">1</p><p class="ntxt">The same text a printed eSIM QR code holds: LPA:1, the address and the code, joined by dollar signs.</p></div>
+<div class="note"><p class="num">2</p><p class="ntxt">Apple’s own link. Any app can open it, with nothing to request from Apple.</p></div>
+<div class="note"><p class="num">3</p><p class="ntxt">The phone leaves your app and opens its eSIM install screen.</p></div>
+<p class="callout">Your app is not told whether the install finished. Keep the QR code on screen as well.</p>
+</div>
+</div>
+<p class="foot">eSimplified iOS SDK · Integration guide</p>
+<img class="logo" src="images/logo.png" alt="eSimplified">
+<aside>This is the route for an app that does not have Apple’s eSIM entitlement yet, or never asks for one. Apple added the link in iOS 17.4, so on iOS 16 to 17.3 show the QR code and the two values as text instead. Because the install happens in the phone’s own screens, your app gets no result back: when the customer returns, read their eSIMs again to see whether the new one is there. Many apps ship with the link first and move to the entitlement once Apple grants it.</aside>
+</section>
