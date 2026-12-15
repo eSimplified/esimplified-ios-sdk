@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DUMP = ROOT / "api" / "EsimplifiedSDK.api"
+MARKER_PROTOCOLS = {"BitwiseCopyable", "Copyable", "Escapable", "SendableMetatype"}
 
 
 def normalized(declaration):
@@ -13,7 +14,7 @@ def normalized(declaration):
     text = re.sub(r"\b(?:any|borrowing|consuming)\s+", "", text)
     text = text.replace("@Sendable ", "")
     text = re.sub(r"\((\w+)\)\?", r"\1?", text)
-    text = re.sub(r"\b(?:\w+(?:<[^<>]*>)?\.)+(?=[A-Z])", "", text)
+    text = re.sub(r"\b(?:\w+(?:<[^<>]*>)?\.)+(?=[A-Z])(?!(?:Type|Protocol)\b)", "", text)
     return text
 
 
@@ -25,12 +26,29 @@ def current():
     folder = re.search(r"Files written to (.+)", result.stdout + result.stderr).group(1).strip()
     lines = set()
     for path in Path(folder).glob("EsimplifiedSDK*.symbols.json"):
-        for symbol in json.loads(path.read_text())["symbols"]:
+        graph = json.loads(path.read_text())
+        defaults = {r["source"] for r in graph["relationships"] if r["kind"] == "defaultImplementationOf"}
+        names = {}
+        for symbol in graph["symbols"]:
             if "::SYNTHESIZED::" in symbol["identifier"]["precise"] or symbol["kind"]["identifier"] == "swift.extension":
                 continue
             where = ".".join(symbol["pathComponents"])
+            names[symbol["identifier"]["precise"]] = where
+            if symbol["identifier"]["precise"] in defaults:
+                where += " (default implementation)"
             declaration = "".join(part["spelling"] for part in symbol.get("declarationFragments", []))
             lines.add(f"{where}: {normalized(declaration)}")
+        for relationship in graph["relationships"]:
+            if relationship["kind"] != "conformsTo" or relationship["source"] not in names:
+                continue
+            target = names.get(relationship["target"]) or relationship.get("targetFallback", relationship["target"]).split(".")[-1]
+            if target in MARKER_PROTOCOLS:
+                continue
+            constraints = ", ".join(
+                f'{c["lhs"]} {":" if c["kind"] == "conformance" else "=="} {c["rhs"]}'
+                for c in relationship.get("swiftConstraints", [])
+            )
+            lines.add(f'{names[relationship["source"]]}: conforms to {target}' + (f" where {constraints}" if constraints else ""))
     return "\n".join(sorted(lines)) + "\n"
 
 
