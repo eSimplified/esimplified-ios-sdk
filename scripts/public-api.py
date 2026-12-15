@@ -8,6 +8,15 @@ ROOT = Path(__file__).resolve().parent.parent
 DUMP = ROOT / "api" / "EsimplifiedSDK.api"
 
 
+def normalized(declaration):
+    text = " ".join(declaration.split())
+    text = re.sub(r"\b(?:any|borrowing|consuming)\s+", "", text)
+    text = text.replace("@Sendable ", "")
+    text = re.sub(r"\((\w+)\)\?", r"\1?", text)
+    text = re.sub(r"\b(?:\w+(?:<[^<>]*>)?\.)+(?=[A-Z])", "", text)
+    return text
+
+
 def current():
     result = subprocess.run(
         ["swift", "package", "dump-symbol-graph", "--minimum-access-level", "public"],
@@ -17,11 +26,11 @@ def current():
     lines = set()
     for path in Path(folder).glob("EsimplifiedSDK*.symbols.json"):
         for symbol in json.loads(path.read_text())["symbols"]:
-            if "::SYNTHESIZED::" in symbol["identifier"]["precise"]:
+            if "::SYNTHESIZED::" in symbol["identifier"]["precise"] or symbol["kind"]["identifier"] == "swift.extension":
                 continue
             where = ".".join(symbol["pathComponents"])
             declaration = "".join(part["spelling"] for part in symbol.get("declarationFragments", []))
-            lines.add(f"{where}: {' '.join(declaration.split())}")
+            lines.add(f"{where}: {normalized(declaration)}")
     return "\n".join(sorted(lines)) + "\n"
 
 

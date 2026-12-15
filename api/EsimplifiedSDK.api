@@ -21,10 +21,10 @@ ApiErrorResponse.code: let code: String?
 ApiErrorResponse.detail: let detail: String?
 ApiErrorResponse.error: let error: String?
 ApiErrorResponse.init(error:detail:message:code:): init(error: String? = nil, detail: String? = nil, message: String? = nil, code: String? = nil)
-ApiErrorResponse.init(from:): init(from decoder: any Decoder) throws
+ApiErrorResponse.init(from:): init(from decoder: Decoder) throws
 ApiErrorResponse.message: let message: String?
 ApiErrorResponse: struct ApiErrorResponse
-ApiInvalid.init(from:): init(from decoder: any Decoder) throws
+ApiInvalid.init(from:): init(from decoder: Decoder) throws
 ApiInvalid.init(message:): init(message: String? = nil)
 ApiInvalid.message: let message: String?
 ApiInvalid: struct ApiInvalid
@@ -50,7 +50,7 @@ AuthState.isExpired: var isExpired: Bool { get }
 AuthState.refreshToken: var refreshToken: String? { get }
 AuthState.unauthenticated: case unauthenticated
 AuthState: enum AuthState
-Author.init(from:): init(from decoder: any Decoder) throws
+Author.init(from:): init(from decoder: Decoder) throws
 Author.init(name:location:): init(name: String? = nil, location: String? = nil)
 Author.location: let location: String?
 Author.name: let name: String?
@@ -155,7 +155,7 @@ Currency.symbol: let symbol: String
 Currency: struct Currency
 CustomerEmail.email: let email: String
 CustomerEmail.init(email:): init(email: String)
-CustomerEmail.init(from:): init(from decoder: any Decoder) throws
+CustomerEmail.init(from:): init(from decoder: Decoder) throws
 CustomerEmail: struct CustomerEmail
 DefaultFalse.encode(to:): func encode(to encoder: Encoder) throws
 DefaultFalse.init(from:): init(from decoder: Decoder) throws
@@ -168,7 +168,7 @@ DeleteAccountResponse.init(from:): init(from decoder: Decoder) throws
 DeleteAccountResponse: struct DeleteAccountResponse
 DeletePaymentMethodResponse.detail: let detail: String?
 DeletePaymentMethodResponse.init(detail:): init(detail: String? = nil)
-DeletePaymentMethodResponse.init(from:): init(from decoder: any Decoder) throws
+DeletePaymentMethodResponse.init(from:): init(from decoder: Decoder) throws
 DeletePaymentMethodResponse: struct DeletePaymentMethodResponse
 DestinationFaqResponse.faqs: let faqs: [Faq]
 DestinationFaqResponse.init(from:): init(from decoder: Decoder) throws
@@ -317,7 +317,7 @@ ForgotPasswordResponse.customerID: var customerID: String?
 ForgotPasswordResponse.detail: var detail: String?
 ForgotPasswordResponse.email: var email: String?
 ForgotPasswordResponse.init(email:detail:customerID:): init(email: String? = nil, detail: String? = nil, customerID: String? = "")
-ForgotPasswordResponse.init(from:): init(from decoder: any Decoder) throws
+ForgotPasswordResponse.init(from:): init(from decoder: Decoder) throws
 ForgotPasswordResponse: struct ForgotPasswordResponse
 GiftCardPackage.country: let country: String?
 GiftCardPackage.data: let data: String?
@@ -327,18 +327,18 @@ GiftCardPackage.name: let name: String
 GiftCardPackage.packageTypeId: let packageTypeId: Int
 GiftCardPackage.validityDays: let validityDays: Int?
 GiftCardPackage: struct GiftCardPackage
-GiftCardPreviewRequest.init(from:): init(from decoder: any Decoder) throws
+GiftCardPreviewRequest.init(from:): init(from decoder: Decoder) throws
 GiftCardPreviewRequest.init(pin:): init(pin: String)
 GiftCardPreviewRequest.pin: let pin: String
 GiftCardPreviewRequest: struct GiftCardPreviewRequest
-GiftCardPreviewResponse.init(from:): init(from decoder: any Decoder) throws
+GiftCardPreviewResponse.init(from:): init(from decoder: Decoder) throws
 GiftCardPreviewResponse.init(package:): init(package: GiftCardPackage? = nil)
 GiftCardPreviewResponse.package: let package: GiftCardPackage?
 GiftCardPreviewResponse: struct GiftCardPreviewResponse
 GiftCardRedeemRequest.acquisitionSource: let acquisitionSource: String?
 GiftCardRedeemRequest.email: let email: String?
 GiftCardRedeemRequest.firstName: let firstName: String?
-GiftCardRedeemRequest.init(from:): init(from decoder: any Decoder) throws
+GiftCardRedeemRequest.init(from:): init(from decoder: Decoder) throws
 GiftCardRedeemRequest.init(pin:firstName:lastName:email:marketingOptIn:acquisitionSource:): init(pin: String, firstName: String? = nil, lastName: String? = nil, email: String? = nil, marketingOptIn: Bool? = nil, acquisitionSource: String? = "gift-card")
 GiftCardRedeemRequest.lastName: let lastName: String?
 GiftCardRedeemRequest.marketingOptIn: let marketingOptIn: Bool?
@@ -346,7 +346,7 @@ GiftCardRedeemRequest.pin: let pin: String
 GiftCardRedeemRequest: struct GiftCardRedeemRequest
 GiftCardRedeemResponse.awaitsEmailVerification: var awaitsEmailVerification: Bool { get }
 GiftCardRedeemResponse.email: let email: String?
-GiftCardRedeemResponse.init(from:): init(from decoder: any Decoder) throws
+GiftCardRedeemResponse.init(from:): init(from decoder: Decoder) throws
 GiftCardRedeemResponse.init(redeemed:success:message:email:orderUUID:package:redirectUrl:): init(redeemed: Bool? = nil, success: Bool? = nil, message: String? = nil, email: String? = nil, orderUUID: String? = nil, package: GiftCardPackage? = nil, redirectUrl: String? = nil)
 GiftCardRedeemResponse.isRedeemed: var isRedeemed: Bool { get }
 GiftCardRedeemResponse.message: let message: String?
@@ -356,8 +356,7 @@ GiftCardRedeemResponse.redeemed: let redeemed: Bool?
 GiftCardRedeemResponse.redirectUrl: let redirectUrl: String?
 GiftCardRedeemResponse.success: let success: Bool?
 GiftCardRedeemResponse: struct GiftCardRedeemResponse
-KeyedDecodingContainer.decode(_:forKey:): func decode(_ type: DefaultFalse.Type, forKey key: Key) throws -> DefaultFalse
-KeyedDecodingContainer: extension KeyedDecodingContainer
+KeyedDecodingContainer.decode(_:forKey:): func decode(_ type: Type, forKey key: Key) throws -> DefaultFalse
 KredsLoyaltyBalanceResponse.init(from:): init(from decoder: Decoder) throws
 KredsLoyaltyBalanceResponse.init(totalLoyaltyPoints:totalLoyaltyPointsDetail:): init(totalLoyaltyPoints: Int = 0, totalLoyaltyPointsDetail: LoyaltyPointsDetail? = nil)
 KredsLoyaltyBalanceResponse.totalLoyaltyPoints: let totalLoyaltyPoints: Int
@@ -365,13 +364,13 @@ KredsLoyaltyBalanceResponse.totalLoyaltyPointsDetail: let totalLoyaltyPointsDeta
 KredsLoyaltyBalanceResponse: struct KredsLoyaltyBalanceResponse
 KredsQuoteNotice.code: let code: String?
 KredsQuoteNotice.init(code:message:): init(code: String? = nil, message: String? = nil)
-KredsQuoteNotice.init(from:): init(from decoder: any Decoder) throws
+KredsQuoteNotice.init(from:): init(from decoder: Decoder) throws
 KredsQuoteNotice.message: let message: String?
 KredsQuoteNotice: struct KredsQuoteNotice
 KredsQuoteOrderCurrency.currency: let currency: Currency?
 KredsQuoteOrderCurrency.exchangeRateToUsd: let exchangeRateToUsd: String?
 KredsQuoteOrderCurrency.init(exchangeRateToUsd:subtotal:packageDiscount:promoDiscount:pointsApplied:total:currency:): init(exchangeRateToUsd: String? = nil, subtotal: String? = nil, packageDiscount: String? = nil, promoDiscount: String? = nil, pointsApplied: String? = nil, total: String? = nil, currency: Currency? = nil)
-KredsQuoteOrderCurrency.init(from:): init(from decoder: any Decoder) throws
+KredsQuoteOrderCurrency.init(from:): init(from decoder: Decoder) throws
 KredsQuoteOrderCurrency.packageDiscount: let packageDiscount: String?
 KredsQuoteOrderCurrency.pointsApplied: let pointsApplied: String?
 KredsQuoteOrderCurrency.promoDiscount: let promoDiscount: String?
@@ -382,16 +381,16 @@ KredsQuotePoints.appliedCents: let appliedCents: Int?
 KredsQuotePoints.appliedValue: let appliedValue: KredsQuoteValue?
 KredsQuotePoints.appliedValuePreferred: let appliedValuePreferred: KredsQuoteValue?
 KredsQuotePoints.appliedValueUsd: let appliedValueUsd: KredsQuoteValue?
-KredsQuotePoints.init(from:): init(from decoder: any Decoder) throws
+KredsQuotePoints.init(from:): init(from decoder: Decoder) throws
 KredsQuotePoints.init(requestedCents:appliedCents:appliedValue:appliedValueUsd:appliedValuePreferred:): init(requestedCents: Int? = nil, appliedCents: Int? = nil, appliedValue: KredsQuoteValue? = nil, appliedValueUsd: KredsQuoteValue? = nil, appliedValuePreferred: KredsQuoteValue? = nil)
 KredsQuotePoints.requestedCents: let requestedCents: Int?
 KredsQuotePoints: struct KredsQuotePoints
 KredsQuotePreferredPricing.currency: let currency: Currency?
-KredsQuotePreferredPricing.init(from:): init(from decoder: any Decoder) throws
+KredsQuotePreferredPricing.init(from:): init(from decoder: Decoder) throws
 KredsQuotePreferredPricing.init(total:currency:): init(total: String? = nil, currency: Currency? = nil)
 KredsQuotePreferredPricing.total: let total: String?
 KredsQuotePreferredPricing: struct KredsQuotePreferredPricing
-KredsQuotePricing.init(from:): init(from decoder: any Decoder) throws
+KredsQuotePricing.init(from:): init(from decoder: Decoder) throws
 KredsQuotePricing.init(orderCurrency:usd:preferredCurrency:): init(orderCurrency: KredsQuoteOrderCurrency? = nil, usd: KredsQuoteUsdPricing? = nil, preferredCurrency: KredsQuotePreferredPricing? = nil)
 KredsQuotePricing.orderCurrency: let orderCurrency: KredsQuoteOrderCurrency?
 KredsQuotePricing.preferredCurrency: let preferredCurrency: KredsQuotePreferredPricing?
@@ -402,7 +401,7 @@ KredsQuoteRequest.loyalty_points_amount: let loyalty_points_amount: Double
 KredsQuoteRequest.package_type_id: let package_type_id: Int
 KredsQuoteRequest: struct KredsQuoteRequest
 KredsQuoteResponse.currency: let currency: Currency?
-KredsQuoteResponse.init(from:): init(from decoder: any Decoder) throws
+KredsQuoteResponse.init(from:): init(from decoder: Decoder) throws
 KredsQuoteResponse.init(packageTypeID:currency:preferredCurrency:pricing:points:notices:): init(packageTypeID: Int? = nil, currency: Currency? = nil, preferredCurrency: Currency? = nil, pricing: KredsQuotePricing? = nil, points: KredsQuotePoints? = nil, notices: [KredsQuoteNotice]? = nil)
 KredsQuoteResponse.notices: let notices: [KredsQuoteNotice]?
 KredsQuoteResponse.packageTypeID: let packageTypeID: Int?
@@ -411,7 +410,7 @@ KredsQuoteResponse.preferredCurrency: let preferredCurrency: Currency?
 KredsQuoteResponse.pricing: let pricing: KredsQuotePricing?
 KredsQuoteResponse: struct KredsQuoteResponse
 KredsQuoteUsdPricing.currency: let currency: Currency?
-KredsQuoteUsdPricing.init(from:): init(from decoder: any Decoder) throws
+KredsQuoteUsdPricing.init(from:): init(from decoder: Decoder) throws
 KredsQuoteUsdPricing.init(subtotal:packageDiscount:promoDiscount:pointsApplied:total:currency:): init(subtotal: String? = nil, packageDiscount: String? = nil, promoDiscount: String? = nil, pointsApplied: String? = nil, total: String? = nil, currency: Currency? = nil)
 KredsQuoteUsdPricing.packageDiscount: let packageDiscount: String?
 KredsQuoteUsdPricing.pointsApplied: let pointsApplied: String?
@@ -422,7 +421,7 @@ KredsQuoteUsdPricing: struct KredsQuoteUsdPricing
 KredsQuoteValue.amount: let amount: String?
 KredsQuoteValue.currency: let currency: Currency?
 KredsQuoteValue.init(amount:currency:): init(amount: String? = nil, currency: Currency? = nil)
-KredsQuoteValue.init(from:): init(from decoder: any Decoder) throws
+KredsQuoteValue.init(from:): init(from decoder: Decoder) throws
 KredsQuoteValue: struct KredsQuoteValue
 Localization.currencies: let currencies: [SupportedCurrency]
 Localization.defaultCurrency: let defaultCurrency: String?
@@ -445,7 +444,7 @@ LocationDetails.city: var city: String?
 LocationDetails.country: var country: String?
 LocationDetails.countryCode: var countryCode: String?
 LocationDetails.init(country:countryCode:city:lat:lon:timezone:): init(country: String? = nil, countryCode: String? = nil, city: String? = nil, lat: Double? = nil, lon: Double? = nil, timezone: String? = nil)
-LocationDetails.init(from:): init(from decoder: any Decoder) throws
+LocationDetails.init(from:): init(from decoder: Decoder) throws
 LocationDetails.lat: var lat: Double?
 LocationDetails.lon: var lon: Double?
 LocationDetails.timezone: var timezone: String?
@@ -488,7 +487,7 @@ MarketingRepositoryType.invalidateCache(): func invalidateCache() async
 MarketingRepositoryType: protocol MarketingRepositoryType
 MokafaaElection.elected: let elected: Bool?
 MokafaaElection.init(elected:): init(elected: Bool? = nil)
-MokafaaElection.init(from:): init(from decoder: any Decoder) throws
+MokafaaElection.init(from:): init(from decoder: Decoder) throws
 MokafaaElection: struct MokafaaElection
 MokafaaEnrollment.init(from:): init(from decoder: Decoder) throws
 MokafaaEnrollment.init(state:sessionExpiresAt:): init(state: MokafaaEnrollmentState? = nil, sessionExpiresAt: String? = nil)
@@ -502,13 +501,13 @@ MokafaaEnrollmentState.init(rawValue:): init?(rawValue: String)
 MokafaaEnrollmentState.notElected: case notElected
 MokafaaEnrollmentState.pending: case pending
 MokafaaEnrollmentState: enum MokafaaEnrollmentState
-MokafaaOtpInitiateRequest.init(from:): init(from decoder: any Decoder) throws
+MokafaaOtpInitiateRequest.init(from:): init(from decoder: Decoder) throws
 MokafaaOtpInitiateRequest.init(purpose:): init(purpose: MokafaaOtpPurpose)
 MokafaaOtpInitiateRequest.platform: let platform: String
 MokafaaOtpInitiateRequest.purpose: let purpose: MokafaaOtpPurpose
 MokafaaOtpInitiateRequest: struct MokafaaOtpInitiateRequest
 MokafaaOtpInitiateResponse.expiresAt: let expiresAt: String?
-MokafaaOtpInitiateResponse.init(from:): init(from decoder: any Decoder) throws
+MokafaaOtpInitiateResponse.init(from:): init(from decoder: Decoder) throws
 MokafaaOtpInitiateResponse.init(sessionId:expiresAt:maskedPhoneNumber:): init(sessionId: String? = nil, expiresAt: String? = nil, maskedPhoneNumber: String? = nil)
 MokafaaOtpInitiateResponse.maskedPhoneNumber: let maskedPhoneNumber: String?
 MokafaaOtpInitiateResponse.sessionId: let sessionId: String?
@@ -522,14 +521,14 @@ MokafaaOtpStatus.failed: case failed
 MokafaaOtpStatus.init(rawValue:): init?(rawValue: String)
 MokafaaOtpStatus.reversed: case reversed
 MokafaaOtpStatus: enum MokafaaOtpStatus
-MokafaaOtpValidateRequest.init(from:): init(from decoder: any Decoder) throws
+MokafaaOtpValidateRequest.init(from:): init(from decoder: Decoder) throws
 MokafaaOtpValidateRequest.init(sessionId:otp:points:packageTypeId:): init(sessionId: String, otp: String, points: Int? = nil, packageTypeId: Int? = nil)
 MokafaaOtpValidateRequest.otp: let otp: String
 MokafaaOtpValidateRequest.packageTypeId: let packageTypeId: Int?
 MokafaaOtpValidateRequest.points: let points: Int?
 MokafaaOtpValidateRequest.sessionId: let sessionId: String
 MokafaaOtpValidateRequest: struct MokafaaOtpValidateRequest
-MokafaaOtpValidateResponse.init(from:): init(from decoder: any Decoder) throws
+MokafaaOtpValidateResponse.init(from:): init(from decoder: Decoder) throws
 MokafaaOtpValidateResponse.init(status:pointsRedeemed:pointsBalance:): init(status: MokafaaOtpStatus? = nil, pointsRedeemed: Int? = nil, pointsBalance: Int? = nil)
 MokafaaOtpValidateResponse.pointsBalance: let pointsBalance: Int?
 MokafaaOtpValidateResponse.pointsRedeemed: let pointsRedeemed: Int?
@@ -615,13 +614,13 @@ OrderSettlement.fulfilled(_:): case fulfilled(OrderDetail)
 OrderSettlement.pending(_:): case pending(OrderDetail?)
 OrderSettlement: enum OrderSettlement
 OrdersPage.hasMore: let hasMore: Bool
-OrdersPage.init(from:): init(from decoder: any Decoder) throws
+OrdersPage.init(from:): init(from decoder: Decoder) throws
 OrdersPage.init(orders:totalCount:hasMore:): init(orders: [Order], totalCount: Int, hasMore: Bool)
 OrdersPage.orders: let orders: [Order]
 OrdersPage.totalCount: let totalCount: Int
 OrdersPage: struct OrdersPage
 OrdersRepositoryType.awaitSettlement(orderUUID:): func awaitSettlement(orderUUID: String) async -> OrderSettlement
-OrdersRepositoryType.awaitSettlement(orderUUID:interval:timeout:sleep:): func awaitSettlement(orderUUID: String, interval: Duration, timeout: Duration, sleep: @Sendable (Duration) async throws -> Void) async -> OrderSettlement
+OrdersRepositoryType.awaitSettlement(orderUUID:interval:timeout:sleep:): func awaitSettlement(orderUUID: String, interval: Duration, timeout: Duration, sleep: (Duration) async throws -> Void) async -> OrderSettlement
 OrdersRepositoryType.fetchInvoice(orderUUID:): func fetchInvoice(orderUUID: String) async throws -> Data
 OrdersRepositoryType.fetchOrder(orderUUID:forceRefresh:): func fetchOrder(orderUUID: String, forceRefresh: Bool = false) async throws -> OrderDetail
 OrdersRepositoryType.fetchOrder(orderUUID:forceRefresh:cacheTTL:): func fetchOrder(orderUUID: String, forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> OrderDetail
@@ -736,7 +735,7 @@ PackagesRepositoryType.invalidateCache(): func invalidateCache() async
 PackagesRepositoryType: protocol PackagesRepositoryType
 PaymentData.customerRef: let customerRef: String?
 PaymentData.ephemeralKey: let ephemeralKey: String?
-PaymentData.init(from:): init(from decoder: any Decoder) throws
+PaymentData.init(from:): init(from decoder: Decoder) throws
 PaymentData.init(uri:orderID:isIntent:customerRef:ephemeralKey:publishableKey:zeroCharge:): init(uri: String? = nil, orderID: String? = nil, isIntent: Bool? = nil, customerRef: String? = nil, ephemeralKey: String? = nil, publishableKey: String? = nil, zeroCharge: Bool? = nil)
 PaymentData.isIntent: let isIntent: Bool?
 PaymentData.orderID: let orderID: String?
@@ -761,7 +760,7 @@ PaymentMethod: enum PaymentMethod
 PaymentMethodSetupIntent.clientSecret: let clientSecret: String
 PaymentMethodSetupIntent.customerID: let customerID: String?
 PaymentMethodSetupIntent.init(clientSecret:customerID:publishableKey:): init(clientSecret: String, customerID: String? = nil, publishableKey: String? = nil)
-PaymentMethodSetupIntent.init(from:): init(from decoder: any Decoder) throws
+PaymentMethodSetupIntent.init(from:): init(from decoder: Decoder) throws
 PaymentMethodSetupIntent.publishableKey: let publishableKey: String?
 PaymentMethodSetupIntent: struct PaymentMethodSetupIntent
 PaymentMethodVerificationRequest.discount_code: let discount_code: String
@@ -784,7 +783,7 @@ PaymentRequest.type: var type: TransactionType
 PaymentRequest: struct PaymentRequest
 PaymentResponse.detail: let detail: String?
 PaymentResponse.init(detail:paymentData:): init(detail: String? = nil, paymentData: PaymentData)
-PaymentResponse.init(from:): init(from decoder: any Decoder) throws
+PaymentResponse.init(from:): init(from decoder: Decoder) throws
 PaymentResponse.paymentData: let paymentData: PaymentData
 PaymentResponse: struct PaymentResponse
 PaymentsRepositoryType.createPaymentMethodSetupIntent(): func createPaymentMethodSetupIntent() async throws -> PaymentMethodSetupIntent
@@ -802,7 +801,7 @@ PhoneOtpChannel.sms: case sms
 PhoneOtpChannel.whatsapp: case whatsapp
 PhoneOtpChannel: enum PhoneOtpChannel
 PhoneOtpSendRequest.channel: let channel: PhoneOtpChannel
-PhoneOtpSendRequest.init(from:): init(from decoder: any Decoder) throws
+PhoneOtpSendRequest.init(from:): init(from decoder: Decoder) throws
 PhoneOtpSendRequest.init(phoneNumber:channel:): init(phoneNumber: String, channel: PhoneOtpChannel)
 PhoneOtpSendRequest.phoneNumber: let phoneNumber: String
 PhoneOtpSendRequest: struct PhoneOtpSendRequest
@@ -811,7 +810,7 @@ PhoneOtpSendResponse.init(from:): init(from decoder: Decoder) throws
 PhoneOtpSendResponse.init(phoneNumber:channel:): init(phoneNumber: String = "", channel: PhoneOtpChannel? = nil)
 PhoneOtpSendResponse.phoneNumber: let phoneNumber: String
 PhoneOtpSendResponse: struct PhoneOtpSendResponse
-PhoneOtpVerifyResponse.init(from:): init(from decoder: any Decoder) throws
+PhoneOtpVerifyResponse.init(from:): init(from decoder: Decoder) throws
 PhoneOtpVerifyResponse.init(phoneNumber:phoneVerified:): init(phoneNumber: String? = nil, phoneVerified: Bool? = nil)
 PhoneOtpVerifyResponse.phoneNumber: let phoneNumber: String?
 PhoneOtpVerifyResponse.phoneVerified: let phoneVerified: Bool?
@@ -866,10 +865,10 @@ PurchaseCountry: struct PurchaseCountry
 Ratings.five: let five: Int?
 Ratings.four: let four: Int?
 Ratings.init(four:five:): init(four: Int? = nil, five: Int? = nil)
-Ratings.init(from:): init(from decoder: any Decoder) throws
+Ratings.init(from:): init(from decoder: Decoder) throws
 Ratings: struct Ratings
 RedeemVisaResponse.detail: var detail: String?
-RedeemVisaResponse.init(from:): init(from decoder: any Decoder) throws
+RedeemVisaResponse.init(from:): init(from decoder: Decoder) throws
 RedeemVisaResponse.init(redeemed:detail:redirectURL:): init(redeemed: Bool? = false, detail: String? = "", redirectURL: String? = "")
 RedeemVisaResponse.orderUUID: var orderUUID: String? { get }
 RedeemVisaResponse.redeemed: var redeemed: Bool?
@@ -884,7 +883,7 @@ RegisterCustomerRequest.email: let email: String
 RegisterCustomerRequest.encode(to:): func encode(to encoder: Encoder) throws
 RegisterCustomerRequest.firstName: let firstName: String
 RegisterCustomerRequest.init(firstName:lastName:email:mobileNumber:referredBy:password:marketingOptIn:loyaltyElection:): init(firstName: String, lastName: String, email: String, mobileNumber: String, referredBy: String?, password: String, marketingOptIn: Bool?, loyaltyElection: LoyaltyProvider? = nil)
-RegisterCustomerRequest.init(from:): init(from decoder: any Decoder) throws
+RegisterCustomerRequest.init(from:): init(from decoder: Decoder) throws
 RegisterCustomerRequest.lastName: let lastName: String
 RegisterCustomerRequest.loyaltyElection: let loyaltyElection: LoyaltyProvider?
 RegisterCustomerRequest.marketingOptIn: let marketingOptIn: Bool?
@@ -894,7 +893,7 @@ RegisterCustomerRequest.referredBy: let referredBy: String?
 RegisterCustomerRequest: struct RegisterCustomerRequest
 RegisterCustomerResponse.customerId: var customerId: String?
 RegisterCustomerResponse.email: var email: String?
-RegisterCustomerResponse.init(from:): init(from decoder: any Decoder) throws
+RegisterCustomerResponse.init(from:): init(from decoder: Decoder) throws
 RegisterCustomerResponse.init(message:success:email:referralCode:customerId:mokafaa:): init(message: String? = nil, success: Bool? = nil, email: String? = nil, referralCode: String? = nil, customerId: String? = nil, mokafaa: MokafaaElection? = nil)
 RegisterCustomerResponse.message: var message: String?
 RegisterCustomerResponse.mokafaa: var mokafaa: MokafaaElection?
@@ -910,7 +909,7 @@ RepositoryResult.value: let value: Value
 RepositoryResult: struct RepositoryResult<Value>
 RestrictedCountry.countryCode: let countryCode: String
 RestrictedCountry.init(countryCode:restrictionType:restrictedFor:): init(countryCode: String, restrictionType: RestrictionType, restrictedFor: [RestrictedFor]? = nil)
-RestrictedCountry.init(from:): init(from decoder: any Decoder) throws
+RestrictedCountry.init(from:): init(from decoder: Decoder) throws
 RestrictedCountry.restrictedFor: let restrictedFor: [RestrictedFor]?
 RestrictedCountry.restrictionType: let restrictionType: RestrictionType
 RestrictedCountry: struct RestrictedCountry
@@ -926,7 +925,7 @@ RestrictionType: enum RestrictionType
 Review.author: let author: Author?
 Review.comments: let comments: String?
 Review.dateCreated: let dateCreated: String?
-Review.init(from:): init(from decoder: any Decoder) throws
+Review.init(from:): init(from decoder: Decoder) throws
 Review.init(type:typeLabel:rating:title:comments:author:dateCreated:timeAgo:sku:): init(type: String? = nil, typeLabel: String? = nil, rating: Int? = nil, title: String? = nil, comments: String? = nil, author: Author? = nil, dateCreated: String? = nil, timeAgo: String? = nil, sku: String? = nil)
 Review.rating: let rating: Int?
 Review.sku: let sku: String?
@@ -975,7 +974,7 @@ SdkError: enum SdkError
 ServerErrorResponse.error: let error: String?
 ServerErrorResponse.errorDescription: let errorDescription: String?
 ServerErrorResponse.init(error:errorDescription:): init(error: String? = nil, errorDescription: String? = nil)
-ServerErrorResponse.init(from:): init(from decoder: any Decoder) throws
+ServerErrorResponse.init(from:): init(from decoder: Decoder) throws
 ServerErrorResponse: struct ServerErrorResponse
 SessionProvider.clearSession(): func clearSession() throws
 SessionProvider.getAccessToken(): func getAccessToken() -> String?
@@ -988,7 +987,7 @@ SessionProvider.saveAuthState(_:): func saveAuthState(_ state: AuthState) throws
 SessionProvider: protocol SessionProvider
 SignInCustomerResponse.accessToken: var accessToken: String
 SignInCustomerResponse.init(accessToken:tokenExpiresIn:tokenType:scope:refreshToken:user:newUser:): init(accessToken: String = "", tokenExpiresIn: Int = 0, tokenType: String = "", scope: String = "", refreshToken: String? = "", user: User? = User(), newUser: Bool? = nil)
-SignInCustomerResponse.init(from:): init(from decoder: any Decoder) throws
+SignInCustomerResponse.init(from:): init(from decoder: Decoder) throws
 SignInCustomerResponse.newUser: var newUser: Bool?
 SignInCustomerResponse.refreshToken: var refreshToken: String?
 SignInCustomerResponse.scope: var scope: String
@@ -998,7 +997,7 @@ SignInCustomerResponse.user: var user: User?
 SignInCustomerResponse: struct SignInCustomerResponse
 Stats.company: let company: CompanyStats?
 Stats.init(company:ratings:): init(company: CompanyStats? = nil, ratings: Ratings? = nil)
-Stats.init(from:): init(from decoder: any Decoder) throws
+Stats.init(from:): init(from decoder: Decoder) throws
 Stats.ratings: let ratings: Ratings?
 Stats: struct Stats
 StorageProvider.clear(): func clear() throws
@@ -1013,7 +1012,7 @@ StoreReviewRepositoryType.fetchStoreReviewResult(forceRefresh:cacheTTL:): func f
 StoreReviewRepositoryType.invalidateCache(): func invalidateCache() async
 StoreReviewRepositoryType: protocol StoreReviewRepositoryType
 StoreReviewResponse.averageRating: let averageRating: String?
-StoreReviewResponse.init(from:): init(from decoder: any Decoder) throws
+StoreReviewResponse.init(from:): init(from decoder: Decoder) throws
 StoreReviewResponse.init(reviews:stats:storeName:verdict:reviewCount:resultsCount:averageRating:): init(reviews: [Review]? = nil, stats: Stats? = nil, storeName: String? = nil, verdict: String? = nil, reviewCount: Int? = nil, resultsCount: Int? = nil, averageRating: String? = nil)
 StoreReviewResponse.resultsCount: let resultsCount: Int?
 StoreReviewResponse.reviewCount: let reviewCount: Int?
@@ -1029,19 +1028,19 @@ SupportedCountry.init(from:): init(from decoder: Decoder) throws
 SupportedCountry: struct SupportedCountry
 SupportedCurrency.code: let code: String
 SupportedCurrency.init(code:name:symbol:): init(code: String, name: String? = nil, symbol: String? = nil)
-SupportedCurrency.init(from:): init(from decoder: any Decoder) throws
+SupportedCurrency.init(from:): init(from decoder: Decoder) throws
 SupportedCurrency.name: let name: String?
 SupportedCurrency.symbol: let symbol: String?
 SupportedCurrency: struct SupportedCurrency
 SupportedLanguage.code: let code: String
 SupportedLanguage.init(code:name:): init(code: String, name: String? = nil)
-SupportedLanguage.init(from:): init(from decoder: any Decoder) throws
+SupportedLanguage.init(from:): init(from decoder: Decoder) throws
 SupportedLanguage.name: let name: String?
 SupportedLanguage: struct SupportedLanguage
 ThemeDestination.countryCode: let countryCode: String?
 ThemeDestination.gallery: let gallery: [String]?
 ThemeDestination.image: let image: ThemeImage?
-ThemeDestination.init(from:): init(from decoder: any Decoder) throws
+ThemeDestination.init(from:): init(from decoder: Decoder) throws
 ThemeDestination.init(image:gallery:countryCode:): init(image: ThemeImage? = nil, gallery: [String]? = nil, countryCode: String? = nil)
 ThemeDestination: struct ThemeDestination
 ThemeImage.accent: let accent: String?
@@ -1051,7 +1050,7 @@ ThemeImage.url: let url: String
 ThemeImage: struct ThemeImage
 ThemePage.color: let color: String?
 ThemePage.featuredImage: let featuredImage: ThemeImage?
-ThemePage.init(from:): init(from decoder: any Decoder) throws
+ThemePage.init(from:): init(from decoder: Decoder) throws
 ThemePage.init(urlPath:featuredImage:color:): init(urlPath: String? = nil, featuredImage: ThemeImage? = nil, color: String? = nil)
 ThemePage.urlPath: let urlPath: String?
 ThemePage: struct ThemePage
@@ -1089,11 +1088,11 @@ UpdateCustomerRequest.password: var password: String?
 UpdateCustomerRequest.phoneNumber: var phoneNumber: String?
 UpdateCustomerRequest: struct UpdateCustomerRequest
 UpdateCustomerResponse.customer: var customer: User?
-UpdateCustomerResponse.init(from:): init(from decoder: any Decoder) throws
+UpdateCustomerResponse.init(from:): init(from decoder: Decoder) throws
 UpdateCustomerResponse.init(updated:customer:): init(updated: Bool? = nil, customer: User? = User())
 UpdateCustomerResponse.updated: var updated: Bool?
 UpdateCustomerResponse: struct UpdateCustomerResponse
-UpdateEsimResponse.init(from:): init(from decoder: any Decoder) throws
+UpdateEsimResponse.init(from:): init(from decoder: Decoder) throws
 UpdateEsimResponse.init(message:): init(message: String? = nil)
 UpdateEsimResponse.message: var message: String?
 UpdateEsimResponse: struct UpdateEsimResponse
@@ -1124,7 +1123,7 @@ User.receiveViberMessages: var receiveViberMessages: Bool?
 User.referralCode: var referralCode: String?
 User.signedInWithProvider: var signedInWithProvider: Bool?
 User: struct User
-UserLocationResponse.init(from:): init(from decoder: any Decoder) throws
+UserLocationResponse.init(from:): init(from decoder: Decoder) throws
 UserLocationResponse.init(location:): init(location: LocationDetails? = nil)
 UserLocationResponse.location: var location: LocationDetails?
 UserLocationResponse: struct UserLocationResponse
@@ -1154,7 +1153,7 @@ VisaRewardResponse.created: var created: Bool?
 VisaRewardResponse.eligible: var eligible: Bool?
 VisaRewardResponse.iframeURL: var iframeURL: String?
 VisaRewardResponse.init(created:token:iframeURL:correlationId:aliasId:eligible:status:): init(created: Bool? = false, token: String? = nil, iframeURL: String? = "", correlationId: String? = "", aliasId: String? = "", eligible: Bool? = false, status: Int? = 0)
-VisaRewardResponse.init(from:): init(from decoder: any Decoder) throws
+VisaRewardResponse.init(from:): init(from decoder: Decoder) throws
 VisaRewardResponse.status: var status: Int?
 VisaRewardResponse.token: var token: String?
 VisaRewardResponse: struct VisaRewardResponse
@@ -1182,11 +1181,11 @@ VisaValidateResponse.rewardTypeValue: var rewardTypeValue: String?
 VisaValidateResponse.usedCount: var usedCount: Int?
 VisaValidateResponse.validityDays: var validityDays: Int?
 VisaValidateResponse: struct VisaValidateResponse
-VoucherRedeemRequest.init(from:): init(from decoder: any Decoder) throws
+VoucherRedeemRequest.init(from:): init(from decoder: Decoder) throws
 VoucherRedeemRequest.init(voucherCode:): init(voucherCode: String)
 VoucherRedeemRequest.voucherCode: let voucherCode: String
 VoucherRedeemRequest: struct VoucherRedeemRequest
-VoucherRedeemResponse.init(from:): init(from decoder: any Decoder) throws
+VoucherRedeemResponse.init(from:): init(from decoder: Decoder) throws
 VoucherRedeemResponse.init(redeemed:redirectUrl:): init(redeemed: Bool? = nil, redirectUrl: String? = nil)
 VoucherRedeemResponse.orderUUID: var orderUUID: String? { get }
 VoucherRedeemResponse.redeemed: let redeemed: Bool?
