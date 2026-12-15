@@ -3,10 +3,10 @@
 <h2>Show the customer’s eSIMs and top them up</h2>
 <div class="row">
 <div class="col wide">
-<p class="code"><span class="cm">// Every eSIM the customer owns</span><br>let esims = try await sdk.esimsRepository<br>&#160;&#160;.fetchEsims(archivedEsims: false)&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="mk">// 1</span><br><br><span class="cm">// One eSIM, with the data it has left</span><br>let esim = try await sdk.esimsRepository<br>&#160;&#160;.fetchEsimDetails(iccid: iccid)&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="mk">// 2</span><br><br><span class="cm">// Plans that can top it up</span><br>let topUps = try await sdk.packagesRepository<br>&#160;&#160;.fetchPackagesForTopUpEsim(iccid: iccid)&#160;&#160;&#160;&#160;<span class="mk">// 3</span></p>
+<p class="code"><span class="cm">// The customer’s eSIMs that are not archived</span><br>let esims = try await sdk.esimsRepository<br>&#160;&#160;.fetchEsims(archivedEsims: false)&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="mk">// 1</span><br><br><span class="cm">// One eSIM, with the data it has left</span><br>let esim = try await sdk.esimsRepository<br>&#160;&#160;.fetchEsimDetails(iccid: iccid)&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="mk">// 2</span><br><br><span class="cm">// Plans that can top it up</span><br>let topUps = try await sdk.packagesRepository<br>&#160;&#160;.fetchPackagesForTopUpEsim(iccid: iccid)&#160;&#160;&#160;&#160;<span class="mk">// 3</span></p>
 </div>
 <div class="col">
-<div class="note"><p class="num">1</p><p class="ntxt">Needs a signed-in customer. Pass <b>true</b> to list expired eSIMs instead.</p></div>
+<div class="note"><p class="num">1</p><p class="ntxt">Needs a signed-in customer. Pass <b>true</b> to list archived eSIMs instead.</p></div>
 <div class="note"><p class="num">2</p><p class="ntxt">The ICCID is the eSIM’s serial number. Every eSIM in the list carries one.</p></div>
 <div class="note"><p class="num">3</p><p class="ntxt">Then take payment as in step 4, with <b>transactionType: .topUp</b> and the ICCID.</p></div>
 <p class="tip">Also there: <b>updateEsimName</b>, <b>updateEsimAutoTopUpStatus</b>, <b>fetchOrders</b> and <b>fetchInvoice</b>.</p>

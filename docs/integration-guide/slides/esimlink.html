@@ -15,5 +15,5 @@
 </div>
 <p class="foot">eSimplified iOS SDK · Integration guide</p>
 <img class="logo" src="images/logo.png" alt="eSimplified">
-<aside>This is the route for an app that does not have Apple’s eSIM entitlement yet, or never asks for one. Apple added the link in iOS 17.4, so on iOS 16 to 17.3 show the QR code and the two values as text instead. Because the install happens in the phone’s own screens, your app gets no result back: when the customer returns, read their eSIMs again to see whether the new one is there. Many apps ship with the link first and move to the entitlement once Apple grants it.</aside>
+<aside>This is the route for an app that does not have Apple’s eSIM entitlement yet, or never asks for one. Apple added the link in iOS 17.4, so on iOS 16 to 17.3 show the QR code and the two values as text instead. Because the install happens in the phone’s own screens, your app gets no result back: when the customer returns, read their eSIMs again with forceRefresh: true to see whether the new one is there, because the list is otherwise served from the cache for 24 hours. Use fetchEsimsResult and check its failure: when the refresh failed, the list is the saved copy, not what the platform has now. Many apps ship with the link first and move to the entitlement once Apple grants it.</aside>
 </section>

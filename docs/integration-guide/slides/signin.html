@@ -14,5 +14,5 @@
 </div>
 <p class="foot">eSimplified iOS SDK · Integration guide</p>
 <img class="logo" src="images/logo.png" alt="eSimplified">
-<aside>A customer must be signed in to buy. The SDK stores the session in the iOS Keychain and refreshes it automatically; if the platform refuses a refresh, the call throws authenticationRequired and you show the sign-in screen again. A refresh that fails because the phone is offline keeps the customer signed in. Email confirmation uses verifyEmail with the six-digit code from the email. Password reset is forgotPassword followed by resetPassword.</aside>
+<aside>A customer must be signed in to buy. The SDK stores the session in the iOS Keychain and refreshes it automatically; if the platform refuses an automatic refresh, the call throws authenticationRequired and you show the sign-in screen again. If you call refreshSession() yourself and the platform refuses it, the SDK signs the customer out and throws the platform’s apiError (400, 401 or 403), or authenticationRequired with a token hook; show the sign-in screen for that too. A refresh that fails because the phone is offline keeps the customer signed in. Email confirmation uses verifyEmail with the six-digit code from the email. Password reset is forgotPassword followed by resetPassword.</aside>
 </section>
