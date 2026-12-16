@@ -206,3 +206,63 @@ final class RecordingSessionProvider: SessionProvider, @unchecked Sendable {
         authenticationFailedCalls += 1
     }
 }
+
+final class TestGate: @unchecked Sendable {
+
+    private let condition = NSCondition()
+    private var arrivals = 0
+    private var isOpen = false
+
+    var arrived: Int {
+        condition.lock(); defer { condition.unlock() }
+        return arrivals
+    }
+
+    private var opened: Bool {
+        condition.lock(); defer { condition.unlock() }
+        return isOpen
+    }
+
+    func passBlocking() {
+        condition.lock()
+        arrivals += 1
+        condition.broadcast()
+        let deadline = Date().addingTimeInterval(10)
+        while !isOpen, condition.wait(until: deadline) {}
+        condition.unlock()
+    }
+
+    func pass() async {
+        arrive()
+        let deadline = Date().addingTimeInterval(10)
+        while !opened, !Task.isCancelled, Date() < deadline {
+            try? await Task.sleep(nanoseconds: 5_000_000)
+        }
+    }
+
+    private func arrive() {
+        condition.lock()
+        arrivals += 1
+        condition.broadcast()
+        condition.unlock()
+    }
+
+    func open() {
+        condition.lock()
+        isOpen = true
+        condition.broadcast()
+        condition.unlock()
+    }
+
+    func reached(_ count: Int = 1, within seconds: TimeInterval = 10) async -> Bool {
+        await TestGate.waitUntil(within: seconds) { self.arrived >= count }
+    }
+
+    static func waitUntil(within seconds: TimeInterval = 10, _ condition: @escaping @Sendable () -> Bool) async -> Bool {
+        let deadline = Date().addingTimeInterval(seconds)
+        while !condition(), Date() < deadline {
+            try? await Task.sleep(nanoseconds: 5_000_000)
+        }
+        return condition()
+    }
+}

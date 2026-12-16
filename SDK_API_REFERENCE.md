@@ -125,7 +125,7 @@ let sdk = EsimplifiedSdk.initialize(
 | `clientId` | `String` | — | Basic-auth user and OAuth client id |
 | `clientSecret` | `String` | — | Basic-auth password and OAuth client secret |
 | `awsWafToken` | `String` | `""` | Sent as the `x-auth-validation` header when non-empty |
-| `enableLogging` | `Bool` | `false` | Logs every request and response. Debug builds only |
+| `enableLogging` | `Bool` | `false` | Logs every request and response, with tokens, passwords, keys, personal details and sensitive values in the URL redacted. Debug builds only |
 | `enableCaching` | `Bool` | `true` | Turns the in-memory response cache on or off |
 | `customHeadersProvider` | `(() async -> [String: String])?` | `nil` | Extra headers added to every request. This is where `accept-language` and `accept-currency` belong |
 

@@ -334,7 +334,7 @@ extension NetworkSuite {
         #expect(other != nil)
     }
 
-    private func serveAnEsimWhoseSlowReadsAnswerWhatWasSavedWhenTheyArrived(_ saved: LockedBox<String>) {
+    private func serveAnEsimWhoseSlowReadsAnswerWhatWasSavedWhenTheyArrived(_ saved: LockedBox<String>, readsBeforeTheUpdate gate: TestGate) {
         MockURLProtocol.handler = { request in
             guard let url = request.url else { throw URLError(.badURL) }
             let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: ["Content-Type": "application/json"])!
@@ -344,7 +344,7 @@ extension NetworkSuite {
             }
             let answered = saved.value
             if answered == "before" {
-                Thread.sleep(forTimeInterval: 0.4)
+                gate.passBlocking()
             }
             let esim = #"{"iccid":"123","esim_name":"\#(answered)"}"#
             let isList = !url.path.contains("/details")
@@ -356,13 +356,15 @@ extension NetworkSuite {
     func listReadOnItsWayDuringAnUpdateIsNotCached() async throws {
         for update in everyEsimUpdate {
             MockURLProtocol.reset()
-            serveAnEsimWhoseSlowReadsAnswerWhatWasSavedWhenTheyArrived(LockedBox("before"))
+            let gate = TestGate()
+            serveAnEsimWhoseSlowReadsAnswerWhatWasSavedWhenTheyArrived(LockedBox("before"), readsBeforeTheUpdate: gate)
             let repo = makeEsimsRepo()
 
             let readOnItsWay = Task { try await repo.fetchEsims(archivedEsims: false) }
-            try await Task.sleep(nanoseconds: 150_000_000)
+            #expect(await gate.reached(), "\(update.name): the read never reached the server")
             try await update.call(repo)
-            _ = try await readOnItsWay.value
+            gate.open()
+            #expect(try await readOnItsWay.value.first?.esimName == "before", "\(update.name)")
             let afterwards = try await repo.fetchEsims(archivedEsims: false)
 
             #expect(afterwards.first?.esimName == "after", "\(update.name): the list after the update holds \(afterwards.first?.esimName ?? "nothing")")
@@ -372,13 +374,15 @@ extension NetworkSuite {
     @Test("An eSIM update: a details read that was on its way during the update is not served from the cache afterwards")
     func detailsReadOnItsWayDuringAnUpdateIsNotCached() async throws {
         MockURLProtocol.reset()
-        serveAnEsimWhoseSlowReadsAnswerWhatWasSavedWhenTheyArrived(LockedBox("before"))
+        let gate = TestGate()
+        serveAnEsimWhoseSlowReadsAnswerWhatWasSavedWhenTheyArrived(LockedBox("before"), readsBeforeTheUpdate: gate)
         let repo = makeEsimsRepo()
 
         let readOnItsWay = Task { try await repo.fetchEsimDetails(iccid: "123") }
-        try await Task.sleep(nanoseconds: 150_000_000)
+        #expect(await gate.reached())
         try await repo.updateEsimName(customName: "after", iccid: "123")
-        _ = try await readOnItsWay.value
+        gate.open()
+        #expect(try await readOnItsWay.value.esimName == "before")
         let afterwards = try await repo.fetchEsimDetails(iccid: "123")
 
         #expect(afterwards.esimName == "after")

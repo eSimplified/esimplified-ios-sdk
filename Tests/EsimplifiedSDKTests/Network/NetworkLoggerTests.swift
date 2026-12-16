@@ -11,6 +11,35 @@ import Testing
 @Suite("Network Logger")
 struct NetworkLoggerTests {
 
+    @Test("A token or email in the address is logged redacted and the rest of the address is kept")
+    func sensitiveQueryValuesAreRedacted() throws {
+        let logged = NetworkLogger.redactURL("https://acme.live.esimplified.io/api/v2/customer/verify/?token=SECRET-TOKEN&email=private%40example.com&limit=5")
+
+        #expect(!logged.contains("SECRET-TOKEN"))
+        #expect(!logged.contains("private"))
+        #expect(logged.contains("https://acme.live.esimplified.io/api/v2/customer/verify/"))
+        #expect(logged.contains("limit=5"))
+        #expect(logged.contains("token="))
+    }
+
+    @Test("An address with nothing sensitive in it is logged as it is", arguments: [
+        "https://acme.live.esimplified.io/api/v2/countries/",
+        "https://acme.live.esimplified.io/api/v2/packages/?country_code=ZA&limit=20",
+    ])
+    func plainAddressIsLoggedAsItIs(_ url: String) throws {
+        #expect(NetworkLogger.redactURL(url) == url)
+    }
+
+    @Test("Identifiers that both SDKs hide are redacted in a body")
+    func sharedIdentifiersAreRedacted() throws {
+        let raw = #"{"id_token":"SECRET-1","full_name":"SECRET-2","customer_id":"SECRET-3","referral_code":"SECRET-4","external_reference":"SECRET-5","iccid":"SECRET-6","eid":"SECRET-7","imsi":"SECRET-8","msisdn":"SECRET-9","voucher_code":"SECRET-10","promo_code":"SECRET-11","country":"ZA"}"#
+
+        let logged = NetworkLogger.redactBody(raw: raw, contentType: "application/json")
+
+        #expect(!logged.contains("SECRET"))
+        #expect(logged.contains("ZA"))
+    }
+
     @Test("A gift-card request body logs the PIN and personal details redacted")
     func giftCardRequestIsRedacted() throws {
         let raw = #"{"pin":"99954819342337407","first_name":"Ada","last_name":"Lovelace","email":"ada@example.com","marketing_opt_in":true,"acquisition_source":"gift-card"}"#

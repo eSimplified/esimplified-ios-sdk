@@ -1196,6 +1196,39 @@ extension NetworkSuite {
         #expect(session.authenticationFailedCalls == 0)
     }
 
+    @Test("Token hook: a session with no refresh token is still renewed before a request, not after a 401")
+    func hookRenewsASessionWithoutARefreshTokenBeforeSending() async throws {
+        MockURLProtocol.reset()
+        MockURLProtocol.handler = { [self] request in
+            guard let url = request.url else { throw URLError(.badURL) }
+            let accepted = request.value(forHTTPHeaderField: "Authorization") == "Bearer hook-access"
+            return json(url, accepted ? 200 : 401, accepted ? #"{"count":42}"# : "{}")
+        }
+        let hook = ScriptedTokenRefresher(.success(RefreshedTokens(accessToken: "hook-access", refreshToken: "hook-refresh", expiresInSeconds: 3600)))
+        let session = SplitTokenSessionProvider(accessToken: "old-access", refreshToken: nil)
+        let client = HTTPClient(config: safetyConfig(), sessionProvider: session, tokenRefresher: hook, session: MockSession.make())
+
+        let payload: SafetyPayload = try await client.fetch(endpoint: .countries)
+
+        #expect(payload.count == 42)
+        #expect(hook.calls == 1)
+        #expect(MockURLProtocol.capturedRequests.filter { $0.value(forHTTPHeaderField: "Authorization") == "Bearer old-access" }.isEmpty)
+    }
+
+    @Test("Token hook: a signed-out request with a hook is still sent without asking the hook")
+    func signedOutRequestWithAHookIsSentAsBefore() async throws {
+        MockURLProtocol.reset()
+        MockURLProtocol.handler = MockSession.jsonResponse(json: #"{"count":42}"#)
+        let hook = ScriptedTokenRefresher(.success(RefreshedTokens(accessToken: "hook-access", refreshToken: "hook-refresh", expiresInSeconds: 3600)))
+        let client = HTTPClient(config: safetyConfig(), sessionProvider: RecordingSessionProvider(), tokenRefresher: hook, session: MockSession.make())
+
+        let payload: SafetyPayload = try await client.fetch(endpoint: .countries)
+
+        #expect(payload.count == 42)
+        #expect(hook.calls == 0)
+        #expect(MockURLProtocol.capturedRequests.first?.value(forHTTPHeaderField: "Authorization")?.hasPrefix("Basic ") == true)
+    }
+
     @Test("Token hook: refreshSession called from inside the hook fails at once with an SdkError")
     func refreshSessionInsideTheHookFailsFast() async throws {
         MockURLProtocol.reset()

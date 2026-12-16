@@ -225,6 +225,8 @@ SdkConfig(
 )
 ```
 
+Printing an `SdkConfig`, `RefreshedTokens`, `AuthState`, `SignInCustomerResponse`, or a request or payment value that carries a password, token or key shows `***REDACTED***` in place of the secret, so one of them ending up in your own logs leaks nothing. With `enableLogging` on, the SDK's request log redacts the same values in headers, bodies and URLs.
+
 **Base URL construction:**
 - Staging: `https://{clientName}.stage.esimplified.io`
 - Testing: `https://{clientName}.test.esimplified.io`

@@ -275,7 +275,8 @@ actor HTTPClient {
 
     private func addHeaders(to request: inout URLRequest, requiresAuth: Bool, forceBasicAuth: Bool = false) async throws {
         let sendsUserToken = requiresAuth || (!forceBasicAuth && sessionProvider.getAccessToken() != nil)
-        if sendsUserToken, sessionProvider.getRefreshToken() != nil, needsRenewal() {
+        let canRenew = sessionProvider.getRefreshToken() != nil || (tokenRefresher != nil && currentTokens() != nil)
+        if sendsUserToken, canRenew, needsRenewal() {
             let customer = scope.currentCustomer
             try await serializedRefresh(staleAccessToken: nil)
             try refuseAnotherCustomer(than: customer)

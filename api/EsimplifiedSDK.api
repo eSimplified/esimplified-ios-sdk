@@ -57,10 +57,16 @@ AuthRepositoryType.verifyEmail(email:token:code:orderUUID:): func verifyEmail(em
 AuthRepositoryType: protocol AuthRepositoryType
 AuthState.accessToken: var accessToken: String? { get }
 AuthState.authenticated(accessToken:refreshToken:expiresAt:): case authenticated(accessToken: String, refreshToken: String, expiresAt: Date)
+AuthState.customMirror: var customMirror: Mirror { get }
+AuthState.debugDescription: var debugDescription: String { get }
+AuthState.description: var description: String { get }
 AuthState.isAuthenticated: var isAuthenticated: Bool { get }
 AuthState.isExpired: var isExpired: Bool { get }
 AuthState.refreshToken: var refreshToken: String? { get }
 AuthState.unauthenticated: case unauthenticated
+AuthState: conforms to CustomDebugStringConvertible
+AuthState: conforms to CustomReflectable
+AuthState: conforms to CustomStringConvertible
 AuthState: conforms to Equatable
 AuthState: enum AuthState
 Author.init(from:): init(from decoder: Decoder) throws
@@ -944,6 +950,7 @@ PackagesRepositoryType.fetchPackagesForTopUpEsimResult(iccid:forceRefresh:): fun
 PackagesRepositoryType.fetchPackagesForTopUpEsimResult(iccid:forceRefresh:cacheTTL:): func fetchPackagesForTopUpEsimResult(iccid: String, forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<[Package]>
 PackagesRepositoryType.invalidateCache(): func invalidateCache() async
 PackagesRepositoryType: protocol PackagesRepositoryType
+PaymentData.customMirror: var customMirror: Mirror { get }
 PaymentData.customerRef: let customerRef: String?
 PaymentData.ephemeralKey: let ephemeralKey: String?
 PaymentData.init(from:): init(from decoder: Decoder) throws
@@ -953,6 +960,7 @@ PaymentData.orderID: let orderID: String?
 PaymentData.publishableKey: let publishableKey: String?
 PaymentData.uri: let uri: String?
 PaymentData.zeroCharge: let zeroCharge: Bool?
+PaymentData: conforms to CustomReflectable
 PaymentData: conforms to Decodable
 PaymentData: conforms to Encodable
 PaymentData: struct PaymentData
@@ -976,10 +984,12 @@ PaymentMethod: conforms to Hashable
 PaymentMethod: conforms to RawRepresentable
 PaymentMethod: enum PaymentMethod
 PaymentMethodSetupIntent.clientSecret: let clientSecret: String
+PaymentMethodSetupIntent.customMirror: var customMirror: Mirror { get }
 PaymentMethodSetupIntent.customerID: let customerID: String?
 PaymentMethodSetupIntent.init(clientSecret:customerID:publishableKey:): init(clientSecret: String, customerID: String? = nil, publishableKey: String? = nil)
 PaymentMethodSetupIntent.init(from:): init(from decoder: Decoder) throws
 PaymentMethodSetupIntent.publishableKey: let publishableKey: String?
+PaymentMethodSetupIntent: conforms to CustomReflectable
 PaymentMethodSetupIntent: conforms to Decodable
 PaymentMethodSetupIntent: conforms to Encodable
 PaymentMethodSetupIntent: conforms to Equatable
@@ -1133,11 +1143,14 @@ RedeemVisaResponse: conforms to Decodable
 RedeemVisaResponse: conforms to Encodable
 RedeemVisaResponse: struct RedeemVisaResponse
 RefreshedTokens.accessToken: let accessToken: String
+RefreshedTokens.customMirror: var customMirror: Mirror { get }
 RefreshedTokens.expiresInSeconds: let expiresInSeconds: Int
 RefreshedTokens.init(accessToken:refreshToken:expiresInSeconds:): init(accessToken: String, refreshToken: String, expiresInSeconds: Int)
 RefreshedTokens.refreshToken: let refreshToken: String
+RefreshedTokens: conforms to CustomReflectable
 RefreshedTokens: conforms to Equatable
 RefreshedTokens: struct RefreshedTokens
+RegisterCustomerRequest.customMirror: var customMirror: Mirror { get }
 RegisterCustomerRequest.email: let email: String
 RegisterCustomerRequest.encode(to:): func encode(to encoder: Encoder) throws
 RegisterCustomerRequest.firstName: let firstName: String
@@ -1149,6 +1162,7 @@ RegisterCustomerRequest.marketingOptIn: let marketingOptIn: Bool?
 RegisterCustomerRequest.mobileNumber: let mobileNumber: String
 RegisterCustomerRequest.password: let password: String
 RegisterCustomerRequest.referredBy: let referredBy: String?
+RegisterCustomerRequest: conforms to CustomReflectable
 RegisterCustomerRequest: conforms to Decodable
 RegisterCustomerRequest: conforms to Encodable
 RegisterCustomerRequest: struct RegisterCustomerRequest
@@ -1225,10 +1239,12 @@ SdkConfig.clientId: let clientId: String
 SdkConfig.clientName: let clientName: String
 SdkConfig.clientSecret: let clientSecret: String
 SdkConfig.customHeadersProvider: let customHeadersProvider: (() async -> [String : String])?
+SdkConfig.customMirror: var customMirror: Mirror { get }
 SdkConfig.enableCaching: let enableCaching: Bool
 SdkConfig.enableLogging: let enableLogging: Bool
 SdkConfig.environment: let environment: SdkEnvironment
 SdkConfig.init(environment:clientName:apiVersion:clientId:clientSecret:awsWafToken:enableLogging:enableCaching:customHeadersProvider:): init(environment: SdkEnvironment, clientName: String, apiVersion: String = "v2", clientId: String, clientSecret: String, awsWafToken: String = "", enableLogging: Bool = false, enableCaching: Bool = true, customHeadersProvider: (() async -> [String : String])? = nil)
+SdkConfig: conforms to CustomReflectable
 SdkConfig: struct SdkConfig
 SdkEnvironment.production: case production
 SdkEnvironment.staging: case staging
@@ -1274,6 +1290,7 @@ SessionProvider.onTokenRefreshed(response:): func onTokenRefreshed(response: Sig
 SessionProvider.saveAuthState(_:): func saveAuthState(_ state: AuthState) throws
 SessionProvider: protocol SessionProvider
 SignInCustomerResponse.accessToken: var accessToken: String
+SignInCustomerResponse.customMirror: var customMirror: Mirror { get }
 SignInCustomerResponse.init(accessToken:tokenExpiresIn:tokenType:scope:refreshToken:user:newUser:): init(accessToken: String = "", tokenExpiresIn: Int = 0, tokenType: String = "", scope: String = "", refreshToken: String? = "", user: User? = User(), newUser: Bool? = nil)
 SignInCustomerResponse.init(from:): init(from decoder: Decoder) throws
 SignInCustomerResponse.newUser: var newUser: Bool?
@@ -1282,6 +1299,7 @@ SignInCustomerResponse.scope: var scope: String
 SignInCustomerResponse.tokenExpiresIn: var tokenExpiresIn: Int
 SignInCustomerResponse.tokenType: var tokenType: String
 SignInCustomerResponse.user: var user: User?
+SignInCustomerResponse: conforms to CustomReflectable
 SignInCustomerResponse: conforms to Decodable
 SignInCustomerResponse: conforms to Encodable
 SignInCustomerResponse: struct SignInCustomerResponse
@@ -1410,6 +1428,7 @@ UpdateCustomerPreferencesRequest.preferredCurrency: var preferredCurrency: Strin
 UpdateCustomerPreferencesRequest.preferredLanguage: var preferredLanguage: String?
 UpdateCustomerPreferencesRequest: conforms to Encodable
 UpdateCustomerPreferencesRequest: struct UpdateCustomerPreferencesRequest
+UpdateCustomerRequest.customMirror: var customMirror: Mirror { get }
 UpdateCustomerRequest.email: var email: String?
 UpdateCustomerRequest.encode(to:): func encode(to encoder: Encoder) throws
 UpdateCustomerRequest.firstName: var firstName: String?
@@ -1417,6 +1436,7 @@ UpdateCustomerRequest.init(firstName:lastName:email:phoneNumber:password:): init
 UpdateCustomerRequest.lastName: var lastName: String?
 UpdateCustomerRequest.password: var password: String?
 UpdateCustomerRequest.phoneNumber: var phoneNumber: String?
+UpdateCustomerRequest: conforms to CustomReflectable
 UpdateCustomerRequest: conforms to Encodable
 UpdateCustomerRequest: struct UpdateCustomerRequest
 UpdateCustomerResponse.customer: var customer: User?
@@ -1468,6 +1488,7 @@ UserLocationResponse.location: var location: LocationDetails?
 UserLocationResponse: conforms to Decodable
 UserLocationResponse: conforms to Encodable
 UserLocationResponse: struct UserLocationResponse
+UserRegistrationRequest.customMirror: var customMirror: Mirror { get }
 UserRegistrationRequest.email: let email: String
 UserRegistrationRequest.firstName: let firstName: String
 UserRegistrationRequest.init(firstName:lastName:email:mobileNumber:password:marketingOptIn:): init(firstName: String, lastName: String, email: String, mobileNumber: String, password: String, marketingOptIn: Bool)
@@ -1475,6 +1496,7 @@ UserRegistrationRequest.lastName: let lastName: String
 UserRegistrationRequest.marketingOptIn: let marketingOptIn: Bool
 UserRegistrationRequest.mobileNumber: let mobileNumber: String
 UserRegistrationRequest.password: let password: String
+UserRegistrationRequest: conforms to CustomReflectable
 UserRegistrationRequest: struct UserRegistrationRequest
 UserRepositoryType.fetchProfile(): func fetchProfile() async throws -> User
 UserRepositoryType.fetchUserLocation(): func fetchUserLocation() async throws -> UserLocationResponse

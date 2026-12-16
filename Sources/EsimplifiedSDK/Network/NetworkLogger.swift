@@ -15,7 +15,7 @@ struct NetworkLogger {
 
     func logRequest(method: String, url: String, headers: [String: String]?, body: Data?) {
         guard isEnabled else { return }
-        print("🔵 REQUEST: \(method) - URL: \(url)")
+        print("🔵 REQUEST: \(method) - URL: \(Self.redactURL(url))")
         if let headers {
             for (key, value) in headers.sorted(by: { $0.key < $1.key }) {
                 print("   📋 \(key): \(Self.redactHeaderValue(name: key, value: value))")
@@ -31,6 +31,7 @@ struct NetworkLogger {
         guard isEnabled else { return }
         let emoji = (200...299).contains(statusCode) ? "✅" : "⚠️"
         let milliseconds = String(format: "%.0f", duration * 1000)
+        let url = Self.redactURL(url)
         print("\(emoji) RESPONSE: \(url) - Status: \(statusCode) (\(milliseconds)ms)")
         Self.signpost.info("RESPONSE \(url, privacy: .public) status=\(statusCode, privacy: .public) duration=\(milliseconds, privacy: .public)ms")
         if let body, let bodyString = String(data: body, encoding: .utf8) {
@@ -40,7 +41,7 @@ struct NetworkLogger {
 
     func logError(method: String, url: String, error: Error) {
         guard isEnabled else { return }
-        print("🔴 NETWORK ERROR: \(url) - \(error)")
+        print("🔴 NETWORK ERROR: \(Self.redactURL(url)) - \(error)")
     }
 
     // MARK: Redaction
@@ -76,9 +77,29 @@ struct NetworkLogger {
         "mobile_number",
         "phone_number",
         "phone",
+        "id_token",
+        "full_name",
+        "customer_id",
+        "referral_code",
+        "external_reference",
+        "iccid",
+        "eid",
+        "imsi",
+        "msisdn",
+        "voucher_code",
+        "promo_code",
     ]
 
     private static let redactedPlaceholder = "***REDACTED***"
+
+    static func redactURL(_ url: String) -> String {
+        guard var components = URLComponents(string: url), let items = components.queryItems else { return url }
+        guard items.contains(where: { sensitiveBodyKeys.contains($0.name.lowercased()) }) else { return url }
+        components.queryItems = items.map { item in
+            sensitiveBodyKeys.contains(item.name.lowercased()) ? URLQueryItem(name: item.name, value: redactedPlaceholder) : item
+        }
+        return components.string ?? redactedPlaceholder
+    }
 
     static func redactHeaderValue(name: String, value: String) -> String {
         sensitiveHeaders.contains(name.lowercased()) ? redactedPlaceholder : value

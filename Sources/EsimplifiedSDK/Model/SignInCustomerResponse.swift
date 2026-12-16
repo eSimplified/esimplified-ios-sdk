@@ -9,7 +9,7 @@ import Foundation
 
 // MARK: Sign In Customer Response
 
-public struct SignInCustomerResponse: Codable {
+public struct SignInCustomerResponse: Codable, CustomReflectable {
     public var accessToken: String = ""
     public var tokenExpiresIn: Int = 0
     public var tokenType: String = ""
@@ -26,6 +26,18 @@ public struct SignInCustomerResponse: Codable {
         self.refreshToken = refreshToken
         self.user = user
         self.newUser = newUser
+    }
+
+    public var customMirror: Mirror {
+        Mirror(self, children: [
+            "accessToken": Redaction.placeholder,
+            "tokenExpiresIn": tokenExpiresIn,
+            "tokenType": tokenType,
+            "scope": scope,
+            "refreshToken": Redaction.hide(refreshToken),
+            "user": user as Any,
+            "newUser": newUser as Any,
+        ], displayStyle: .struct)
     }
 
     enum CodingKeys: String, CodingKey {

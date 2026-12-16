@@ -12,7 +12,7 @@ public enum SdkEnvironment: Equatable {
     case production
 }
 
-public struct SdkConfig {
+public struct SdkConfig: CustomReflectable {
     public let environment: SdkEnvironment
     public let clientName: String
     public let apiVersion: String
@@ -43,6 +43,19 @@ public struct SdkConfig {
         self.enableLogging = enableLogging
         self.enableCaching = enableCaching
         self.customHeadersProvider = customHeadersProvider
+    }
+
+    public var customMirror: Mirror {
+        Mirror(self, children: [
+            "environment": environment,
+            "clientName": clientName,
+            "apiVersion": apiVersion,
+            "clientId": Redaction.placeholder,
+            "clientSecret": Redaction.placeholder,
+            "awsWafToken": Redaction.placeholder,
+            "enableLogging": enableLogging,
+            "enableCaching": enableCaching,
+        ], displayStyle: .struct)
     }
 
     var baseURL: String {
