@@ -125,7 +125,15 @@ jobs:
       - name: The integration guide builds
         run: python3 scripts/build-integration-guide.py "$RUNNER_TEMP/eSimplified-iOS-SDK-integration-guide.pdf"
 
+      - name: The full documentation builds
+        run: |
+          python3 -m venv "$RUNNER_TEMP/docs-venv"
+          "$RUNNER_TEMP/docs-venv/bin/pip" install --quiet markdown==3.10.2
+          "$RUNNER_TEMP/docs-venv/bin/python" scripts/build-release-docs.py "$RUNNER_TEMP/eSimplified-iOS-SDK-documentation.pdf"
+
       - uses: actions/upload-artifact@v4
         with:
-          name: integration-guide
-          path: ${{ runner.temp }}/eSimplified-iOS-SDK-integration-guide.pdf
+          name: documentation
+          path: |
+            ${{ runner.temp }}/eSimplified-iOS-SDK-integration-guide.pdf
+            ${{ runner.temp }}/eSimplified-iOS-SDK-documentation.pdf

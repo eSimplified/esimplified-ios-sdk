@@ -36,6 +36,8 @@ Contact eSimplified to obtain these before integrating. See [Support](#support) 
 > Integrating for the first time? **[SDK_API_REFERENCE.md](SDK_API_REFERENCE.md)** walks through setup and documents every method and model in one place.
 >
 > Prefer slides? **[Integration guide (PDF)](docs/eSimplified-iOS-SDK-integration-guide.pdf)** shows the same journey step by step, from install to a working eSIM store, and ends with a list of every repository.
+>
+> The documentation for each released version, as PDFs you can download: **[docs/releases](docs/releases/README.md)**.
 
 
 Add via Swift Package Manager in Xcode:
