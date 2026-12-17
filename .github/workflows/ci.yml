@@ -19,6 +19,7 @@ jobs:
         with:
           ref: ${{ github.head_ref }}
           fetch-depth: 0
+          token: ${{ secrets.DOCS_BOT_TOKEN || github.token }}
 
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode_16.app
