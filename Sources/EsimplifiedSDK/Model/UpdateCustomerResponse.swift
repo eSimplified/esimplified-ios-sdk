@@ -21,7 +21,7 @@ public struct UpdateCustomerResponse: Codable {
 
 // MARK: Update Customer Request
 
-public struct UpdateCustomerRequest: Encodable {
+public struct UpdateCustomerRequest: Encodable, CustomReflectable {
     public var firstName: String?
     public var lastName: String?
     public var email: String?
@@ -51,5 +51,15 @@ public struct UpdateCustomerRequest: Encodable {
         self.email = email
         self.phoneNumber = phoneNumber
         self.password = password
+    }
+
+    public var customMirror: Mirror {
+        Mirror(self, children: [
+            "firstName": firstName as Any,
+            "lastName": lastName as Any,
+            "email": email as Any,
+            "phoneNumber": phoneNumber as Any,
+            "password": Redaction.hide(password),
+        ], displayStyle: .struct)
     }
 }

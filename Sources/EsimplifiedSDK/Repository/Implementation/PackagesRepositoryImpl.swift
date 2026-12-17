@@ -20,16 +20,13 @@ final class PackagesRepositoryImpl: PackagesRepositoryType {
         countryCode: String?,
         countryNameSlug: String,
         promoCode: String?,
-        forceRefresh: Bool = false,
-        cacheTTL: TimeInterval = 3600
+        forceRefresh: Bool,
+        cacheTTL: TimeInterval
     ) async -> RepositoryResult<PackageResponse?> {
         let promoCode = promoCode.flatMap { $0.isEmpty ? nil : $0 }
         var cacheKey = "packages_\(countryCode ?? "")_\(countryNameSlug)"
         if let promoCode {
             cacheKey += "|promo=\(promoCode)"
-        }
-        if !forceRefresh, let cached: PackageResponse = await cache.get(cacheKey) {
-            return RepositoryResult(value: cached)
         }
         var parameters = [
             "country_code": countryCode ?? "",
@@ -39,67 +36,63 @@ final class PackagesRepositoryImpl: PackagesRepositoryType {
         if let promoCode {
             parameters["promo_code"] = promoCode
         }
-        do {
+        return await cachedRead(cache, key: cacheKey, forceRefresh: forceRefresh, cacheTTL: cacheTTL) {
             let response: PackageResponse = try await client.fetch(
                 endpoint: .packages,
                 method: .GET,
                 parameters: parameters,
                 requiresAuth: false
             )
-            await cache.set(cacheKey, value: response, ttl: cacheTTL)
-            return RepositoryResult(value: response)
-        } catch {
-            let failure = error as? SdkError ?? .unknown(error)
-            let expired: PackageResponse? = await cache.getExpired(cacheKey)
-            return RepositoryResult(value: expired, isStale: expired != nil, failure: failure)
+            return response
         }
     }
 
-    func fetchPackagesForTopUpEsimResult(iccid: String, forceRefresh: Bool = false, cacheTTL: TimeInterval = 3600) async -> RepositoryResult<[Package]> {
-        let cacheKey = "packages_topup_\(iccid)"
-        if !forceRefresh, let cached: [Package] = await cache.get(cacheKey) {
-            return RepositoryResult(value: cached)
-        }
-        let parameters = ["reverse_order": "true"]
-        do {
+    func fetchPackagesForCountry(
+        countryCode: String?,
+        countryNameSlug: String,
+        promoCode: String?,
+        forceRefresh: Bool,
+        cacheTTL: TimeInterval
+    ) async throws -> PackageResponse {
+        try await fetchPackagesForCountryResult(
+            countryCode: countryCode,
+            countryNameSlug: countryNameSlug,
+            promoCode: promoCode,
+            forceRefresh: forceRefresh,
+            cacheTTL: cacheTTL
+        ).requiredValue()
+    }
+
+    func fetchPackagesForTopUpEsimResult(iccid: String, forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<[Package]> {
+        await cachedListRead(cache, key: "packages_topup_\(iccid)", forceRefresh: forceRefresh, cacheTTL: cacheTTL) {
             let response: PackageResponse = try await client.fetch(
                 endpoint: .topUpEsim,
                 method: .GET,
-                parameters: parameters,
+                parameters: ["reverse_order": "true"],
                 id: iccid
             )
-            let packages = response.packages
-            await cache.set(cacheKey, value: packages, ttl: cacheTTL)
-            return RepositoryResult(value: packages)
-        } catch {
-            let failure = error as? SdkError ?? .unknown(error)
-            let expired: [Package] = await cache.getExpired(cacheKey) ?? []
-            return RepositoryResult(value: expired, isStale: !expired.isEmpty, failure: failure)
+            return response.packages
         }
     }
 
-    func fetchPackagesForTopUpEsim(iccid: String, forceRefresh: Bool = false, cacheTTL: TimeInterval = 3600) async -> [Package] {
-        await fetchPackagesForTopUpEsimResult(iccid: iccid, forceRefresh: forceRefresh, cacheTTL: cacheTTL).value
+    func fetchPackagesForTopUpEsim(iccid: String, forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> [Package] {
+        try await fetchPackagesForTopUpEsimResult(iccid: iccid, forceRefresh: forceRefresh, cacheTTL: cacheTTL).valueOrThrow()
     }
 
-    func fetchCheckStockForPackage(packageTypeId: Int, forceRefresh: Bool = false, cacheTTL: TimeInterval = 3600) async -> CheckStockResponse? {
-        let cacheKey = "check_stock_\(packageTypeId)"
-        if !forceRefresh, let cached: CheckStockResponse = await cache.get(cacheKey) {
-            return cached
-        }
-        let parameters = ["package_type_id": String(packageTypeId)]
-        do {
+    func fetchCheckStockForPackageResult(packageTypeId: Int, forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<CheckStockResponse?> {
+        await cachedRead(cache, key: "check_stock_\(packageTypeId)", forceRefresh: forceRefresh, cacheTTL: cacheTTL) {
             let response: CheckStockResponse = try await client.fetch(
                 endpoint: .checkStock,
                 method: .GET,
-                parameters: parameters,
+                parameters: ["package_type_id": String(packageTypeId)],
                 requiresAuth: false
             )
-            await cache.set(cacheKey, value: response, ttl: cacheTTL)
             return response
-        } catch {
-            return await cache.getExpired(cacheKey)
         }
+    }
+
+    func fetchCheckStockForPackage(packageTypeId: Int, forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> CheckStockResponse {
+        try await fetchCheckStockForPackageResult(packageTypeId: packageTypeId, forceRefresh: forceRefresh, cacheTTL: cacheTTL).requiredValue()
     }
 
     func invalidateCache() async {

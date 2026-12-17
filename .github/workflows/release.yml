@@ -76,3 +76,4 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: ${{ needs.check.outputs.version }}
           body: ${{ steps.notes.outputs.body }}
+          files: docs/releases/${{ needs.check.outputs.version }}/*.pdf

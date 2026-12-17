@@ -1,0 +1,19 @@
+<section id="esim" data-transition="fade">
+<p class="eyebrow">STORE · STEP 6</p>
+<h2>Install the eSIM</h2>
+<div class="row">
+<div class="col wide">
+<p class="code">import CoreTelephony<br><br>let provisioning = CTCellularPlanProvisioning()<br>guard provisioning.supportsEmbeddedSIM&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="mk">// 1</span><br>&#160;&#160;else { return }<br><br>let request = CTCellularPlanProvisioningRequest()<br>request.address = order.smDpAddress ?? <span class="hl">""</span>&#160;&#160;&#160;&#160;&#160;&#160;<span class="mk">// 2</span><br>request.matchingID = order.activationCode<br><br>provisioning.addPlan(with: request) { result in <span class="mk">// 3</span><br>&#160;&#160;<span class="cm">// .success, .fail or .unknown</span><br>}</p>
+</div>
+<div class="col">
+<div class="note"><p class="num">1</p><p class="ntxt">Check the phone supports eSIM before you offer the install.</p></div>
+<div class="note"><p class="num">2</p><p class="ntxt">Both values come from the order you read in step 5.</p></div>
+<div class="note"><p class="num">3</p><p class="ntxt">iOS shows its own install screens. Your app only starts them.</p></div>
+<p class="callout">This call needs Apple’s eSIM entitlement. No entitlement? Use the link on the next slide.</p>
+<p class="tip">Also show <b>order.qrCode</b> as a QR code, and both values as text.</p>
+</div>
+</div>
+<p class="foot">eSimplified iOS SDK · Integration guide</p>
+<img class="logo" src="images/logo.png" alt="eSimplified">
+<aside>This is the second handoff: the SDK supplies the install details and Apple’s CoreTelephony does the install. The entitlement is com.apple.CommCenter.fine-grained with the value public-cellular-plan, requested from Apple for your bundle ID. The fallback matters because some customers install on a second phone, and some devices refuse the direct install. The install cannot be tried in the iOS Simulator; test it on a real iPhone.</aside>
+</section>

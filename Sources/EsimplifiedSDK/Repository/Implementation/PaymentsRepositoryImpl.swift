@@ -78,15 +78,11 @@ final class PaymentsRepositoryImpl: PaymentsRepositoryType {
         )
     }
 
-    func fetchPaymentMethods() async throws -> [SavedPaymentMethod] {
-        try await client.fetch(endpoint: .paymentMethods, method: .GET)
-    }
-
-    func fetchPaymentMethods(eligibleFor discountCode: String) async throws -> [SavedPaymentMethod] {
+    func fetchPaymentMethods(discountCode: String?) async throws -> [SavedPaymentMethod] {
         try await client.fetch(
             endpoint: .paymentMethods,
             method: .GET,
-            parameters: ["discount_code": discountCode]
+            parameters: discountCode.map { ["discount_code": $0] }
         )
     }
 

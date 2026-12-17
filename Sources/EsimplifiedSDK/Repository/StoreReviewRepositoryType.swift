@@ -7,12 +7,18 @@
 import Foundation
 
 public protocol StoreReviewRepositoryType {
-    func fetchStoreReview(cacheTTL: TimeInterval) async throws -> StoreReviewResponse
+    func fetchStoreReview(forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> StoreReviewResponse
+    func fetchStoreReviewResult(forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<StoreReviewResponse?>
     func invalidateCache() async
 }
 
 public extension StoreReviewRepositoryType {
-    func fetchStoreReview() async throws -> StoreReviewResponse {
-        try await fetchStoreReview(cacheTTL: 86400)
+
+    func fetchStoreReview(forceRefresh: Bool = false) async throws -> StoreReviewResponse {
+        try await fetchStoreReview(forceRefresh: forceRefresh, cacheTTL: 86400)
+    }
+
+    func fetchStoreReviewResult(forceRefresh: Bool = false) async -> RepositoryResult<StoreReviewResponse?> {
+        await fetchStoreReviewResult(forceRefresh: forceRefresh, cacheTTL: 86400)
     }
 }

@@ -14,15 +14,11 @@ final class NotificationRepositoryImpl: NotificationRepositoryType {
         self.client = client
     }
 
-    func fetchNotificationSettings() async -> [NotificationSettings] {
-        do {
-            return try await client.fetch(
-                endpoint: .notificationSettings,
-                method: .GET
-            )
-        } catch {
-            return []
-        }
+    func fetchNotificationSettings() async throws -> [NotificationSettings] {
+        try await client.fetch(
+            endpoint: .notificationSettings,
+            method: .GET
+        )
     }
 
     func updateNotificationSettings(settings: [NotificationSettings]) async throws {

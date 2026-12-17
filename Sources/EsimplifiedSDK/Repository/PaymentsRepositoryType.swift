@@ -9,8 +9,7 @@ import Foundation
 public protocol PaymentsRepositoryType {
     func fetchPayment(transactionType: TransactionType, packageTypeId: Int, iccid: String?, autoTopUp: Bool, savePaymentDetail: Bool, loyaltyPointsAmount: Double?) async throws -> PaymentData
     func sendKredsQuote(packageTypeId: Int, loyaltyPointsAmount: Double) async throws -> KredsQuoteResponse
-    func fetchPaymentMethods() async throws -> [SavedPaymentMethod]
-    func fetchPaymentMethods(eligibleFor discountCode: String) async throws -> [SavedPaymentMethod]
+    func fetchPaymentMethods(discountCode: String?) async throws -> [SavedPaymentMethod]
     func deletePaymentMethod(_ paymentMethodID: String) async throws -> DeletePaymentMethodResponse
     func createPaymentMethodSetupIntent() async throws -> PaymentMethodSetupIntent
     func verifyPaymentMethod(_ paymentMethodID: String, discountCode: String) async throws -> SavedPaymentMethod
@@ -33,15 +32,5 @@ public extension PaymentsRepositoryType {
             iccid: iccid,
             discountCode: nil
         )
-    }
-
-    func startSmartPayPayment(
-        transactionType: TransactionType,
-        packageTypeId: Int,
-        iccid: String?,
-        loyaltyPointsAmount: Double?,
-        redirectUrl: String
-    ) async throws -> PaymentData {
-        throw SdkError.networkError(statusCode: 501, message: "SmartPay is not implemented by this repository")
     }
 }

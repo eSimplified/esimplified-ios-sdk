@@ -5,7 +5,7 @@ import PackageDescription
 let package = Package(
     name: "EsimplifiedSDK",
     platforms: [
-        .iOS(.v17),
+        .iOS(.v16),
         .macOS(.v13)
     ],
     products: [

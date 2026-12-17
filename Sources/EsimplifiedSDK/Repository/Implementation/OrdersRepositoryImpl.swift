@@ -15,32 +15,33 @@ final class OrdersRepositoryImpl: OrdersRepositoryType {
         "show_esim_details": "true"
     ]
 
-    init(client: HTTPClient, cache: SdkCache) {
+    private let retryPause: @Sendable (Duration) async -> Void
+
+    init(
+        client: HTTPClient,
+        cache: SdkCache,
+        retryPause: @escaping @Sendable (Duration) async -> Void = { try? await Task.sleep(for: $0) }
+    ) {
         self.client = client
         self.cache = cache
+        self.retryPause = retryPause
     }
 
-    func fetchOrdersResult(forceRefresh: Bool = false, withLoyaltyPoints: Bool, cacheTTL: TimeInterval = 600) async -> RepositoryResult<[Order]> {
-        let cacheKey = "orders_\(withLoyaltyPoints)"
-        if !forceRefresh, let cached: [Order] = await cache.get(cacheKey) {
-            return RepositoryResult(value: cached)
-        }
+    func fetchOrdersResult(forceRefresh: Bool, withLoyaltyPoints: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<[Order]> {
         var parameters: [String: String] = withLoyaltyPoints ? ["used_points": "true"] : [:]
         parameters["limit"] = "\(Self.unpagedLimit)"
-        do {
+        return await cachedListRead(cache, key: "orders_\(withLoyaltyPoints)", forceRefresh: forceRefresh, cacheTTL: cacheTTL) {
             let response: OrdersResponse = try await client.fetch(
                 endpoint: .customerOrders,
                 method: .GET,
                 parameters: parameters
             )
-            let orders = response.orders
-            await cache.set(cacheKey, value: orders, ttl: cacheTTL)
-            return RepositoryResult(value: orders)
-        } catch {
-            let failure = error as? SdkError ?? .unknown(error)
-            let expired: [Order] = await cache.getExpired(cacheKey) ?? []
-            return RepositoryResult(value: expired, isStale: !expired.isEmpty, failure: failure)
+            return response.orders
         }
+    }
+
+    func fetchOrders(forceRefresh: Bool, withLoyaltyPoints: Bool, cacheTTL: TimeInterval) async throws -> [Order] {
+        try await fetchOrdersResult(forceRefresh: forceRefresh, withLoyaltyPoints: withLoyaltyPoints, cacheTTL: cacheTTL).valueOrThrow()
     }
 
     private static let unpagedLimit = 500
@@ -52,48 +53,64 @@ final class OrdersRepositoryImpl: OrdersRepositoryType {
         forceRefresh: Bool,
         cacheTTL: TimeInterval
     ) async -> RepositoryResult<OrdersPage> {
-        let cacheKey = "orders_page_\(withLoyaltyPoints)_\(limit)_\(offset)"
-        if !forceRefresh, let cached: OrdersPage = await cache.get(cacheKey) {
-            return RepositoryResult(value: cached)
-        }
         var parameters: [String: String] = withLoyaltyPoints ? ["used_points": "true"] : [:]
         parameters["limit"] = "\(limit)"
         parameters["offset"] = "\(offset)"
-        do {
+        let result = await cachedRead(
+            cache,
+            key: "orders_page_\(withLoyaltyPoints)_\(limit)_\(offset)",
+            forceRefresh: forceRefresh,
+            cacheTTL: cacheTTL
+        ) {
             let response: OrdersResponse = try await client.fetch(
                 endpoint: .customerOrders,
                 method: .GET,
                 parameters: parameters
             )
-            let page = OrdersPage(
+            return OrdersPage(
                 orders: response.orders,
                 totalCount: response.count,
                 hasMore: response.next?.isEmpty == false
             )
-            await cache.set(cacheKey, value: page, ttl: cacheTTL)
-            return RepositoryResult(value: page)
-        } catch {
-            let failure = error as? SdkError ?? .unknown(error)
-            let expired: OrdersPage? = await cache.getExpired(cacheKey)
-            let fallback = expired ?? OrdersPage(orders: [], totalCount: 0, hasMore: false)
-            return RepositoryResult(value: fallback, isStale: expired != nil, failure: failure)
         }
+        return RepositoryResult(
+            value: result.value ?? OrdersPage(orders: [], totalCount: 0, hasMore: false),
+            isStale: result.isStale,
+            failure: result.failure
+        )
     }
 
-    func fetchOrders(forceRefresh: Bool = false, withLoyaltyPoints: Bool, cacheTTL: TimeInterval = 600) async -> [Order] {
-        await fetchOrdersResult(forceRefresh: forceRefresh, withLoyaltyPoints: withLoyaltyPoints, cacheTTL: cacheTTL).value
+    func fetchOrdersPage(
+        limit: Int,
+        offset: Int,
+        withLoyaltyPoints: Bool,
+        forceRefresh: Bool,
+        cacheTTL: TimeInterval
+    ) async throws -> OrdersPage {
+        try await fetchOrdersPageResult(
+            limit: limit,
+            offset: offset,
+            withLoyaltyPoints: withLoyaltyPoints,
+            forceRefresh: forceRefresh,
+            cacheTTL: cacheTTL
+        ).valueOrThrow()
     }
 
     func fetchInvoice(orderUUID: String) async throws -> Data {
         try await client.fetchData(endpoint: .orderInvoice, method: .GET, id: orderUUID)
     }
 
-    func fetchOrder(orderUUID: String, forceRefresh: Bool = false, cacheTTL: TimeInterval = 300) async throws -> OrderDetail {
-        let cacheKey = "order_\(orderUUID)"
-        if !forceRefresh, let cached: OrderDetail = await cache.get(cacheKey) {
-            return cached
+    func fetchOrderResult(orderUUID: String, forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<OrderDetail?> {
+        await cachedRead(cache, key: "order_\(orderUUID)", forceRefresh: forceRefresh, cacheTTL: cacheTTL) {
+            try await fetchOrderRetryingWhilePending(orderUUID: orderUUID)
         }
-        let parameters = orderParameters
+    }
+
+    func fetchOrder(orderUUID: String, forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> OrderDetail {
+        try await fetchOrderResult(orderUUID: orderUUID, forceRefresh: forceRefresh, cacheTTL: cacheTTL).requiredValue()
+    }
+
+    private func fetchOrderRetryingWhilePending(orderUUID: String) async throws -> OrderDetail {
         let maxRetries = 5
         var lastError: Error?
         for attempt in 1...maxRetries {
@@ -101,18 +118,17 @@ final class OrdersRepositoryImpl: OrdersRepositoryType {
                 let order: OrderDetail = try await client.fetch(
                     endpoint: .customerOrders,
                     method: .GET,
-                    parameters: parameters,
+                    parameters: orderParameters,
                     id: orderUUID
                 )
                 if order.orderStatus != "pending" || attempt == maxRetries {
-                    await cache.set(cacheKey, value: order, ttl: cacheTTL)
                     return order
                 }
-                try? await Task.sleep(for: .seconds(1))
-            } catch let error where error is SdkError && "\(error)".contains("decoding") {
+                await retryPause(.seconds(1))
+            } catch let error as SdkError where error.isDecodingFailure {
                 lastError = error
                 if attempt == maxRetries { break }
-                try? await Task.sleep(for: .milliseconds(1500))
+                await retryPause(.milliseconds(1500))
             } catch {
                 throw error
             }
@@ -127,6 +143,7 @@ final class OrdersRepositoryImpl: OrdersRepositoryType {
         timeout: Duration,
         sleep: @Sendable (Duration) async throws -> Void
     ) async -> OrderSettlement {
+        let startedIn = await cache.generation()
         let clock = ContinuousClock()
         let deadline = clock.now.advanced(by: timeout)
         let floor = interval / .seconds(1)
@@ -145,7 +162,7 @@ final class OrdersRepositoryImpl: OrdersRepositoryType {
                 if probe.isFulfilled,
                    let order = await fetchOrderOnce(orderUUID: orderUUID, timeout: budget),
                    order.isFulfilled {
-                    await cache.set("order_\(orderUUID)", value: order, ttl: 300)
+                    await cache.set("order_\(orderUUID)", value: order, ttl: 300, ifStill: startedIn)
                     return .fulfilled(order)
                 }
             }
@@ -164,16 +181,12 @@ final class OrdersRepositoryImpl: OrdersRepositoryType {
         )
     }
 
-    func trackedOrder(orderUUID: String) async {
-        do {
-            let _: TrackedOrderResponse = try await client.fetch(
-                endpoint: .customerOrders,
-                method: .POST,
-                id: orderUUID
-            )
-        } catch {
-            // silently fail
-        }
+    func trackedOrder(orderUUID: String) async throws {
+        let _: TrackedOrderResponse = try await client.fetch(
+            endpoint: .customerOrders,
+            method: .POST,
+            id: orderUUID
+        )
     }
 
     func invalidateCache() async {

@@ -1,0 +1,18 @@
+<section id="errors" data-transition="fade">
+<p class="eyebrow">AFTER THE SALE</p>
+<h2>Handle errors the same way everywhere</h2>
+<div class="row">
+<div class="col wide">
+<p class="code">do {<br>&#160;&#160;try await buy(plan)<br>} catch let error as SdkError {<br>&#160;&#160;switch error {<br>&#160;&#160;case .authenticationRequired:&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="mk">// 1</span><br>&#160;&#160;&#160;&#160;showSignIn()<br>&#160;&#160;case .noInternetConnection:&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="mk">// 2</span><br>&#160;&#160;&#160;&#160;showOffline()<br>&#160;&#160;default:&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="mk">// 3</span><br>&#160;&#160;&#160;&#160;showMessage(error.errorDescription)<br>&#160;&#160;}<br>}</p>
+</div>
+<div class="col">
+<div class="note"><p class="num">1</p><p class="ntxt">The session has ended. Show the sign-in screen again.</p></div>
+<div class="note"><p class="num">2</p><p class="ntxt">No connection. Say so and offer a retry.</p></div>
+<div class="note"><p class="num">3</p><p class="ntxt"><b>errorDescription</b> is the platform’s own message, or a short English one from the SDK. Show your own localized text where customers need it, and keep <b>debugDescription</b> for your logs.</p></div>
+<p class="tip">A read shows the newest data it has, even a saved copy when the network fails. It throws only when it has nothing to show. The <b>Result</b> version, such as <b>fetchEsimsResult</b>, also tells you the copy is old.</p>
+</div>
+</div>
+<p class="foot">eSimplified iOS SDK · Integration guide</p>
+<img class="logo" src="images/logo.png" alt="eSimplified">
+<aside>Every failure from the SDK is an SdkError, so one handler covers the whole app. A call whose task you cancel throws Swift’s CancellationError instead, which needs no message. In the code, buy(plan) stands for your own function that makes the payment and order calls from steps 4 and 5. When the platform names a business reason, such as a phone number that still needs verifying, error.apiCode carries it so the app can react. When a refresh fails, a read returns the copy it saved earlier, so a screen keeps working offline; the Result versions give you the value, whether it is old, and the reason together.</aside>
+</section>

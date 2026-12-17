@@ -1,0 +1,16 @@
+<section id="ref2" data-transition="fade">
+<p class="eyebrow">REFERENCE · 2 OF 3</p>
+<h2>Every repository: orders, eSIMs and offers</h2>
+<table class="ref">
+<tr><th style="width:24%">Repository</th><th style="width:26%">What it is for</th><th>Main calls</th></tr>
+<tr><td>ordersRepository</td><td>Orders, invoices and waiting for an order</td><td>fetchOrder, fetchOrders, awaitSettlement, fetchInvoice, trackedOrder</td></tr>
+<tr><td>esimsRepository</td><td>The customer’s eSIMs and their settings</td><td>fetchEsims, fetchEsimDetails, updateEsimName, updateEsimAutoTopUpStatus, updateEsimArchivedStatus, updateEsimPrimaryStatus</td></tr>
+<tr><td>promoCodeRepository</td><td>Discount codes at checkout</td><td>applyPromocode, fetchPromocode, deletePromocode</td></tr>
+<tr><td>vouchersRepository</td><td>Voucher codes and gift cards</td><td>redeemVoucher, previewGiftCard, redeemGiftCard</td></tr>
+<tr><td>loyaltyRepository</td><td>Loyalty point balances and spending</td><td>fetchKredsBalance, initiateOtp, validateOtp</td></tr>
+<tr><td>visaRewardsRepository</td><td>Rewards for Visa cardholders</td><td>fetchVisaReward, fetchVisaValidation, redeemVisaReward</td></tr>
+</table>
+<p class="foot">eSimplified iOS SDK · Integration guide</p>
+<img class="logo" src="images/logo.png" alt="eSimplified">
+<aside>Orders and eSIMs are what a “My eSIMs” and “My orders” area is built from. Promo codes, vouchers, loyalty points and Visa rewards are optional: they only apply when your brand has them switched on with eSimplified. Ask your eSimplified contact which of these your account supports.</aside>
+</section>

@@ -1,0 +1,1579 @@
+ApiErrorCode.codeExpired: case codeExpired
+ApiErrorCode.emailNotVerified: case emailNotVerified
+ApiErrorCode.giftCardAlreadyRedeemed: case giftCardAlreadyRedeemed
+ApiErrorCode.giftCardInProgress: case giftCardInProgress
+ApiErrorCode.giftCardInvalid: case giftCardInvalid
+ApiErrorCode.giftCardNotActive: case giftCardNotActive
+ApiErrorCode.giftCardNotAvailable: case giftCardNotAvailable
+ApiErrorCode.giftCardPinRequired: case giftCardPinRequired
+ApiErrorCode.giftCardProductNotFound: case giftCardProductNotFound
+ApiErrorCode.giftCardUnavailable: case giftCardUnavailable
+ApiErrorCode.giftCardUnusable: case giftCardUnusable
+ApiErrorCode.init(rawValue:): init?(rawValue: String)
+ApiErrorCode.invalidCode: case invalidCode
+ApiErrorCode.noPendingVerification: case noPendingVerification
+ApiErrorCode.phoneAlreadyVerified: case phoneAlreadyVerified
+ApiErrorCode.phoneVerificationRequired: case phoneVerificationRequired
+ApiErrorCode.providerError: case providerError
+ApiErrorCode.tooManyRequests: case tooManyRequests
+ApiErrorCode: conforms to Equatable
+ApiErrorCode: conforms to Hashable
+ApiErrorCode: conforms to RawRepresentable
+ApiErrorCode: enum ApiErrorCode
+ApiErrorResponse.code: let code: String?
+ApiErrorResponse.detail: let detail: String?
+ApiErrorResponse.error: let error: String?
+ApiErrorResponse.init(error:detail:message:code:): init(error: String? = nil, detail: String? = nil, message: String? = nil, code: String? = nil)
+ApiErrorResponse.init(from:): init(from decoder: Decoder) throws
+ApiErrorResponse.message: let message: String?
+ApiErrorResponse: conforms to Decodable
+ApiErrorResponse: conforms to Encodable
+ApiErrorResponse: struct ApiErrorResponse
+ApiInvalid.init(from:): init(from decoder: Decoder) throws
+ApiInvalid.init(message:): init(message: String? = nil)
+ApiInvalid.message: let message: String?
+ApiInvalid: conforms to Decodable
+ApiInvalid: conforms to Encodable
+ApiInvalid: struct ApiInvalid
+AuthProvider.apple: case apple
+AuthProvider.google: case google
+AuthProvider.init(rawValue:): init?(rawValue: String)
+AuthProvider: conforms to Decodable
+AuthProvider: conforms to Encodable
+AuthProvider: conforms to Equatable
+AuthProvider: conforms to Hashable
+AuthProvider: conforms to RawRepresentable
+AuthProvider: enum AuthProvider
+AuthRepositoryType.changePassword(email:currentPassword:newPassword:): func changePassword(email: String, currentPassword: String, newPassword: String) async throws -> ChangePasswordResponse
+AuthRepositoryType.deleteAccount(): func deleteAccount() async throws -> DeleteAccountResponse
+AuthRepositoryType.forgotPassword(email:): func forgotPassword(email: String) async throws -> ForgotPasswordResponse
+AuthRepositoryType.login(email:password:): func login(email: String, password: String) async throws -> SignInCustomerResponse
+AuthRepositoryType.loginWithProvider(firstName:lastName:fullName:email:provider:providerAccountId:idToken:): func loginWithProvider(firstName: String, lastName: String, fullName: String, email: String, provider: AuthProvider, providerAccountId: String, idToken: String) async throws -> SignInCustomerResponse
+AuthRepositoryType.logout(): func logout() throws
+AuthRepositoryType.refreshSession(): func refreshSession() async throws -> SignInCustomerResponse
+AuthRepositoryType.register(request:): func register(request: RegisterCustomerRequest) async throws -> RegisterCustomerResponse
+AuthRepositoryType.resetPassword(email:token:newPassword:): func resetPassword(email: String, token: String, newPassword: String) async throws -> ChangePasswordResponse
+AuthRepositoryType.verifyEmail(email:token:code:orderUUID:): func verifyEmail(email: String?, token: String?, code: String?, orderUUID: String?) async throws -> VerifyEmailResponse
+AuthRepositoryType: protocol AuthRepositoryType
+AuthState.accessToken: var accessToken: String? { get }
+AuthState.authenticated(accessToken:refreshToken:expiresAt:): case authenticated(accessToken: String, refreshToken: String, expiresAt: Date)
+AuthState.customMirror: var customMirror: Mirror { get }
+AuthState.debugDescription: var debugDescription: String { get }
+AuthState.description: var description: String { get }
+AuthState.isAuthenticated: var isAuthenticated: Bool { get }
+AuthState.isExpired: var isExpired: Bool { get }
+AuthState.refreshToken: var refreshToken: String? { get }
+AuthState.unauthenticated: case unauthenticated
+AuthState: conforms to CustomDebugStringConvertible
+AuthState: conforms to CustomReflectable
+AuthState: conforms to CustomStringConvertible
+AuthState: conforms to Equatable
+AuthState: enum AuthState
+Author.init(from:): init(from decoder: Decoder) throws
+Author.init(name:location:): init(name: String? = nil, location: String? = nil)
+Author.location: let location: String?
+Author.name: let name: String?
+Author: conforms to Decodable
+Author: conforms to Encodable
+Author: struct Author
+ChangePasswordResponse.init(from:): init(from decoder: Decoder) throws
+ChangePasswordResponse.init(password_reset:): init(password_reset: Bool = false)
+ChangePasswordResponse.password_reset: var password_reset: Bool
+ChangePasswordResponse: conforms to Decodable
+ChangePasswordResponse: conforms to Encodable
+ChangePasswordResponse: struct ChangePasswordResponse
+CheckStockResponse.init(from:): init(from decoder: Decoder) throws
+CheckStockResponse.init(stock:package:promoCode:): init(stock: Bool = false, package: Package? = nil, promoCode: PromoCodeResponse? = nil)
+CheckStockResponse.package: let package: Package?
+CheckStockResponse.promoCode: var promoCode: PromoCodeResponse?
+CheckStockResponse.stock: let stock: Bool
+CheckStockResponse: conforms to Decodable
+CheckStockResponse: conforms to Encodable
+CheckStockResponse: struct CheckStockResponse
+CompanyStats.averageRating: let averageRating: String?
+CompanyStats.init(from:): init(from decoder: Decoder) throws
+CompanyStats.init(reviewCount:averageRating:): init(reviewCount: Int = 0, averageRating: String? = nil)
+CompanyStats.reviewCount: let reviewCount: Int
+CompanyStats: conforms to Decodable
+CompanyStats: conforms to Encodable
+CompanyStats: struct CompanyStats
+ContentBlock.encode(to:): func encode(to encoder: Encoder) throws
+ContentBlock.heading(_:): case heading(String)
+ContentBlock.init(from:): init(from decoder: Decoder) throws
+ContentBlock.list(_:): case list(ContentList)
+ContentBlock.paragraph(_:): case paragraph(String)
+ContentBlock.unknown: case unknown
+ContentBlock: conforms to Decodable
+ContentBlock: conforms to Encodable
+ContentBlock: conforms to Equatable
+ContentBlock: conforms to Hashable
+ContentBlock: conforms to Sendable
+ContentBlock: enum ContentBlock
+ContentDocument.blocks: let blocks: [ContentBlock]
+ContentDocument.children: let children: [ContentNode]
+ContentDocument.description: let description: String?
+ContentDocument.id: let id: String?
+ContentDocument.init(from:): init(from decoder: Decoder) throws
+ContentDocument.init(language:id:title:description:updatedAt:blocks:children:): init(language: String = "", id: String? = nil, title: String? = nil, description: String? = nil, updatedAt: String? = nil, blocks: [ContentBlock] = [], children: [ContentNode] = [])
+ContentDocument.language: let language: String
+ContentDocument.title: let title: String?
+ContentDocument.updatedAt: let updatedAt: String?
+ContentDocument: conforms to Decodable
+ContentDocument: conforms to Encodable
+ContentDocument: conforms to Equatable
+ContentDocument: conforms to Hashable
+ContentDocument: conforms to Sendable
+ContentDocument: struct ContentDocument
+ContentList.init(from:): init(from decoder: Decoder) throws
+ContentList.init(ordered:marker:items:): init(ordered: Bool = false, marker: ContentListMarker? = nil, items: [ContentListItem] = [])
+ContentList.items: let items: [ContentListItem]
+ContentList.marker: let marker: ContentListMarker?
+ContentList.ordered: let ordered: Bool
+ContentList: conforms to Decodable
+ContentList: conforms to Encodable
+ContentList: conforms to Equatable
+ContentList: conforms to Hashable
+ContentList: conforms to Sendable
+ContentList: struct ContentList
+ContentListItem.init(from:): init(from decoder: Decoder) throws
+ContentListItem.init(text:items:ordered:marker:): init(text: String = "", items: [ContentListItem] = [], ordered: Bool? = nil, marker: ContentListMarker? = nil)
+ContentListItem.items: let items: [ContentListItem]
+ContentListItem.marker: let marker: ContentListMarker?
+ContentListItem.ordered: let ordered: Bool?
+ContentListItem.text: let text: String
+ContentListItem: conforms to Decodable
+ContentListItem: conforms to Encodable
+ContentListItem: conforms to Equatable
+ContentListItem: conforms to Hashable
+ContentListItem: conforms to Sendable
+ContentListItem: struct ContentListItem
+ContentListMarker.alpha: case alpha
+ContentListMarker.bullet: case bullet
+ContentListMarker.decimal: case decimal
+ContentListMarker.init(from:): init(from decoder: Decoder) throws
+ContentListMarker.init(rawValue:): init?(rawValue: String)
+ContentListMarker: conforms to Decodable
+ContentListMarker: conforms to Encodable
+ContentListMarker: conforms to Equatable
+ContentListMarker: conforms to Hashable
+ContentListMarker: conforms to RawRepresentable
+ContentListMarker: conforms to Sendable
+ContentListMarker: enum ContentListMarker
+ContentNode.blocks: let blocks: [ContentBlock]
+ContentNode.children: let children: [ContentNode]
+ContentNode.description: let description: String?
+ContentNode.id: let id: String?
+ContentNode.init(from:): init(from decoder: Decoder) throws
+ContentNode.init(id:title:description:updatedAt:blocks:children:): init(id: String? = nil, title: String? = nil, description: String? = nil, updatedAt: String? = nil, blocks: [ContentBlock] = [], children: [ContentNode] = [])
+ContentNode.title: let title: String?
+ContentNode.updatedAt: let updatedAt: String?
+ContentNode: conforms to Decodable
+ContentNode: conforms to Encodable
+ContentNode: conforms to Equatable
+ContentNode: conforms to Hashable
+ContentNode: conforms to Sendable
+ContentNode: struct ContentNode
+CountriesRepositoryType.fetchAllCountries(forceRefresh:): func fetchAllCountries(forceRefresh: Bool = false) async throws -> [Country]
+CountriesRepositoryType.fetchAllCountries(forceRefresh:cacheTTL:): func fetchAllCountries(forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> [Country]
+CountriesRepositoryType.fetchAllCountriesResult(forceRefresh:): func fetchAllCountriesResult(forceRefresh: Bool = false) async -> RepositoryResult<[Country]>
+CountriesRepositoryType.fetchAllCountriesResult(forceRefresh:cacheTTL:): func fetchAllCountriesResult(forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<[Country]>
+CountriesRepositoryType.fetchPopularCountries(forceRefresh:): func fetchPopularCountries(forceRefresh: Bool = false) async throws -> [Country]
+CountriesRepositoryType.fetchPopularCountries(forceRefresh:cacheTTL:): func fetchPopularCountries(forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> [Country]
+CountriesRepositoryType.fetchPopularCountriesResult(forceRefresh:): func fetchPopularCountriesResult(forceRefresh: Bool = false) async -> RepositoryResult<[Country]>
+CountriesRepositoryType.fetchPopularCountriesResult(forceRefresh:cacheTTL:): func fetchPopularCountriesResult(forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<[Country]>
+CountriesRepositoryType.invalidateCache(): func invalidateCache() async
+CountriesRepositoryType.searchCountries(searchTerm:): func searchCountries(searchTerm: String) async throws -> [Country]
+CountriesRepositoryType: protocol CountriesRepositoryType
+Country.countryCode: let countryCode: String
+Country.countryFlag: let countryFlag: String
+Country.countryFlagCss: let countryFlagCss: String
+Country.countryName: let countryName: String
+Country.countryNameSlug: let countryNameSlug: String
+Country.currency: let currency: String?
+Country.currencyObject: let currencyObject: Currency?
+Country.fromPrice: let fromPrice: String?
+Country.id: let id: UUID
+Country.init(countryName:): init(countryName: String)
+Country.init(countryName:countryNameSlug:countryCode:): init(countryName: String, countryNameSlug: String, countryCode: String)
+Country.init(countryName:countryNameSlug:countryCode:countryFlag:countryFlagCss:isRegion:fromPrice:currency:currencyObject:): init(countryName: String = "", countryNameSlug: String = "", countryCode: String, countryFlag: String = "", countryFlagCss: String = "", isRegion: Bool = false, fromPrice: String? = nil, currency: String? = nil, currencyObject: Currency? = nil)
+Country.init(from:): init(from decoder: Decoder) throws
+Country.isRegion: let isRegion: Bool
+Country: conforms to Decodable
+Country: conforms to Encodable
+Country: conforms to Equatable
+Country: conforms to Hashable
+Country: conforms to Identifiable
+Country: struct Country
+CountryResponse.count: let count: Int
+CountryResponse.countries: let countries: [Country]
+CountryResponse.init(count:next:previous:countries:): init(count: Int = 0, next: String? = nil, previous: String? = nil, countries: [Country])
+CountryResponse.init(from:): init(from decoder: Decoder) throws
+CountryResponse.next: let next: String?
+CountryResponse.previous: let previous: String?
+CountryResponse: conforms to Decodable
+CountryResponse: conforms to Encodable
+CountryResponse: struct CountryResponse
+Currency.init(from:): init(from decoder: Decoder) throws
+Currency.init(symbol:iso:): init(symbol: String = "", iso: String)
+Currency.iso: let iso: String
+Currency.symbol: let symbol: String
+Currency: conforms to Decodable
+Currency: conforms to Encodable
+Currency: conforms to Equatable
+Currency: conforms to Hashable
+Currency: struct Currency
+CustomerEmail.email: let email: String
+CustomerEmail.init(email:): init(email: String)
+CustomerEmail.init(from:): init(from decoder: Decoder) throws
+CustomerEmail: conforms to Decodable
+CustomerEmail: conforms to Encodable
+CustomerEmail: struct CustomerEmail
+DefaultFalse.encode(to:): func encode(to encoder: Encoder) throws
+DefaultFalse.init(from:): init(from decoder: Decoder) throws
+DefaultFalse.init(wrappedValue:): init(wrappedValue: Bool = false)
+DefaultFalse.wrappedValue: var wrappedValue: Bool
+DefaultFalse: @propertyWrapper struct DefaultFalse
+DefaultFalse: conforms to Decodable
+DefaultFalse: conforms to Encodable
+DefaultFalse: conforms to Equatable
+DefaultFalse: conforms to Hashable
+DefaultFalse: conforms to Sendable
+DeleteAccountResponse.deleted: var deleted: Bool
+DeleteAccountResponse.init(deleted:): init(deleted: Bool = false)
+DeleteAccountResponse.init(from:): init(from decoder: Decoder) throws
+DeleteAccountResponse: conforms to Decodable
+DeleteAccountResponse: conforms to Encodable
+DeleteAccountResponse: struct DeleteAccountResponse
+DeletePaymentMethodResponse.detail: let detail: String?
+DeletePaymentMethodResponse.init(detail:): init(detail: String? = nil)
+DeletePaymentMethodResponse.init(from:): init(from decoder: Decoder) throws
+DeletePaymentMethodResponse: conforms to Decodable
+DeletePaymentMethodResponse: conforms to Encodable
+DeletePaymentMethodResponse: conforms to Equatable
+DeletePaymentMethodResponse: struct DeletePaymentMethodResponse
+DestinationFaqResponse.faqs: let faqs: [Faq]
+DestinationFaqResponse.init(from:): init(from decoder: Decoder) throws
+DestinationFaqResponse.init(slug:name:language:faqs:): init(slug: String, name: String = "", language: String = "", faqs: [Faq])
+DestinationFaqResponse.language: let language: String
+DestinationFaqResponse.name: let name: String
+DestinationFaqResponse.slug: let slug: String
+DestinationFaqResponse: conforms to Decodable
+DestinationFaqResponse: conforms to Encodable
+DestinationFaqResponse: conforms to Equatable
+DestinationFaqResponse: conforms to Hashable
+DestinationFaqResponse: struct DestinationFaqResponse
+Esim.activationCode: let activationCode: String?
+Esim.androidSha: let androidSha: Bool
+Esim.archived: let archived: Bool
+Esim.assignedDate: let assignedDate: String
+Esim.autoTopUp: let autoTopUp: Bool
+Esim.canInstallDirectly: var canInstallDirectly: Bool { get }
+Esim.country: let country: Country?
+Esim.dataUsageRemainingBytes: var dataUsageRemainingBytes: Int
+Esim.dataUsageRemainingGigabytes: var dataUsageRemainingGigabytes: Double
+Esim.dateActivatedEpoch: let dateActivatedEpoch: Int?
+Esim.dateExpiryEpoch: let dateExpiryEpoch: Int?
+Esim.daysLeftToExpiry: let daysLeftToExpiry: Int?
+Esim.esimName: let esimName: String?
+Esim.esimProvider: let esimProvider: String?
+Esim.hasUnlimitedPackage: var hasUnlimitedPackage: Bool { get }
+Esim.iccid: let iccid: String
+Esim.id: var id: String { get }
+Esim.init(from:): init(from decoder: Decoder) throws
+Esim.init(iccid:country:orderUUID:androidSha:archived:orderNumber:assignedDate:packageDetails:dataUsageRemainingBytes:dataUsageRemainingGigabytes:dateActivatedEpoch:dateExpiryEpoch:daysLeftToExpiry:profile:esimName:autoTopUp:isPrimary:isUniversal:smDpAddress:activationCode:qrCodeImageBase64:esimProvider:): init(iccid: String, country: Country? = nil, orderUUID: String? = nil, androidSha: Bool = false, archived: Bool = false, orderNumber: String? = nil, assignedDate: String = "", packageDetails: [PackageDetail]? = nil, dataUsageRemainingBytes: Int = 0, dataUsageRemainingGigabytes: Double = 0, dateActivatedEpoch: Int? = nil, dateExpiryEpoch: Int? = nil, daysLeftToExpiry: Int? = nil, profile: EsimProfile? = nil, esimName: String? = nil, autoTopUp: Bool = false, isPrimary: Bool = false, isUniversal: Bool = false, smDpAddress: String? = nil, activationCode: String? = nil, qrCodeImageBase64: String? = nil, esimProvider: String? = nil)
+Esim.isPrimary: let isPrimary: Bool
+Esim.isUniversal: @DefaultFalse var isUniversal: Bool { get set }
+Esim.orderNumber: let orderNumber: String?
+Esim.orderUUID: let orderUUID: String?
+Esim.packageDetails: var packageDetails: [PackageDetail]?
+Esim.profile: var profile: EsimProfile?
+Esim.qrCodeImageBase64: let qrCodeImageBase64: String?
+Esim.smDpAddress: let smDpAddress: String?
+Esim: conforms to Decodable
+Esim: conforms to Encodable
+Esim: conforms to Equatable
+Esim: conforms to Hashable
+Esim: conforms to Identifiable
+Esim: struct Esim
+EsimInfo.androidSha: let androidSha: Bool
+EsimInfo.assignedDate: let assignedDate: String
+EsimInfo.country: let country: String
+EsimInfo.esimName: let esimName: String?
+EsimInfo.iccid: let iccid: String
+EsimInfo.init(from:): init(from decoder: Decoder) throws
+EsimInfo.init(iccid:country:matchingID:androidSha:smDpAddress:assignedDate:premium:esimName:isUniversal:): init(iccid: String, country: String = "", matchingID: String = "", androidSha: Bool = false, smDpAddress: String = "", assignedDate: String = "", premium: Bool = false, esimName: String? = nil, isUniversal: Bool = false)
+EsimInfo.isUniversal: @DefaultFalse var isUniversal: Bool { get set }
+EsimInfo.matchingID: let matchingID: String
+EsimInfo.premium: let premium: Bool
+EsimInfo.smDpAddress: let smDpAddress: String
+EsimInfo: conforms to Decodable
+EsimInfo: conforms to Encodable
+EsimInfo: struct EsimInfo
+EsimOrderState.autoTopUp: case autoTopUp
+EsimOrderState.buy: case buy
+EsimOrderState.complimentary: case complimentary
+EsimOrderState.init(rawValue:): init?(rawValue: String)
+EsimOrderState.topUP: case topUP
+EsimOrderState: conforms to Equatable
+EsimOrderState: conforms to Hashable
+EsimOrderState: conforms to RawRepresentable
+EsimOrderState: enum EsimOrderState
+EsimProfile.activationCode: let activationCode: String?
+EsimProfile.ccRequired: let ccRequired: Bool?
+EsimProfile.esimStatus: var esimStatus: EsimStatus? { get }
+EsimProfile.init(from:): init(from decoder: Decoder) throws
+EsimProfile.init(state:lastOperationDate:activationCode:reuseRemainingCount:reuseEnabled:ccRequired:releaseDate:stateMessage:lastOperationDateUTC:releaseDateUTC:): init(state: String? = nil, lastOperationDate: Int? = nil, activationCode: String? = nil, reuseRemainingCount: Int? = nil, reuseEnabled: Bool? = nil, ccRequired: Bool? = nil, releaseDate: Int? = nil, stateMessage: String? = nil, lastOperationDateUTC: String? = nil, releaseDateUTC: String? = nil)
+EsimProfile.lastOperationDate: let lastOperationDate: Int?
+EsimProfile.lastOperationDateUTC: let lastOperationDateUTC: String?
+EsimProfile.releaseDate: let releaseDate: Int?
+EsimProfile.releaseDateUTC: let releaseDateUTC: String?
+EsimProfile.reuseEnabled: let reuseEnabled: Bool?
+EsimProfile.reuseRemainingCount: let reuseRemainingCount: Int?
+EsimProfile.state: let state: String?
+EsimProfile.stateMessage: let stateMessage: String?
+EsimProfile: conforms to Decodable
+EsimProfile: conforms to Encodable
+EsimProfile: conforms to Equatable
+EsimProfile: conforms to Hashable
+EsimProfile: struct EsimProfile
+EsimStatus.deleted: case deleted
+EsimStatus.disabled: case disabled
+EsimStatus.downloaded: case downloaded
+EsimStatus.enabled: case enabled
+EsimStatus.error: case error
+EsimStatus.init(rawValue:): init?(rawValue: String)
+EsimStatus.installed: case installed
+EsimStatus.released: case released
+EsimStatus: conforms to Equatable
+EsimStatus: conforms to Hashable
+EsimStatus: conforms to RawRepresentable
+EsimStatus: enum EsimStatus
+EsimplifiedSdk.authRepository: let authRepository: AuthRepositoryType
+EsimplifiedSdk.clearAllCaches(): func clearAllCaches() async
+EsimplifiedSdk.config: let config: SdkConfig
+EsimplifiedSdk.countriesRepository: let countriesRepository: CountriesRepositoryType
+EsimplifiedSdk.esimsRepository: let esimsRepository: EsimsRepositoryType
+EsimplifiedSdk.faqAndSupportRepository: let faqAndSupportRepository: FaqAndSupportRepositoryType
+EsimplifiedSdk.initialize(config:storageProvider:sessionProvider:tokenRefresher:): @discardableResult static func initialize(config: SdkConfig, storageProvider: StorageProvider? = nil, sessionProvider: SessionProvider? = nil, tokenRefresher: TokenRefresher? = nil) -> EsimplifiedSdk
+EsimplifiedSdk.localizationRepository: let localizationRepository: LocalizationRepositoryType
+EsimplifiedSdk.loyaltyRepository: let loyaltyRepository: LoyaltyRepositoryType
+EsimplifiedSdk.marketingRepository: let marketingRepository: MarketingRepositoryType
+EsimplifiedSdk.notificationRepository: let notificationRepository: NotificationRepositoryType
+EsimplifiedSdk.ordersRepository: let ordersRepository: OrdersRepositoryType
+EsimplifiedSdk.packagesRepository: let packagesRepository: PackagesRepositoryType
+EsimplifiedSdk.paymentsRepository: let paymentsRepository: PaymentsRepositoryType
+EsimplifiedSdk.phoneVerificationRepository: let phoneVerificationRepository: PhoneVerificationRepositoryType
+EsimplifiedSdk.promoCodeRepository: let promoCodeRepository: PromoCodeRepositoryType
+EsimplifiedSdk.sessionProvider: let sessionProvider: SessionProvider
+EsimplifiedSdk.storeReviewRepository: let storeReviewRepository: StoreReviewRepositoryType
+EsimplifiedSdk.themeRepository: let themeRepository: ThemeRepositoryType
+EsimplifiedSdk.userRepository: let userRepository: UserRepositoryType
+EsimplifiedSdk.visaRewardsRepository: let visaRewardsRepository: VisaRewardsRepositoryType
+EsimplifiedSdk.vouchersRepository: let vouchersRepository: VouchersRepositoryType
+EsimplifiedSdk: final class EsimplifiedSdk
+EsimsRepositoryType.fetchEsimDetails(iccid:includeBase64QrCode:forceRefresh:): func fetchEsimDetails(iccid: String, includeBase64QrCode: Bool = false, forceRefresh: Bool = false) async throws -> Esim
+EsimsRepositoryType.fetchEsimDetails(iccid:includeBase64QrCode:forceRefresh:cacheTTL:): func fetchEsimDetails(iccid: String, includeBase64QrCode: Bool, forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> Esim
+EsimsRepositoryType.fetchEsimDetailsResult(iccid:includeBase64QrCode:forceRefresh:): func fetchEsimDetailsResult(iccid: String, includeBase64QrCode: Bool = false, forceRefresh: Bool = false) async -> RepositoryResult<Esim?>
+EsimsRepositoryType.fetchEsimDetailsResult(iccid:includeBase64QrCode:forceRefresh:cacheTTL:): func fetchEsimDetailsResult(iccid: String, includeBase64QrCode: Bool, forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<Esim?>
+EsimsRepositoryType.fetchEsims(archivedEsims:showLegacy:isPrimary:includeBase64QrCode:forceRefresh:): func fetchEsims(archivedEsims: Bool, showLegacy: Bool? = nil, isPrimary: Bool? = nil, includeBase64QrCode: Bool = false, forceRefresh: Bool = false) async throws -> [Esim]
+EsimsRepositoryType.fetchEsims(archivedEsims:showLegacy:isPrimary:includeBase64QrCode:forceRefresh:cacheTTL:): func fetchEsims(archivedEsims: Bool, showLegacy: Bool?, isPrimary: Bool?, includeBase64QrCode: Bool, forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> [Esim]
+EsimsRepositoryType.fetchEsimsResult(archivedEsims:showLegacy:isPrimary:includeBase64QrCode:forceRefresh:): func fetchEsimsResult(archivedEsims: Bool, showLegacy: Bool? = nil, isPrimary: Bool? = nil, includeBase64QrCode: Bool = false, forceRefresh: Bool = false) async -> RepositoryResult<[Esim]>
+EsimsRepositoryType.fetchEsimsResult(archivedEsims:showLegacy:isPrimary:includeBase64QrCode:forceRefresh:cacheTTL:): func fetchEsimsResult(archivedEsims: Bool, showLegacy: Bool?, isPrimary: Bool?, includeBase64QrCode: Bool, forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<[Esim]>
+EsimsRepositoryType.invalidateCache(): func invalidateCache() async
+EsimsRepositoryType.updateEsimArchivedStatus(status:iccid:): func updateEsimArchivedStatus(status: Bool, iccid: String) async throws
+EsimsRepositoryType.updateEsimAutoTopUpStatus(status:iccid:): func updateEsimAutoTopUpStatus(status: Bool, iccid: String) async throws
+EsimsRepositoryType.updateEsimName(customName:iccid:): func updateEsimName(customName: String, iccid: String) async throws
+EsimsRepositoryType.updateEsimPrimaryStatus(status:iccid:): func updateEsimPrimaryStatus(status: Bool, iccid: String) async throws
+EsimsRepositoryType: protocol EsimsRepositoryType
+EsimsResponse.count: let count: Int
+EsimsResponse.esims: let esims: [Esim]
+EsimsResponse.init(count:next:previous:esims:): init(count: Int = 0, next: String? = nil, previous: String? = nil, esims: [Esim])
+EsimsResponse.init(from:): init(from decoder: Decoder) throws
+EsimsResponse.next: let next: String?
+EsimsResponse.previous: let previous: String?
+EsimsResponse: conforms to Decodable
+EsimsResponse: conforms to Encodable
+EsimsResponse: struct EsimsResponse
+Faq.answer: let answer: String
+Faq.init(from:): init(from decoder: Decoder) throws
+Faq.init(question:answer:): init(question: String = "", answer: String = "")
+Faq.question: let question: String
+Faq: conforms to Decodable
+Faq: conforms to Encodable
+Faq: conforms to Equatable
+Faq: conforms to Hashable
+Faq: struct Faq
+FaqAndSupportRepositoryType.fetchDestinationFaqs(countryNameSlug:forceRefresh:): func fetchDestinationFaqs(countryNameSlug: String, forceRefresh: Bool = false) async throws -> [Faq]
+FaqAndSupportRepositoryType.fetchDestinationFaqs(countryNameSlug:forceRefresh:cacheTTL:): func fetchDestinationFaqs(countryNameSlug: String, forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> [Faq]
+FaqAndSupportRepositoryType.fetchDestinationFaqsResult(countryNameSlug:forceRefresh:): func fetchDestinationFaqsResult(countryNameSlug: String, forceRefresh: Bool = false) async -> RepositoryResult<[Faq]>
+FaqAndSupportRepositoryType.fetchDestinationFaqsResult(countryNameSlug:forceRefresh:cacheTTL:): func fetchDestinationFaqsResult(countryNameSlug: String, forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<[Faq]>
+FaqAndSupportRepositoryType.fetchFaqs(language:forceRefresh:): func fetchFaqs(language: String, forceRefresh: Bool = false) async throws -> ContentDocument
+FaqAndSupportRepositoryType.fetchFaqs(language:forceRefresh:cacheTTL:): func fetchFaqs(language: String, forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> ContentDocument
+FaqAndSupportRepositoryType.fetchFaqsResult(language:forceRefresh:): func fetchFaqsResult(language: String, forceRefresh: Bool = false) async -> RepositoryResult<ContentDocument?>
+FaqAndSupportRepositoryType.fetchFaqsResult(language:forceRefresh:cacheTTL:): func fetchFaqsResult(language: String, forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<ContentDocument?>
+FaqAndSupportRepositoryType.fetchPrivacy(language:forceRefresh:): func fetchPrivacy(language: String, forceRefresh: Bool = false) async throws -> ContentDocument
+FaqAndSupportRepositoryType.fetchPrivacy(language:forceRefresh:cacheTTL:): func fetchPrivacy(language: String, forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> ContentDocument
+FaqAndSupportRepositoryType.fetchPrivacyResult(language:forceRefresh:): func fetchPrivacyResult(language: String, forceRefresh: Bool = false) async -> RepositoryResult<ContentDocument?>
+FaqAndSupportRepositoryType.fetchPrivacyResult(language:forceRefresh:cacheTTL:): func fetchPrivacyResult(language: String, forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<ContentDocument?>
+FaqAndSupportRepositoryType.fetchTerms(language:forceRefresh:): func fetchTerms(language: String, forceRefresh: Bool = false) async throws -> ContentDocument
+FaqAndSupportRepositoryType.fetchTerms(language:forceRefresh:cacheTTL:): func fetchTerms(language: String, forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> ContentDocument
+FaqAndSupportRepositoryType.fetchTermsResult(language:forceRefresh:): func fetchTermsResult(language: String, forceRefresh: Bool = false) async -> RepositoryResult<ContentDocument?>
+FaqAndSupportRepositoryType.fetchTermsResult(language:forceRefresh:cacheTTL:): func fetchTermsResult(language: String, forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<ContentDocument?>
+FaqAndSupportRepositoryType.invalidateCache(): func invalidateCache() async
+FaqAndSupportRepositoryType: protocol FaqAndSupportRepositoryType
+ForgotPasswordResponse.customerID: var customerID: String?
+ForgotPasswordResponse.detail: var detail: String?
+ForgotPasswordResponse.email: var email: String?
+ForgotPasswordResponse.init(email:detail:customerID:): init(email: String? = nil, detail: String? = nil, customerID: String? = "")
+ForgotPasswordResponse.init(from:): init(from decoder: Decoder) throws
+ForgotPasswordResponse: conforms to Decodable
+ForgotPasswordResponse: conforms to Encodable
+ForgotPasswordResponse: struct ForgotPasswordResponse
+GiftCardPackage.country: let country: String?
+GiftCardPackage.data: let data: String?
+GiftCardPackage.init(from:): init(from decoder: Decoder) throws
+GiftCardPackage.init(packageTypeId:name:country:data:validityDays:): init(packageTypeId: Int, name: String = "", country: String? = nil, data: String? = nil, validityDays: Int? = nil)
+GiftCardPackage.name: let name: String
+GiftCardPackage.packageTypeId: let packageTypeId: Int
+GiftCardPackage.validityDays: let validityDays: Int?
+GiftCardPackage: conforms to Decodable
+GiftCardPackage: conforms to Encodable
+GiftCardPackage: conforms to Equatable
+GiftCardPackage: conforms to Hashable
+GiftCardPackage: struct GiftCardPackage
+GiftCardPreviewRequest.init(from:): init(from decoder: Decoder) throws
+GiftCardPreviewRequest.init(pin:): init(pin: String)
+GiftCardPreviewRequest.pin: let pin: String
+GiftCardPreviewRequest: conforms to Decodable
+GiftCardPreviewRequest: conforms to Encodable
+GiftCardPreviewRequest: struct GiftCardPreviewRequest
+GiftCardPreviewResponse.init(from:): init(from decoder: Decoder) throws
+GiftCardPreviewResponse.init(package:): init(package: GiftCardPackage? = nil)
+GiftCardPreviewResponse.package: let package: GiftCardPackage?
+GiftCardPreviewResponse: conforms to Decodable
+GiftCardPreviewResponse: conforms to Encodable
+GiftCardPreviewResponse: struct GiftCardPreviewResponse
+GiftCardRedeemRequest.acquisitionSource: let acquisitionSource: String?
+GiftCardRedeemRequest.email: let email: String?
+GiftCardRedeemRequest.firstName: let firstName: String?
+GiftCardRedeemRequest.init(from:): init(from decoder: Decoder) throws
+GiftCardRedeemRequest.init(pin:firstName:lastName:email:marketingOptIn:acquisitionSource:): init(pin: String, firstName: String? = nil, lastName: String? = nil, email: String? = nil, marketingOptIn: Bool? = nil, acquisitionSource: String? = "gift-card")
+GiftCardRedeemRequest.lastName: let lastName: String?
+GiftCardRedeemRequest.marketingOptIn: let marketingOptIn: Bool?
+GiftCardRedeemRequest.pin: let pin: String
+GiftCardRedeemRequest: conforms to Decodable
+GiftCardRedeemRequest: conforms to Encodable
+GiftCardRedeemRequest: struct GiftCardRedeemRequest
+GiftCardRedeemResponse.awaitsEmailVerification: var awaitsEmailVerification: Bool { get }
+GiftCardRedeemResponse.email: let email: String?
+GiftCardRedeemResponse.init(from:): init(from decoder: Decoder) throws
+GiftCardRedeemResponse.init(redeemed:success:message:email:orderUUID:package:redirectUrl:): init(redeemed: Bool? = nil, success: Bool? = nil, message: String? = nil, email: String? = nil, orderUUID: String? = nil, package: GiftCardPackage? = nil, redirectUrl: String? = nil)
+GiftCardRedeemResponse.isRedeemed: var isRedeemed: Bool { get }
+GiftCardRedeemResponse.message: let message: String?
+GiftCardRedeemResponse.orderUUID: let orderUUID: String?
+GiftCardRedeemResponse.package: let package: GiftCardPackage?
+GiftCardRedeemResponse.redeemed: let redeemed: Bool?
+GiftCardRedeemResponse.redirectUrl: let redirectUrl: String?
+GiftCardRedeemResponse.success: let success: Bool?
+GiftCardRedeemResponse: conforms to Decodable
+GiftCardRedeemResponse: conforms to Encodable
+GiftCardRedeemResponse: struct GiftCardRedeemResponse
+KeyedDecodingContainer.decode(_:forKey:): func decode(_ type: DefaultFalse.Type, forKey key: Key) throws -> DefaultFalse
+KredsLoyaltyBalanceResponse.init(from:): init(from decoder: Decoder) throws
+KredsLoyaltyBalanceResponse.init(totalLoyaltyPoints:totalLoyaltyPointsDetail:): init(totalLoyaltyPoints: Int = 0, totalLoyaltyPointsDetail: LoyaltyPointsDetail? = nil)
+KredsLoyaltyBalanceResponse.totalLoyaltyPoints: let totalLoyaltyPoints: Int
+KredsLoyaltyBalanceResponse.totalLoyaltyPointsDetail: let totalLoyaltyPointsDetail: LoyaltyPointsDetail?
+KredsLoyaltyBalanceResponse: conforms to Decodable
+KredsLoyaltyBalanceResponse: conforms to Encodable
+KredsLoyaltyBalanceResponse: struct KredsLoyaltyBalanceResponse
+KredsQuoteNotice.code: let code: String?
+KredsQuoteNotice.init(code:message:): init(code: String? = nil, message: String? = nil)
+KredsQuoteNotice.init(from:): init(from decoder: Decoder) throws
+KredsQuoteNotice.message: let message: String?
+KredsQuoteNotice: conforms to Decodable
+KredsQuoteNotice: conforms to Encodable
+KredsQuoteNotice: struct KredsQuoteNotice
+KredsQuoteOrderCurrency.currency: let currency: Currency?
+KredsQuoteOrderCurrency.exchangeRateToUsd: let exchangeRateToUsd: String?
+KredsQuoteOrderCurrency.init(exchangeRateToUsd:subtotal:packageDiscount:promoDiscount:pointsApplied:total:currency:): init(exchangeRateToUsd: String? = nil, subtotal: String? = nil, packageDiscount: String? = nil, promoDiscount: String? = nil, pointsApplied: String? = nil, total: String? = nil, currency: Currency? = nil)
+KredsQuoteOrderCurrency.init(from:): init(from decoder: Decoder) throws
+KredsQuoteOrderCurrency.packageDiscount: let packageDiscount: String?
+KredsQuoteOrderCurrency.pointsApplied: let pointsApplied: String?
+KredsQuoteOrderCurrency.promoDiscount: let promoDiscount: String?
+KredsQuoteOrderCurrency.subtotal: let subtotal: String?
+KredsQuoteOrderCurrency.total: let total: String?
+KredsQuoteOrderCurrency: conforms to Decodable
+KredsQuoteOrderCurrency: conforms to Encodable
+KredsQuoteOrderCurrency: struct KredsQuoteOrderCurrency
+KredsQuotePoints.appliedCents: let appliedCents: Int?
+KredsQuotePoints.appliedValue: let appliedValue: KredsQuoteValue?
+KredsQuotePoints.appliedValuePreferred: let appliedValuePreferred: KredsQuoteValue?
+KredsQuotePoints.appliedValueUsd: let appliedValueUsd: KredsQuoteValue?
+KredsQuotePoints.init(from:): init(from decoder: Decoder) throws
+KredsQuotePoints.init(requestedCents:appliedCents:appliedValue:appliedValueUsd:appliedValuePreferred:): init(requestedCents: Int? = nil, appliedCents: Int? = nil, appliedValue: KredsQuoteValue? = nil, appliedValueUsd: KredsQuoteValue? = nil, appliedValuePreferred: KredsQuoteValue? = nil)
+KredsQuotePoints.requestedCents: let requestedCents: Int?
+KredsQuotePoints: conforms to Decodable
+KredsQuotePoints: conforms to Encodable
+KredsQuotePoints: struct KredsQuotePoints
+KredsQuotePreferredPricing.currency: let currency: Currency?
+KredsQuotePreferredPricing.init(from:): init(from decoder: Decoder) throws
+KredsQuotePreferredPricing.init(total:currency:): init(total: String? = nil, currency: Currency? = nil)
+KredsQuotePreferredPricing.total: let total: String?
+KredsQuotePreferredPricing: conforms to Decodable
+KredsQuotePreferredPricing: conforms to Encodable
+KredsQuotePreferredPricing: struct KredsQuotePreferredPricing
+KredsQuotePricing.init(from:): init(from decoder: Decoder) throws
+KredsQuotePricing.init(orderCurrency:usd:preferredCurrency:): init(orderCurrency: KredsQuoteOrderCurrency? = nil, usd: KredsQuoteUsdPricing? = nil, preferredCurrency: KredsQuotePreferredPricing? = nil)
+KredsQuotePricing.orderCurrency: let orderCurrency: KredsQuoteOrderCurrency?
+KredsQuotePricing.preferredCurrency: let preferredCurrency: KredsQuotePreferredPricing?
+KredsQuotePricing.usd: let usd: KredsQuoteUsdPricing?
+KredsQuotePricing: conforms to Decodable
+KredsQuotePricing: conforms to Encodable
+KredsQuotePricing: struct KredsQuotePricing
+KredsQuoteRequest.init(package_type_id:loyalty_points_amount:): init(package_type_id: Int, loyalty_points_amount: Double)
+KredsQuoteRequest.loyalty_points_amount: let loyalty_points_amount: Double
+KredsQuoteRequest.package_type_id: let package_type_id: Int
+KredsQuoteRequest: conforms to Encodable
+KredsQuoteRequest: struct KredsQuoteRequest
+KredsQuoteResponse.currency: let currency: Currency?
+KredsQuoteResponse.init(from:): init(from decoder: Decoder) throws
+KredsQuoteResponse.init(packageTypeID:currency:preferredCurrency:pricing:points:notices:): init(packageTypeID: Int? = nil, currency: Currency? = nil, preferredCurrency: Currency? = nil, pricing: KredsQuotePricing? = nil, points: KredsQuotePoints? = nil, notices: [KredsQuoteNotice]? = nil)
+KredsQuoteResponse.notices: let notices: [KredsQuoteNotice]?
+KredsQuoteResponse.packageTypeID: let packageTypeID: Int?
+KredsQuoteResponse.points: let points: KredsQuotePoints?
+KredsQuoteResponse.preferredCurrency: let preferredCurrency: Currency?
+KredsQuoteResponse.pricing: let pricing: KredsQuotePricing?
+KredsQuoteResponse: conforms to Decodable
+KredsQuoteResponse: conforms to Encodable
+KredsQuoteResponse: struct KredsQuoteResponse
+KredsQuoteUsdPricing.currency: let currency: Currency?
+KredsQuoteUsdPricing.init(from:): init(from decoder: Decoder) throws
+KredsQuoteUsdPricing.init(subtotal:packageDiscount:promoDiscount:pointsApplied:total:currency:): init(subtotal: String? = nil, packageDiscount: String? = nil, promoDiscount: String? = nil, pointsApplied: String? = nil, total: String? = nil, currency: Currency? = nil)
+KredsQuoteUsdPricing.packageDiscount: let packageDiscount: String?
+KredsQuoteUsdPricing.pointsApplied: let pointsApplied: String?
+KredsQuoteUsdPricing.promoDiscount: let promoDiscount: String?
+KredsQuoteUsdPricing.subtotal: let subtotal: String?
+KredsQuoteUsdPricing.total: let total: String?
+KredsQuoteUsdPricing: conforms to Decodable
+KredsQuoteUsdPricing: conforms to Encodable
+KredsQuoteUsdPricing: struct KredsQuoteUsdPricing
+KredsQuoteValue.amount: let amount: String?
+KredsQuoteValue.currency: let currency: Currency?
+KredsQuoteValue.init(amount:currency:): init(amount: String? = nil, currency: Currency? = nil)
+KredsQuoteValue.init(from:): init(from decoder: Decoder) throws
+KredsQuoteValue: conforms to Decodable
+KredsQuoteValue: conforms to Encodable
+KredsQuoteValue: struct KredsQuoteValue
+Localization.currencies: let currencies: [SupportedCurrency]
+Localization.defaultCurrency: let defaultCurrency: String?
+Localization.defaultLanguage: let defaultLanguage: String?
+Localization.init(defaultCurrency:currencies:defaultLanguage:languages:): init(defaultCurrency: String? = nil, currencies: [SupportedCurrency] = [], defaultLanguage: String? = nil, languages: [SupportedLanguage] = [])
+Localization.init(from:): init(from decoder: Decoder) throws
+Localization.languages: let languages: [SupportedLanguage]
+Localization: conforms to Decodable
+Localization: conforms to Encodable
+Localization: conforms to Equatable
+Localization: conforms to Hashable
+Localization: conforms to Sendable
+Localization: struct Localization
+LocalizationInclude.currencies: case currencies
+LocalizationInclude.init(rawValue:): init?(rawValue: String)
+LocalizationInclude.languages: case languages
+LocalizationInclude: conforms to Equatable
+LocalizationInclude: conforms to Hashable
+LocalizationInclude: conforms to RawRepresentable
+LocalizationInclude: conforms to Sendable
+LocalizationInclude: enum LocalizationInclude
+LocalizationRepositoryType.fetchLocalization(include:forceRefresh:): func fetchLocalization(include: LocalizationInclude? = nil, forceRefresh: Bool = false) async throws -> Localization
+LocalizationRepositoryType.fetchLocalization(include:forceRefresh:cacheTTL:): func fetchLocalization(include: LocalizationInclude?, forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> Localization
+LocalizationRepositoryType.fetchLocalizationResult(include:forceRefresh:): func fetchLocalizationResult(include: LocalizationInclude? = nil, forceRefresh: Bool = false) async -> RepositoryResult<Localization>
+LocalizationRepositoryType.fetchLocalizationResult(include:forceRefresh:cacheTTL:): func fetchLocalizationResult(include: LocalizationInclude?, forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<Localization>
+LocalizationRepositoryType.invalidateCache(): func invalidateCache() async
+LocalizationRepositoryType: protocol LocalizationRepositoryType
+LocationDetails.city: var city: String?
+LocationDetails.country: var country: String?
+LocationDetails.countryCode: var countryCode: String?
+LocationDetails.init(country:countryCode:city:lat:lon:timezone:): init(country: String? = nil, countryCode: String? = nil, city: String? = nil, lat: Double? = nil, lon: Double? = nil, timezone: String? = nil)
+LocationDetails.init(from:): init(from decoder: Decoder) throws
+LocationDetails.lat: var lat: Double?
+LocationDetails.lon: var lon: Double?
+LocationDetails.timezone: var timezone: String?
+LocationDetails: conforms to Decodable
+LocationDetails: conforms to Encodable
+LocationDetails: struct LocationDetails
+LoyaltyPointsDetail.amount: let amount: String
+LoyaltyPointsDetail.amountLocalCurrency: let amountLocalCurrency: String?
+LoyaltyPointsDetail.amountLocalCurrencyCents: let amountLocalCurrencyCents: Int?
+LoyaltyPointsDetail.currency: let currency: Currency?
+LoyaltyPointsDetail.init(amount:amountLocalCurrency:amountLocalCurrencyCents:currency:original:): init(amount: String, amountLocalCurrency: String? = nil, amountLocalCurrencyCents: Int? = nil, currency: Currency? = nil, original: LoyaltyPointsOriginal? = nil)
+LoyaltyPointsDetail.init(from:): init(from decoder: Decoder) throws
+LoyaltyPointsDetail.original: let original: LoyaltyPointsOriginal?
+LoyaltyPointsDetail: conforms to Decodable
+LoyaltyPointsDetail: conforms to Encodable
+LoyaltyPointsDetail: struct LoyaltyPointsDetail
+LoyaltyPointsOriginal.amountUSD: let amountUSD: String
+LoyaltyPointsOriginal.currency: let currency: Currency?
+LoyaltyPointsOriginal.init(amountUSD:currency:): init(amountUSD: String = "", currency: Currency? = nil)
+LoyaltyPointsOriginal.init(from:): init(from decoder: Decoder) throws
+LoyaltyPointsOriginal: conforms to Decodable
+LoyaltyPointsOriginal: conforms to Encodable
+LoyaltyPointsOriginal: struct LoyaltyPointsOriginal
+LoyaltyProvider.init(rawValue:): init?(rawValue: String)
+LoyaltyProvider.kreds: case kreds
+LoyaltyProvider.mokafaa: case mokafaa
+LoyaltyProvider: conforms to Decodable
+LoyaltyProvider: conforms to Encodable
+LoyaltyProvider: conforms to Equatable
+LoyaltyProvider: conforms to Hashable
+LoyaltyProvider: conforms to RawRepresentable
+LoyaltyProvider: enum LoyaltyProvider
+LoyaltyRepositoryType.fetchKredsBalance(forceRefresh:): func fetchKredsBalance(forceRefresh: Bool = true) async throws -> KredsLoyaltyBalanceResponse
+LoyaltyRepositoryType.fetchKredsBalance(forceRefresh:cacheTTL:): func fetchKredsBalance(forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> KredsLoyaltyBalanceResponse
+LoyaltyRepositoryType.fetchKredsBalanceResult(forceRefresh:): func fetchKredsBalanceResult(forceRefresh: Bool = true) async -> RepositoryResult<KredsLoyaltyBalanceResponse?>
+LoyaltyRepositoryType.fetchKredsBalanceResult(forceRefresh:cacheTTL:): func fetchKredsBalanceResult(forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<KredsLoyaltyBalanceResponse?>
+LoyaltyRepositoryType.initiateOtp(purpose:): func initiateOtp(purpose: MokafaaOtpPurpose) async throws -> MokafaaOtpInitiateResponse
+LoyaltyRepositoryType.invalidateCache(): func invalidateCache() async
+LoyaltyRepositoryType.validateOtp(sessionId:otp:points:): func validateOtp(sessionId: String, otp: String, points: Int? = nil) async throws -> MokafaaOtpValidateResponse
+LoyaltyRepositoryType.validateOtp(sessionId:otp:points:packageTypeId:): func validateOtp(sessionId: String, otp: String, points: Int?, packageTypeId: Int?) async throws -> MokafaaOtpValidateResponse
+LoyaltyRepositoryType: protocol LoyaltyRepositoryType
+MarketingPromos.init(from:): init(from decoder: Decoder) throws
+MarketingPromos.init(promos:): init(promos: [Promo] = [])
+MarketingPromos.promos: let promos: [Promo]
+MarketingPromos: conforms to Decodable
+MarketingPromos: conforms to Encodable
+MarketingPromos: conforms to Equatable
+MarketingPromos: conforms to Hashable
+MarketingPromos: conforms to Sendable
+MarketingPromos: struct MarketingPromos
+MarketingRepositoryType.fetchPromos(language:forceRefresh:): func fetchPromos(language: String, forceRefresh: Bool = false) async throws -> [Promo]
+MarketingRepositoryType.fetchPromos(language:forceRefresh:cacheTTL:): func fetchPromos(language: String, forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> [Promo]
+MarketingRepositoryType.fetchPromosResult(language:forceRefresh:): func fetchPromosResult(language: String, forceRefresh: Bool = false) async -> RepositoryResult<[Promo]>
+MarketingRepositoryType.fetchPromosResult(language:forceRefresh:cacheTTL:): func fetchPromosResult(language: String, forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<[Promo]>
+MarketingRepositoryType.invalidateCache(): func invalidateCache() async
+MarketingRepositoryType: protocol MarketingRepositoryType
+MokafaaElection.elected: let elected: Bool?
+MokafaaElection.init(elected:): init(elected: Bool? = nil)
+MokafaaElection.init(from:): init(from decoder: Decoder) throws
+MokafaaElection: conforms to Decodable
+MokafaaElection: conforms to Encodable
+MokafaaElection: struct MokafaaElection
+MokafaaEnrollment.init(from:): init(from decoder: Decoder) throws
+MokafaaEnrollment.init(state:sessionExpiresAt:): init(state: MokafaaEnrollmentState? = nil, sessionExpiresAt: String? = nil)
+MokafaaEnrollment.sessionExpiresAt: let sessionExpiresAt: String?
+MokafaaEnrollment.state: let state: MokafaaEnrollmentState?
+MokafaaEnrollment: conforms to Decodable
+MokafaaEnrollment: conforms to Encodable
+MokafaaEnrollment: conforms to Equatable
+MokafaaEnrollment: struct MokafaaEnrollment
+MokafaaEnrollmentState.completed: case completed
+MokafaaEnrollmentState.elected: case elected
+MokafaaEnrollmentState.expired: case expired
+MokafaaEnrollmentState.init(rawValue:): init?(rawValue: String)
+MokafaaEnrollmentState.notElected: case notElected
+MokafaaEnrollmentState.pending: case pending
+MokafaaEnrollmentState: conforms to Decodable
+MokafaaEnrollmentState: conforms to Encodable
+MokafaaEnrollmentState: conforms to Equatable
+MokafaaEnrollmentState: conforms to Hashable
+MokafaaEnrollmentState: conforms to RawRepresentable
+MokafaaEnrollmentState: enum MokafaaEnrollmentState
+MokafaaOtpInitiateRequest.init(from:): init(from decoder: Decoder) throws
+MokafaaOtpInitiateRequest.init(purpose:): init(purpose: MokafaaOtpPurpose)
+MokafaaOtpInitiateRequest.platform: let platform: String
+MokafaaOtpInitiateRequest.purpose: let purpose: MokafaaOtpPurpose
+MokafaaOtpInitiateRequest: conforms to Decodable
+MokafaaOtpInitiateRequest: conforms to Encodable
+MokafaaOtpInitiateRequest: struct MokafaaOtpInitiateRequest
+MokafaaOtpInitiateResponse.expiresAt: let expiresAt: String?
+MokafaaOtpInitiateResponse.init(from:): init(from decoder: Decoder) throws
+MokafaaOtpInitiateResponse.init(sessionId:expiresAt:maskedPhoneNumber:): init(sessionId: String? = nil, expiresAt: String? = nil, maskedPhoneNumber: String? = nil)
+MokafaaOtpInitiateResponse.maskedPhoneNumber: let maskedPhoneNumber: String?
+MokafaaOtpInitiateResponse.sessionId: let sessionId: String?
+MokafaaOtpInitiateResponse: conforms to Decodable
+MokafaaOtpInitiateResponse: conforms to Encodable
+MokafaaOtpInitiateResponse: struct MokafaaOtpInitiateResponse
+MokafaaOtpPurpose.checkout: case checkout
+MokafaaOtpPurpose.enrollment: case enrollment
+MokafaaOtpPurpose.init(rawValue:): init?(rawValue: String)
+MokafaaOtpPurpose: conforms to Decodable
+MokafaaOtpPurpose: conforms to Encodable
+MokafaaOtpPurpose: conforms to Equatable
+MokafaaOtpPurpose: conforms to Hashable
+MokafaaOtpPurpose: conforms to RawRepresentable
+MokafaaOtpPurpose: enum MokafaaOtpPurpose
+MokafaaOtpStatus.confirmed: case confirmed
+MokafaaOtpStatus.failed: case failed
+MokafaaOtpStatus.init(rawValue:): init?(rawValue: String)
+MokafaaOtpStatus.reversed: case reversed
+MokafaaOtpStatus: conforms to Decodable
+MokafaaOtpStatus: conforms to Encodable
+MokafaaOtpStatus: conforms to Equatable
+MokafaaOtpStatus: conforms to Hashable
+MokafaaOtpStatus: conforms to RawRepresentable
+MokafaaOtpStatus: enum MokafaaOtpStatus
+MokafaaOtpValidateRequest.init(from:): init(from decoder: Decoder) throws
+MokafaaOtpValidateRequest.init(sessionId:otp:points:packageTypeId:): init(sessionId: String, otp: String, points: Int? = nil, packageTypeId: Int? = nil)
+MokafaaOtpValidateRequest.otp: let otp: String
+MokafaaOtpValidateRequest.packageTypeId: let packageTypeId: Int?
+MokafaaOtpValidateRequest.points: let points: Int?
+MokafaaOtpValidateRequest.sessionId: let sessionId: String
+MokafaaOtpValidateRequest: conforms to Decodable
+MokafaaOtpValidateRequest: conforms to Encodable
+MokafaaOtpValidateRequest: struct MokafaaOtpValidateRequest
+MokafaaOtpValidateResponse.init(from:): init(from decoder: Decoder) throws
+MokafaaOtpValidateResponse.init(status:pointsRedeemed:pointsBalance:): init(status: MokafaaOtpStatus? = nil, pointsRedeemed: Int? = nil, pointsBalance: Int? = nil)
+MokafaaOtpValidateResponse.pointsBalance: let pointsBalance: Int?
+MokafaaOtpValidateResponse.pointsRedeemed: let pointsRedeemed: Int?
+MokafaaOtpValidateResponse.status: let status: MokafaaOtpStatus?
+MokafaaOtpValidateResponse: conforms to Decodable
+MokafaaOtpValidateResponse: conforms to Encodable
+MokafaaOtpValidateResponse: struct MokafaaOtpValidateResponse
+NotificationRepositoryType.fetchNotificationSettings(): func fetchNotificationSettings() async throws -> [NotificationSettings]
+NotificationRepositoryType.updateNotificationSettings(settings:): func updateNotificationSettings(settings: [NotificationSettings]) async throws
+NotificationRepositoryType: protocol NotificationRepositoryType
+NotificationSettings.enabled: let enabled: Bool
+NotificationSettings.init(from:): init(from decoder: Decoder) throws
+NotificationSettings.init(type:enabled:): init(type: String, enabled: Bool = false)
+NotificationSettings.type: let type: String
+NotificationSettings: conforms to Decodable
+NotificationSettings: conforms to Encodable
+NotificationSettings: struct NotificationSettings
+Order.conversionTracked: let conversionTracked: Bool
+Order.country: let country: Country?
+Order.discountAmount: let discountAmount: String?
+Order.discountCode: let discountCode: String
+Order.esim: let esim: EsimInfo?
+Order.finalPrice: let finalPrice: String?
+Order.id: var id: String { get }
+Order.init(from:): init(from decoder: Decoder) throws
+Order.init(user:esim:orderNumber:orderUUID:orderType:packageID:finalPrice:conversionTracked:packageName:purchaseDate:purchasePrice:discountCode:discountAmount:purchaseCurrency:purchaseCurrencyObject:paymentMethod:purchaseCountry:packageTypeID:paymentStatus:country:loyaltyPointsEarned:loyaltyPointsSpent:): init(user: String = "", esim: EsimInfo? = nil, orderNumber: Int? = nil, orderUUID: String, orderType: String = "", packageID: String = "", finalPrice: String? = nil, conversionTracked: Bool = false, packageName: String = "", purchaseDate: String = "", purchasePrice: String? = nil, discountCode: String = "", discountAmount: String? = nil, purchaseCurrency: String = "", purchaseCurrencyObject: Currency? = nil, paymentMethod: PaymentMethod = .unknown, purchaseCountry: PurchaseCountry? = nil, packageTypeID: Int? = nil, paymentStatus: String = "", country: Country?, loyaltyPointsEarned: LoyaltyPointsDetail? = nil, loyaltyPointsSpent: LoyaltyPointsDetail? = nil)
+Order.loyaltyPointsEarned: let loyaltyPointsEarned: LoyaltyPointsDetail?
+Order.loyaltyPointsSpent: let loyaltyPointsSpent: LoyaltyPointsDetail?
+Order.orderNumber: let orderNumber: Int?
+Order.orderType: let orderType: String
+Order.orderUUID: let orderUUID: String
+Order.packageID: let packageID: String
+Order.packageName: let packageName: String
+Order.packageTypeID: let packageTypeID: Int?
+Order.paymentMethod: let paymentMethod: PaymentMethod
+Order.paymentStatus: let paymentStatus: String
+Order.purchaseCountry: let purchaseCountry: PurchaseCountry?
+Order.purchaseCurrency: let purchaseCurrency: String
+Order.purchaseCurrencyObject: let purchaseCurrencyObject: Currency?
+Order.purchaseDate: let purchaseDate: String
+Order.purchasePrice: let purchasePrice: String?
+Order.transactionType: var transactionType: TransactionType { get }
+Order.user: let user: String
+Order: conforms to Decodable
+Order: conforms to Encodable
+Order: conforms to Identifiable
+Order: struct Order
+OrderDetail.activationCode: let activationCode: String?
+OrderDetail.conversionTracked: let conversionTracked: Bool
+OrderDetail.country: let country: Country?
+OrderDetail.countryCode: let countryCode: String?
+OrderDetail.countryName: let countryName: String?
+OrderDetail.customerId: let customerId: String?
+OrderDetail.discountAmount: let discountAmount: String?
+OrderDetail.discountCode: let discountCode: String
+OrderDetail.finalPrice: let finalPrice: String?
+OrderDetail.iccid: let iccid: String?
+OrderDetail.init(from:): init(from decoder: Decoder) throws
+OrderDetail.init(iccid:qrCode:smDpAddress:activationCode:countryName:countryCode:country:orderNumber:orderType:orderDate:orderStatus:paymentStatus:purchasePrice:transactionId:purchaseCurrency:purchaseCurrencyObject:packageName:packageTypeId:packageDataSize:packageValidity:discountAmount:finalPrice:discountCode:customerId:conversionTracked:passwordResetEncoded:paymentMethod:package:qrCodeImageBase64:profile:loyaltyPointsEarned:loyaltyPointsSpent:): init(iccid: String? = nil, qrCode: String? = nil, smDpAddress: String? = nil, activationCode: String? = nil, countryName: String? = nil, countryCode: String? = nil, country: Country?, orderNumber: Int, orderType: String = "", orderDate: String = "", orderStatus: String = "", paymentStatus: String? = nil, purchasePrice: String? = nil, transactionId: String? = nil, purchaseCurrency: String = "", purchaseCurrencyObject: Currency? = nil, packageName: String = "", packageTypeId: Int? = nil, packageDataSize: Double? = nil, packageValidity: Int? = nil, discountAmount: String? = nil, finalPrice: String? = nil, discountCode: String = "", customerId: String? = nil, conversionTracked: Bool = false, passwordResetEncoded: String? = nil, paymentMethod: PaymentMethod = .unknown, package: Package? = nil, qrCodeImageBase64: String? = nil, profile: EsimProfile? = nil, loyaltyPointsEarned: LoyaltyPointsDetail? = nil, loyaltyPointsSpent: LoyaltyPointsDetail? = nil)
+OrderDetail.isFulfilled: var isFulfilled: Bool { get }
+OrderDetail.isSettlementFailure: var isSettlementFailure: Bool { get }
+OrderDetail.loyaltyPointsEarned: let loyaltyPointsEarned: LoyaltyPointsDetail?
+OrderDetail.loyaltyPointsSpent: let loyaltyPointsSpent: LoyaltyPointsDetail?
+OrderDetail.orderDate: let orderDate: String
+OrderDetail.orderNumber: let orderNumber: Int
+OrderDetail.orderStatus: let orderStatus: String
+OrderDetail.orderType: let orderType: String
+OrderDetail.orderTypeEnum: var orderTypeEnum: EsimOrderState { get }
+OrderDetail.package: let package: Package?
+OrderDetail.packageDataSize: let packageDataSize: Double?
+OrderDetail.packageExpiryDate: var packageExpiryDate: Date? { get }
+OrderDetail.packageName: let packageName: String
+OrderDetail.packagePurchaseDate: var packagePurchaseDate: Date? { get }
+OrderDetail.packageTypeId: let packageTypeId: Int?
+OrderDetail.packageValidity: let packageValidity: Int?
+OrderDetail.passwordResetEncoded: let passwordResetEncoded: String?
+OrderDetail.paymentMethod: let paymentMethod: PaymentMethod
+OrderDetail.paymentStatus: let paymentStatus: String?
+OrderDetail.profile: let profile: EsimProfile?
+OrderDetail.purchaseCurrency: let purchaseCurrency: String
+OrderDetail.purchaseCurrencyObject: let purchaseCurrencyObject: Currency?
+OrderDetail.purchasePrice: let purchasePrice: String?
+OrderDetail.qrCode: let qrCode: String?
+OrderDetail.qrCodeImageBase64: let qrCodeImageBase64: String?
+OrderDetail.smDpAddress: let smDpAddress: String?
+OrderDetail.transactionId: let transactionId: String?
+OrderDetail: conforms to Decodable
+OrderDetail: conforms to Encodable
+OrderDetail: struct OrderDetail
+OrderSettlement.failed(_:): case failed(OrderDetail?)
+OrderSettlement.fulfilled(_:): case fulfilled(OrderDetail)
+OrderSettlement.pending(_:): case pending(OrderDetail?)
+OrderSettlement: enum OrderSettlement
+OrdersPage.hasMore: let hasMore: Bool
+OrdersPage.init(from:): init(from decoder: Decoder) throws
+OrdersPage.init(orders:totalCount:hasMore:): init(orders: [Order], totalCount: Int, hasMore: Bool)
+OrdersPage.orders: let orders: [Order]
+OrdersPage.totalCount: let totalCount: Int
+OrdersPage: conforms to Decodable
+OrdersPage: conforms to Encodable
+OrdersPage: struct OrdersPage
+OrdersRepositoryType.awaitSettlement(orderUUID:): func awaitSettlement(orderUUID: String) async -> OrderSettlement
+OrdersRepositoryType.awaitSettlement(orderUUID:interval:timeout:sleep:) (default implementation): func awaitSettlement(orderUUID: String, interval: Duration, timeout: Duration, sleep: (Duration) async throws -> Void) async -> OrderSettlement
+OrdersRepositoryType.awaitSettlement(orderUUID:interval:timeout:sleep:): func awaitSettlement(orderUUID: String, interval: Duration, timeout: Duration, sleep: (Duration) async throws -> Void) async -> OrderSettlement
+OrdersRepositoryType.fetchInvoice(orderUUID:): func fetchInvoice(orderUUID: String) async throws -> Data
+OrdersRepositoryType.fetchOrder(orderUUID:forceRefresh:): func fetchOrder(orderUUID: String, forceRefresh: Bool = false) async throws -> OrderDetail
+OrdersRepositoryType.fetchOrder(orderUUID:forceRefresh:cacheTTL:): func fetchOrder(orderUUID: String, forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> OrderDetail
+OrdersRepositoryType.fetchOrderResult(orderUUID:forceRefresh:): func fetchOrderResult(orderUUID: String, forceRefresh: Bool = false) async -> RepositoryResult<OrderDetail?>
+OrdersRepositoryType.fetchOrderResult(orderUUID:forceRefresh:cacheTTL:): func fetchOrderResult(orderUUID: String, forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<OrderDetail?>
+OrdersRepositoryType.fetchOrders(forceRefresh:withLoyaltyPoints:): func fetchOrders(forceRefresh: Bool = false, withLoyaltyPoints: Bool) async throws -> [Order]
+OrdersRepositoryType.fetchOrders(forceRefresh:withLoyaltyPoints:cacheTTL:): func fetchOrders(forceRefresh: Bool, withLoyaltyPoints: Bool, cacheTTL: TimeInterval) async throws -> [Order]
+OrdersRepositoryType.fetchOrdersPage(limit:offset:withLoyaltyPoints:forceRefresh:): func fetchOrdersPage(limit: Int = 100, offset: Int = 0, withLoyaltyPoints: Bool, forceRefresh: Bool = false) async throws -> OrdersPage
+OrdersRepositoryType.fetchOrdersPage(limit:offset:withLoyaltyPoints:forceRefresh:cacheTTL:): func fetchOrdersPage(limit: Int, offset: Int, withLoyaltyPoints: Bool, forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> OrdersPage
+OrdersRepositoryType.fetchOrdersPageResult(limit:offset:withLoyaltyPoints:forceRefresh:): func fetchOrdersPageResult(limit: Int = 100, offset: Int = 0, withLoyaltyPoints: Bool, forceRefresh: Bool = false) async -> RepositoryResult<OrdersPage>
+OrdersRepositoryType.fetchOrdersPageResult(limit:offset:withLoyaltyPoints:forceRefresh:cacheTTL:): func fetchOrdersPageResult(limit: Int, offset: Int, withLoyaltyPoints: Bool, forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<OrdersPage>
+OrdersRepositoryType.fetchOrdersResult(forceRefresh:withLoyaltyPoints:): func fetchOrdersResult(forceRefresh: Bool = false, withLoyaltyPoints: Bool) async -> RepositoryResult<[Order]>
+OrdersRepositoryType.fetchOrdersResult(forceRefresh:withLoyaltyPoints:cacheTTL:): func fetchOrdersResult(forceRefresh: Bool, withLoyaltyPoints: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<[Order]>
+OrdersRepositoryType.invalidateCache(): func invalidateCache() async
+OrdersRepositoryType.trackedOrder(orderUUID:): func trackedOrder(orderUUID: String) async throws
+OrdersRepositoryType: protocol OrdersRepositoryType
+OrdersResponse.count: let count: Int
+OrdersResponse.init(count:next:previous:orders:): init(count: Int = 0, next: String? = nil, previous: String? = nil, orders: [Order])
+OrdersResponse.init(from:): init(from decoder: Decoder) throws
+OrdersResponse.next: let next: String?
+OrdersResponse.orders: let orders: [Order]
+OrdersResponse.previous: let previous: String?
+OrdersResponse: conforms to Decodable
+OrdersResponse: conforms to Encodable
+OrdersResponse: struct OrdersResponse
+Package.activationPolicy: let activationPolicy: String
+Package.bestConnectivity: let bestConnectivity: String
+Package.convertedPrice: let convertedPrice: Double?
+Package.country: let country: Country?
+Package.currency: let currency: String
+Package.currencyObject: let currencyObject: Currency?
+Package.dataCap: let dataCap: String?
+Package.dataGB: let dataGB: String?
+Package.discountLabel: let discountLabel: String
+Package.discountPercentage: let discountPercentage: String?
+Package.discountedPrice: let discountedPrice: String?
+Package.earnPercentage: let earnPercentage: Double?
+Package.formattedData: var formattedData: String? { get }
+Package.formattedDataAndValidity: var formattedDataAndValidity: String { get }
+Package.hasAddedPromoCode: var hasAddedPromoCode: Bool { get }
+Package.hasUnlimitedPackage: var hasUnlimitedPackage: Bool { get }
+Package.init(from:): init(from decoder: Decoder) throws
+Package.init(name:price:convertedPrice:dataGB:country:network:currency:currencyObject:planType:kycDisplay:packageSlug:validityDays:validityDaysDisplay:packageTypeID:bestConnectivity:activationPolicy:supportedCountries:nameAdditionalText:discountLabel:discountedPrice:discountPercentage:earnPercentage:promoCode:dataCap:throttleSpeed:): init(name: String = "", price: String? = nil, convertedPrice: Double? = nil, dataGB: String? = nil, country: Country? = nil, network: [String]? = nil, currency: String = "", currencyObject: Currency? = nil, planType: String = "", kycDisplay: String = "", packageSlug: String = "", validityDays: Int? = nil, validityDaysDisplay: String = "", packageTypeID: Int, bestConnectivity: String = "", activationPolicy: String = "", supportedCountries: [SupportedCountry]? = nil, nameAdditionalText: String = "", discountLabel: String = "", discountedPrice: String? = nil, discountPercentage: String? = nil, earnPercentage: Double? = nil, promoCode: PromoCodeResponse? = nil, dataCap: String? = nil, throttleSpeed: String? = nil)
+Package.kycDisplay: let kycDisplay: String
+Package.name: let name: String
+Package.nameAdditionalText: let nameAdditionalText: String
+Package.network: let network: [String]?
+Package.packageSlug: let packageSlug: String
+Package.packageTypeID: let packageTypeID: Int
+Package.planType: let planType: String
+Package.price: let price: String?
+Package.promoCode: let promoCode: PromoCodeResponse?
+Package.supportedCountries: let supportedCountries: [SupportedCountry]?
+Package.throttleSpeed: let throttleSpeed: String?
+Package.validityDays: let validityDays: Int?
+Package.validityDaysDisplay: let validityDaysDisplay: String
+Package: conforms to Decodable
+Package: conforms to Encodable
+Package: conforms to Equatable
+Package: conforms to Hashable
+Package: struct Package
+PackageDetail.dataAllowanceBytes: let dataAllowanceBytes: Int
+PackageDetail.dataAllowanceGigabytes: let dataAllowanceGigabytes: Int
+PackageDetail.dataUsageRemainingBytes: let dataUsageRemainingBytes: Int
+PackageDetail.dataUsageRemainingGigabytes: var dataUsageRemainingGigabytes: Int { get }
+PackageDetail.dataUsedBytes: var dataUsedBytes: Int?
+PackageDetail.dataUsedGigabytes: var dataUsedGigabytes: Int { get }
+PackageDetail.dateActivatedEpoch: let dateActivatedEpoch: Int?
+PackageDetail.dateCreatedEpoch: let dateCreatedEpoch: Int?
+PackageDetail.dateExpiryEpoch: let dateExpiryEpoch: Int?
+PackageDetail.dateTerminatedEpoch: let dateTerminatedEpoch: Int?
+PackageDetail.displayStatus: var displayStatus: String { get }
+PackageDetail.hasUnlimitedPackage: var hasUnlimitedPackage: Bool { get }
+PackageDetail.id: var id: UUID
+PackageDetail.init(from:): init(from decoder: Decoder) throws
+PackageDetail.init(status:dateCreatedEpoch:windowActivationStartEpoch:windowActivationEndEpoch:voiceUsageRemainingSeconds:smsUsageRemainingNums:timeAllowanceSeconds:timeAllowanceDays:packageCountryName:packageCountryCode:packageTypeID:dateExpiryEpoch:dateTerminatedEpoch:dateActivatedEpoch:dataAllowanceBytes:dataUsageRemainingBytes:dataAllowanceGigabytes:dataUsedBytes:statusMessage:): init(status: String = "", dateCreatedEpoch: Int? = nil, windowActivationStartEpoch: Int = 0, windowActivationEndEpoch: Int = 0, voiceUsageRemainingSeconds: Int = 0, smsUsageRemainingNums: Int = 0, timeAllowanceSeconds: Int = 0, timeAllowanceDays: Int = 0, packageCountryName: String? = nil, packageCountryCode: String? = nil, packageTypeID: Int? = nil, dateExpiryEpoch: Int? = nil, dateTerminatedEpoch: Int? = nil, dateActivatedEpoch: Int? = nil, dataAllowanceBytes: Int = 0, dataUsageRemainingBytes: Int = 0, dataAllowanceGigabytes: Int = 0, dataUsedBytes: Int? = nil, statusMessage: String = "")
+PackageDetail.packageCountryCode: let packageCountryCode: String?
+PackageDetail.packageCountryName: let packageCountryName: String?
+PackageDetail.packageTypeID: let packageTypeID: Int?
+PackageDetail.showActivated: var showActivated: Bool { get }
+PackageDetail.showActivationWindowEnds: var showActivationWindowEnds: Bool { get }
+PackageDetail.showDataRemaining: var showDataRemaining: Bool { get }
+PackageDetail.showDataUsed: var showDataUsed: Bool { get }
+PackageDetail.showExpiredLabel: var showExpiredLabel: Bool { get }
+PackageDetail.showExpires: var showExpires: Bool { get }
+PackageDetail.smsUsageRemainingNums: let smsUsageRemainingNums: Int
+PackageDetail.status: let status: String
+PackageDetail.statusMessage: let statusMessage: String
+PackageDetail.timeAllowanceDays: let timeAllowanceDays: Int
+PackageDetail.timeAllowanceSeconds: let timeAllowanceSeconds: Int
+PackageDetail.voiceUsageRemainingSeconds: let voiceUsageRemainingSeconds: Int
+PackageDetail.windowActivationEndEpoch: let windowActivationEndEpoch: Int
+PackageDetail.windowActivationStartEpoch: let windowActivationStartEpoch: Int
+PackageDetail: conforms to Decodable
+PackageDetail: conforms to Encodable
+PackageDetail: conforms to Equatable
+PackageDetail: conforms to Hashable
+PackageDetail: conforms to Identifiable
+PackageDetail: struct PackageDetail
+PackageResponse.count: let count: Int
+PackageResponse.init(count:next:previous:promoCode:packages:): init(count: Int = 0, next: String? = nil, previous: String? = nil, promoCode: PromoCodeResponse? = nil, packages: [Package])
+PackageResponse.init(from:): init(from decoder: Decoder) throws
+PackageResponse.next: let next: String?
+PackageResponse.packages: let packages: [Package]
+PackageResponse.previous: let previous: String?
+PackageResponse.promoCode: let promoCode: PromoCodeResponse?
+PackageResponse: conforms to Decodable
+PackageResponse: conforms to Encodable
+PackageResponse: struct PackageResponse
+PackagesRepositoryType.fetchCheckStockForPackage(packageTypeId:forceRefresh:): func fetchCheckStockForPackage(packageTypeId: Int, forceRefresh: Bool = false) async throws -> CheckStockResponse
+PackagesRepositoryType.fetchCheckStockForPackage(packageTypeId:forceRefresh:cacheTTL:): func fetchCheckStockForPackage(packageTypeId: Int, forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> CheckStockResponse
+PackagesRepositoryType.fetchCheckStockForPackageResult(packageTypeId:forceRefresh:): func fetchCheckStockForPackageResult(packageTypeId: Int, forceRefresh: Bool = false) async -> RepositoryResult<CheckStockResponse?>
+PackagesRepositoryType.fetchCheckStockForPackageResult(packageTypeId:forceRefresh:cacheTTL:): func fetchCheckStockForPackageResult(packageTypeId: Int, forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<CheckStockResponse?>
+PackagesRepositoryType.fetchPackagesForCountry(countryCode:countryNameSlug:forceRefresh:cacheTTL:): func fetchPackagesForCountry(countryCode: String?, countryNameSlug: String, forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> PackageResponse
+PackagesRepositoryType.fetchPackagesForCountry(countryCode:countryNameSlug:promoCode:forceRefresh:): func fetchPackagesForCountry(countryCode: String?, countryNameSlug: String, promoCode: String? = nil, forceRefresh: Bool = false) async throws -> PackageResponse
+PackagesRepositoryType.fetchPackagesForCountry(countryCode:countryNameSlug:promoCode:forceRefresh:cacheTTL:): func fetchPackagesForCountry(countryCode: String?, countryNameSlug: String, promoCode: String?, forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> PackageResponse
+PackagesRepositoryType.fetchPackagesForCountryResult(countryCode:countryNameSlug:forceRefresh:cacheTTL:): func fetchPackagesForCountryResult(countryCode: String?, countryNameSlug: String, forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<PackageResponse?>
+PackagesRepositoryType.fetchPackagesForCountryResult(countryCode:countryNameSlug:promoCode:forceRefresh:): func fetchPackagesForCountryResult(countryCode: String?, countryNameSlug: String, promoCode: String? = nil, forceRefresh: Bool = false) async -> RepositoryResult<PackageResponse?>
+PackagesRepositoryType.fetchPackagesForCountryResult(countryCode:countryNameSlug:promoCode:forceRefresh:cacheTTL:): func fetchPackagesForCountryResult(countryCode: String?, countryNameSlug: String, promoCode: String?, forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<PackageResponse?>
+PackagesRepositoryType.fetchPackagesForTopUpEsim(iccid:forceRefresh:): func fetchPackagesForTopUpEsim(iccid: String, forceRefresh: Bool = false) async throws -> [Package]
+PackagesRepositoryType.fetchPackagesForTopUpEsim(iccid:forceRefresh:cacheTTL:): func fetchPackagesForTopUpEsim(iccid: String, forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> [Package]
+PackagesRepositoryType.fetchPackagesForTopUpEsimResult(iccid:forceRefresh:): func fetchPackagesForTopUpEsimResult(iccid: String, forceRefresh: Bool = false) async -> RepositoryResult<[Package]>
+PackagesRepositoryType.fetchPackagesForTopUpEsimResult(iccid:forceRefresh:cacheTTL:): func fetchPackagesForTopUpEsimResult(iccid: String, forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<[Package]>
+PackagesRepositoryType.invalidateCache(): func invalidateCache() async
+PackagesRepositoryType: protocol PackagesRepositoryType
+PaymentData.customMirror: var customMirror: Mirror { get }
+PaymentData.customerRef: let customerRef: String?
+PaymentData.ephemeralKey: let ephemeralKey: String?
+PaymentData.init(from:): init(from decoder: Decoder) throws
+PaymentData.init(uri:orderID:isIntent:customerRef:ephemeralKey:publishableKey:zeroCharge:): init(uri: String? = nil, orderID: String? = nil, isIntent: Bool? = nil, customerRef: String? = nil, ephemeralKey: String? = nil, publishableKey: String? = nil, zeroCharge: Bool? = nil)
+PaymentData.isIntent: let isIntent: Bool?
+PaymentData.orderID: let orderID: String?
+PaymentData.publishableKey: let publishableKey: String?
+PaymentData.uri: let uri: String?
+PaymentData.zeroCharge: let zeroCharge: Bool?
+PaymentData: conforms to CustomReflectable
+PaymentData: conforms to Decodable
+PaymentData: conforms to Encodable
+PaymentData: struct PaymentData
+PaymentMethod.agentPayment: case agentPayment
+PaymentMethod.complimentary: case complimentary
+PaymentMethod.displayName: var displayName: String { get }
+PaymentMethod.init(from:): init(from decoder: Decoder) throws
+PaymentMethod.init(rawValue:): init?(rawValue: String)
+PaymentMethod.paidWithPoints: case paidWithPoints
+PaymentMethod.shouldShowAmount: var shouldShowAmount: Bool { get }
+PaymentMethod.smartpay: case smartpay
+PaymentMethod.splitPayment: case splitPayment
+PaymentMethod.stripeCheckout: case stripeCheckout
+PaymentMethod.stripeIntent: case stripeIntent
+PaymentMethod.unknown: case unknown
+PaymentMethod.voucher: case voucher
+PaymentMethod: conforms to Decodable
+PaymentMethod: conforms to Encodable
+PaymentMethod: conforms to Equatable
+PaymentMethod: conforms to Hashable
+PaymentMethod: conforms to RawRepresentable
+PaymentMethod: enum PaymentMethod
+PaymentMethodSetupIntent.clientSecret: let clientSecret: String
+PaymentMethodSetupIntent.customMirror: var customMirror: Mirror { get }
+PaymentMethodSetupIntent.customerID: let customerID: String?
+PaymentMethodSetupIntent.init(clientSecret:customerID:publishableKey:): init(clientSecret: String, customerID: String? = nil, publishableKey: String? = nil)
+PaymentMethodSetupIntent.init(from:): init(from decoder: Decoder) throws
+PaymentMethodSetupIntent.publishableKey: let publishableKey: String?
+PaymentMethodSetupIntent: conforms to CustomReflectable
+PaymentMethodSetupIntent: conforms to Decodable
+PaymentMethodSetupIntent: conforms to Encodable
+PaymentMethodSetupIntent: conforms to Equatable
+PaymentMethodSetupIntent: struct PaymentMethodSetupIntent
+PaymentMethodVerificationRequest.discount_code: let discount_code: String
+PaymentMethodVerificationRequest.init(payment_method_id:discount_code:): init(payment_method_id: String, discount_code: String)
+PaymentMethodVerificationRequest.payment_method_id: let payment_method_id: String
+PaymentMethodVerificationRequest: conforms to Encodable
+PaymentMethodVerificationRequest: struct PaymentMethodVerificationRequest
+PaymentRequest.auto_top_up: var auto_top_up: Bool?
+PaymentRequest.coupon_id: var coupon_id: String?
+PaymentRequest.customer: var customer: CustomerEmail
+PaymentRequest.discount_code: var discount_code: String?
+PaymentRequest.iccid: var iccid: String?
+PaymentRequest.init(type:payment_method:package_type_id:iccid:coupon_id:customer:auto_top_up:save_payment_method:loyalty_points_amount:stored_payment_method:discount_code:redirect_url:): init(type: TransactionType, payment_method: PaymentMethod = .stripeIntent, package_type_id: String, iccid: String? = nil, coupon_id: String? = nil, customer: CustomerEmail, auto_top_up: Bool? = nil, save_payment_method: Bool? = nil, loyalty_points_amount: Double? = nil, stored_payment_method: String? = nil, discount_code: String? = nil, redirect_url: String? = nil)
+PaymentRequest.loyalty_points_amount: var loyalty_points_amount: Double?
+PaymentRequest.package_type_id: var package_type_id: String
+PaymentRequest.payment_method: var payment_method: PaymentMethod
+PaymentRequest.redirect_url: var redirect_url: String?
+PaymentRequest.save_payment_method: var save_payment_method: Bool?
+PaymentRequest.stored_payment_method: var stored_payment_method: String?
+PaymentRequest.type: var type: TransactionType
+PaymentRequest: conforms to Encodable
+PaymentRequest: struct PaymentRequest
+PaymentResponse.detail: let detail: String?
+PaymentResponse.init(detail:paymentData:): init(detail: String? = nil, paymentData: PaymentData)
+PaymentResponse.init(from:): init(from decoder: Decoder) throws
+PaymentResponse.paymentData: let paymentData: PaymentData
+PaymentResponse: conforms to Decodable
+PaymentResponse: conforms to Encodable
+PaymentResponse: struct PaymentResponse
+PaymentsRepositoryType.createPaymentMethodSetupIntent(): func createPaymentMethodSetupIntent() async throws -> PaymentMethodSetupIntent
+PaymentsRepositoryType.deletePaymentMethod(_:): func deletePaymentMethod(_ paymentMethodID: String) async throws -> DeletePaymentMethodResponse
+PaymentsRepositoryType.fetchPayment(transactionType:packageTypeId:iccid:autoTopUp:savePaymentDetail:loyaltyPointsAmount:): func fetchPayment(transactionType: TransactionType, packageTypeId: Int, iccid: String?, autoTopUp: Bool, savePaymentDetail: Bool, loyaltyPointsAmount: Double?) async throws -> PaymentData
+PaymentsRepositoryType.fetchPaymentMethods(discountCode:): func fetchPaymentMethods(discountCode: String?) async throws -> [SavedPaymentMethod]
+PaymentsRepositoryType.payWithStoredPaymentMethod(_:transactionType:packageTypeId:iccid:): func payWithStoredPaymentMethod(_ paymentMethodID: String, transactionType: TransactionType, packageTypeId: Int, iccid: String?) async throws -> PaymentData
+PaymentsRepositoryType.payWithStoredPaymentMethod(_:transactionType:packageTypeId:iccid:discountCode:): func payWithStoredPaymentMethod(_ paymentMethodID: String, transactionType: TransactionType, packageTypeId: Int, iccid: String?, discountCode: String?) async throws -> PaymentData
+PaymentsRepositoryType.sendKredsQuote(packageTypeId:loyaltyPointsAmount:): func sendKredsQuote(packageTypeId: Int, loyaltyPointsAmount: Double) async throws -> KredsQuoteResponse
+PaymentsRepositoryType.startSmartPayPayment(transactionType:packageTypeId:iccid:loyaltyPointsAmount:redirectUrl:): func startSmartPayPayment(transactionType: TransactionType, packageTypeId: Int, iccid: String?, loyaltyPointsAmount: Double?, redirectUrl: String) async throws -> PaymentData
+PaymentsRepositoryType.verifyPaymentMethod(_:discountCode:): func verifyPaymentMethod(_ paymentMethodID: String, discountCode: String) async throws -> SavedPaymentMethod
+PaymentsRepositoryType: protocol PaymentsRepositoryType
+PhoneOtpChannel.init(rawValue:): init?(rawValue: String)
+PhoneOtpChannel.sms: case sms
+PhoneOtpChannel.whatsapp: case whatsapp
+PhoneOtpChannel: conforms to Decodable
+PhoneOtpChannel: conforms to Encodable
+PhoneOtpChannel: conforms to Equatable
+PhoneOtpChannel: conforms to Hashable
+PhoneOtpChannel: conforms to RawRepresentable
+PhoneOtpChannel: enum PhoneOtpChannel
+PhoneOtpSendRequest.channel: let channel: PhoneOtpChannel
+PhoneOtpSendRequest.init(from:): init(from decoder: Decoder) throws
+PhoneOtpSendRequest.init(phoneNumber:channel:): init(phoneNumber: String, channel: PhoneOtpChannel)
+PhoneOtpSendRequest.phoneNumber: let phoneNumber: String
+PhoneOtpSendRequest: conforms to Decodable
+PhoneOtpSendRequest: conforms to Encodable
+PhoneOtpSendRequest: struct PhoneOtpSendRequest
+PhoneOtpSendResponse.channel: let channel: PhoneOtpChannel?
+PhoneOtpSendResponse.init(from:): init(from decoder: Decoder) throws
+PhoneOtpSendResponse.init(phoneNumber:channel:): init(phoneNumber: String = "", channel: PhoneOtpChannel? = nil)
+PhoneOtpSendResponse.phoneNumber: let phoneNumber: String
+PhoneOtpSendResponse: conforms to Decodable
+PhoneOtpSendResponse: conforms to Encodable
+PhoneOtpSendResponse: struct PhoneOtpSendResponse
+PhoneOtpVerifyResponse.init(from:): init(from decoder: Decoder) throws
+PhoneOtpVerifyResponse.init(phoneNumber:phoneVerified:): init(phoneNumber: String? = nil, phoneVerified: Bool? = nil)
+PhoneOtpVerifyResponse.phoneNumber: let phoneNumber: String?
+PhoneOtpVerifyResponse.phoneVerified: let phoneVerified: Bool?
+PhoneOtpVerifyResponse: conforms to Decodable
+PhoneOtpVerifyResponse: conforms to Encodable
+PhoneOtpVerifyResponse: struct PhoneOtpVerifyResponse
+PhoneVerificationRepositoryType.sendCode(phoneNumber:channel:): func sendCode(phoneNumber: String, channel: PhoneOtpChannel) async throws -> PhoneOtpSendResponse
+PhoneVerificationRepositoryType.verifyCode(_:): func verifyCode(_ code: String) async throws -> PhoneOtpVerifyResponse
+PhoneVerificationRepositoryType: protocol PhoneVerificationRepositoryType
+Promo.color: let color: String?
+Promo.content: let content: String?
+Promo.ctaHeading: let ctaHeading: String?
+Promo.ctaText: let ctaText: String?
+Promo.destinationURL: var destinationURL: URL? { get }
+Promo.faqHeading: let faqHeading: String?
+Promo.faqs: let faqs: [PromoFaq]
+Promo.id: var id: String { get }
+Promo.image: let image: String?
+Promo.init(from:): init(from decoder: Decoder) throws
+Promo.init(slug:title:color:image:content:ctaHeading:ctaText:faqHeading:faqs:sliderImage:sliderHeading:sliderSubheading:): init(slug: String, title: String, color: String? = nil, image: String? = nil, content: String? = nil, ctaHeading: String? = nil, ctaText: String? = nil, faqHeading: String? = nil, faqs: [PromoFaq] = [], sliderImage: String? = nil, sliderHeading: String? = nil, sliderSubheading: String? = nil)
+Promo.isAboutKreds: var isAboutKreds: Bool { get }
+Promo.sliderHeading: let sliderHeading: String?
+Promo.sliderImage: let sliderImage: String?
+Promo.sliderSubheading: let sliderSubheading: String?
+Promo.slug: let slug: String
+Promo.title: let title: String
+Promo: conforms to Decodable
+Promo: conforms to Encodable
+Promo: conforms to Equatable
+Promo: conforms to Hashable
+Promo: conforms to Identifiable
+Promo: conforms to Sendable
+Promo: struct Promo
+PromoCodeRepositoryType.applyPromocode(code:): func applyPromocode(code: String) async throws -> PromoCodeResponse
+PromoCodeRepositoryType.deletePromocode(): func deletePromocode() async throws -> PromoCodeResponse
+PromoCodeRepositoryType.fetchPromocode(): func fetchPromocode() async throws -> PromoCodeResponse
+PromoCodeRepositoryType: protocol PromoCodeRepositoryType
+PromoCodeResponse.detail: let detail: String?
+PromoCodeResponse.discountCode: let discountCode: String?
+PromoCodeResponse.discountPercentage: let discountPercentage: Double?
+PromoCodeResponse.init(from:): init(from decoder: Decoder) throws
+PromoCodeResponse.init(isValid:discountCode:discountPercentage:detail:productType:): init(isValid: Bool = false, discountCode: String? = nil, discountPercentage: Double? = nil, detail: String? = nil, productType: String? = nil)
+PromoCodeResponse.isValid: var isValid: Bool
+PromoCodeResponse.productType: let productType: String?
+PromoCodeResponse: conforms to Decodable
+PromoCodeResponse: conforms to Encodable
+PromoCodeResponse: conforms to Equatable
+PromoCodeResponse: conforms to Hashable
+PromoCodeResponse: struct PromoCodeResponse
+PromoFaq.answer: let answer: String
+PromoFaq.id: var id: String { get }
+PromoFaq.init(from:): init(from decoder: Decoder) throws
+PromoFaq.init(question:answer:): init(question: String, answer: String)
+PromoFaq.question: let question: String
+PromoFaq: conforms to Decodable
+PromoFaq: conforms to Encodable
+PromoFaq: conforms to Equatable
+PromoFaq: conforms to Hashable
+PromoFaq: conforms to Identifiable
+PromoFaq: conforms to Sendable
+PromoFaq: struct PromoFaq
+PurchaseCountry.flag: let flag: String
+PurchaseCountry.init(from:): init(from decoder: Decoder) throws
+PurchaseCountry.init(iso:name:iso3:flag:isRegion:): init(iso: String, name: String = "", iso3: String = "", flag: String = "", isRegion: Bool = false)
+PurchaseCountry.isRegion: let isRegion: Bool
+PurchaseCountry.iso3: let iso3: String
+PurchaseCountry.iso: let iso: String
+PurchaseCountry.name: let name: String
+PurchaseCountry: conforms to Decodable
+PurchaseCountry: conforms to Encodable
+PurchaseCountry: struct PurchaseCountry
+Ratings.five: let five: Int?
+Ratings.four: let four: Int?
+Ratings.init(four:five:): init(four: Int? = nil, five: Int? = nil)
+Ratings.init(from:): init(from decoder: Decoder) throws
+Ratings: conforms to Decodable
+Ratings: conforms to Encodable
+Ratings: struct Ratings
+RedeemVisaResponse.detail: var detail: String?
+RedeemVisaResponse.init(from:): init(from decoder: Decoder) throws
+RedeemVisaResponse.init(redeemed:detail:redirectURL:): init(redeemed: Bool? = false, detail: String? = "", redirectURL: String? = "")
+RedeemVisaResponse.orderUUID: var orderUUID: String? { get }
+RedeemVisaResponse.redeemed: var redeemed: Bool?
+RedeemVisaResponse.redirectURL: var redirectURL: String?
+RedeemVisaResponse: conforms to Decodable
+RedeemVisaResponse: conforms to Encodable
+RedeemVisaResponse: struct RedeemVisaResponse
+RefreshedTokens.accessToken: let accessToken: String
+RefreshedTokens.customMirror: var customMirror: Mirror { get }
+RefreshedTokens.expiresInSeconds: let expiresInSeconds: Int
+RefreshedTokens.init(accessToken:refreshToken:expiresInSeconds:): init(accessToken: String, refreshToken: String, expiresInSeconds: Int)
+RefreshedTokens.refreshToken: let refreshToken: String
+RefreshedTokens: conforms to CustomReflectable
+RefreshedTokens: conforms to Equatable
+RefreshedTokens: struct RefreshedTokens
+RegisterCustomerRequest.customMirror: var customMirror: Mirror { get }
+RegisterCustomerRequest.email: let email: String
+RegisterCustomerRequest.encode(to:): func encode(to encoder: Encoder) throws
+RegisterCustomerRequest.firstName: let firstName: String
+RegisterCustomerRequest.init(firstName:lastName:email:mobileNumber:referredBy:password:marketingOptIn:loyaltyElection:): init(firstName: String, lastName: String, email: String, mobileNumber: String, referredBy: String?, password: String, marketingOptIn: Bool?, loyaltyElection: LoyaltyProvider? = nil)
+RegisterCustomerRequest.init(from:): init(from decoder: Decoder) throws
+RegisterCustomerRequest.lastName: let lastName: String
+RegisterCustomerRequest.loyaltyElection: let loyaltyElection: LoyaltyProvider?
+RegisterCustomerRequest.marketingOptIn: let marketingOptIn: Bool?
+RegisterCustomerRequest.mobileNumber: let mobileNumber: String
+RegisterCustomerRequest.password: let password: String
+RegisterCustomerRequest.referredBy: let referredBy: String?
+RegisterCustomerRequest: conforms to CustomReflectable
+RegisterCustomerRequest: conforms to Decodable
+RegisterCustomerRequest: conforms to Encodable
+RegisterCustomerRequest: struct RegisterCustomerRequest
+RegisterCustomerResponse.customerId: var customerId: String?
+RegisterCustomerResponse.email: var email: String?
+RegisterCustomerResponse.init(from:): init(from decoder: Decoder) throws
+RegisterCustomerResponse.init(message:success:email:referralCode:customerId:mokafaa:): init(message: String? = nil, success: Bool? = nil, email: String? = nil, referralCode: String? = nil, customerId: String? = nil, mokafaa: MokafaaElection? = nil)
+RegisterCustomerResponse.message: var message: String?
+RegisterCustomerResponse.mokafaa: var mokafaa: MokafaaElection?
+RegisterCustomerResponse.referralCode: var referralCode: String?
+RegisterCustomerResponse.success: var success: Bool?
+RegisterCustomerResponse: conforms to Decodable
+RegisterCustomerResponse: conforms to Encodable
+RegisterCustomerResponse: struct RegisterCustomerResponse
+RepositoryResult.didFail: var didFail: Bool { get }
+RepositoryResult.failure: let failure: SdkError?
+RepositoryResult.init(value:isStale:failure:): init(value: Value, isStale: Bool = false, failure: SdkError? = nil)
+RepositoryResult.isOffline: var isOffline: Bool { get }
+RepositoryResult.isStale: let isStale: Bool
+RepositoryResult.value: let value: Value
+RepositoryResult: struct RepositoryResult<Value>
+RestrictedCountry.countryCode: let countryCode: String
+RestrictedCountry.init(countryCode:restrictionType:restrictedFor:): init(countryCode: String, restrictionType: RestrictionType, restrictedFor: [RestrictedFor]? = nil)
+RestrictedCountry.init(from:): init(from decoder: Decoder) throws
+RestrictedCountry.restrictedFor: let restrictedFor: [RestrictedFor]?
+RestrictedCountry.restrictionType: let restrictionType: RestrictionType
+RestrictedCountry: conforms to Decodable
+RestrictedCountry: conforms to Encodable
+RestrictedCountry: struct RestrictedCountry
+RestrictedFor.countryCode: let countryCode: String
+RestrictedFor.countryName: let countryName: String
+RestrictedFor.init(countryCode:countryName:): init(countryCode: String, countryName: String = "")
+RestrictedFor.init(from:): init(from decoder: Decoder) throws
+RestrictedFor: conforms to Decodable
+RestrictedFor: conforms to Encodable
+RestrictedFor: struct RestrictedFor
+RestrictionType.global: case global
+RestrictionType.init(rawValue:): init?(rawValue: String)
+RestrictionType.local: case local
+RestrictionType: conforms to Decodable
+RestrictionType: conforms to Encodable
+RestrictionType: conforms to Equatable
+RestrictionType: conforms to Hashable
+RestrictionType: conforms to RawRepresentable
+RestrictionType: enum RestrictionType
+Review.author: let author: Author?
+Review.comments: let comments: String?
+Review.dateCreated: let dateCreated: String?
+Review.init(from:): init(from decoder: Decoder) throws
+Review.init(type:typeLabel:rating:title:comments:author:dateCreated:timeAgo:sku:): init(type: String? = nil, typeLabel: String? = nil, rating: Int? = nil, title: String? = nil, comments: String? = nil, author: Author? = nil, dateCreated: String? = nil, timeAgo: String? = nil, sku: String? = nil)
+Review.rating: let rating: Int?
+Review.sku: let sku: String?
+Review.timeAgo: let timeAgo: String?
+Review.title: let title: String?
+Review.type: let type: String?
+Review.typeLabel: let typeLabel: String?
+Review: conforms to Decodable
+Review: conforms to Encodable
+Review: struct Review
+SavedPaymentMethod.cardBrand: let cardBrand: String
+SavedPaymentMethod.cardExpMonth: let cardExpMonth: Int?
+SavedPaymentMethod.cardExpYear: let cardExpYear: Int?
+SavedPaymentMethod.cardLast4: let cardLast4: String
+SavedPaymentMethod.init(from:): init(from decoder: Decoder) throws
+SavedPaymentMethod.init(paymentMethodID:cardBrand:cardLast4:cardExpMonth:cardExpYear:): init(paymentMethodID: String, cardBrand: String = "", cardLast4: String = "", cardExpMonth: Int? = nil, cardExpYear: Int? = nil)
+SavedPaymentMethod.paymentMethodID: let paymentMethodID: String
+SavedPaymentMethod: conforms to Decodable
+SavedPaymentMethod: conforms to Encodable
+SavedPaymentMethod: conforms to Equatable
+SavedPaymentMethod: struct SavedPaymentMethod
+SdkConfig.apiVersion: let apiVersion: String
+SdkConfig.awsWafToken: let awsWafToken: String
+SdkConfig.clientId: let clientId: String
+SdkConfig.clientName: let clientName: String
+SdkConfig.clientSecret: let clientSecret: String
+SdkConfig.customHeadersProvider: let customHeadersProvider: (() async -> [String : String])?
+SdkConfig.customMirror: var customMirror: Mirror { get }
+SdkConfig.enableCaching: let enableCaching: Bool
+SdkConfig.enableLogging: let enableLogging: Bool
+SdkConfig.environment: let environment: SdkEnvironment
+SdkConfig.init(environment:clientName:apiVersion:clientId:clientSecret:awsWafToken:enableLogging:enableCaching:customHeadersProvider:): init(environment: SdkEnvironment, clientName: String, apiVersion: String = "v2", clientId: String, clientSecret: String, awsWafToken: String = "", enableLogging: Bool = false, enableCaching: Bool = true, customHeadersProvider: (() async -> [String : String])? = nil)
+SdkConfig: conforms to CustomReflectable
+SdkConfig: struct SdkConfig
+SdkEnvironment.production: case production
+SdkEnvironment.staging: case staging
+SdkEnvironment.testing: case testing
+SdkEnvironment: conforms to Equatable
+SdkEnvironment: conforms to Hashable
+SdkEnvironment: enum SdkEnvironment
+SdkError.apiCode: var apiCode: String? { get }
+SdkError.apiError(statusCode:message:apiCode:): case apiError(statusCode: Int, message: String, apiCode: String? = nil)
+SdkError.authenticationRequired: case authenticationRequired
+SdkError.debugDescription: var debugDescription: String { get }
+SdkError.decodingError(_:): case decodingError(Error)
+SdkError.errorDescription: var errorDescription: String? { get }
+SdkError.hasApiCode(_:): func hasApiCode(_ code: ApiErrorCode) -> Bool
+SdkError.invalidURL: case invalidURL
+SdkError.isEmailNotVerified: var isEmailNotVerified: Bool { get }
+SdkError.isOffline: var isOffline: Bool { get }
+SdkError.noInternetConnection: case noInternetConnection
+SdkError.statusCode: var statusCode: Int? { get }
+SdkError.unknown(_:): case unknown(Error)
+SdkError: conforms to CustomDebugStringConvertible
+SdkError: conforms to Error
+SdkError: conforms to LocalizedError
+SdkError: conforms to Sendable
+SdkError: enum SdkError
+ServerErrorResponse.error: let error: String?
+ServerErrorResponse.errorDescription: let errorDescription: String?
+ServerErrorResponse.init(error:errorDescription:): init(error: String? = nil, errorDescription: String? = nil)
+ServerErrorResponse.init(from:): init(from decoder: Decoder) throws
+ServerErrorResponse: conforms to Decodable
+ServerErrorResponse: conforms to Encodable
+ServerErrorResponse: struct ServerErrorResponse
+SessionProvider.clearSession(): func clearSession() throws
+SessionProvider.getAccessToken(): func getAccessToken() -> String?
+SessionProvider.getAuthState(): func getAuthState() -> AuthState
+SessionProvider.getRefreshToken(): func getRefreshToken() -> String?
+SessionProvider.getUserEmail() (default implementation): func getUserEmail() -> String?
+SessionProvider.getUserEmail(): func getUserEmail() -> String?
+SessionProvider.onAuthenticationFailed() (default implementation): func onAuthenticationFailed()
+SessionProvider.onAuthenticationFailed(): func onAuthenticationFailed()
+SessionProvider.onTokenRefreshed(response:) (default implementation): func onTokenRefreshed(response: SignInCustomerResponse)
+SessionProvider.onTokenRefreshed(response:): func onTokenRefreshed(response: SignInCustomerResponse)
+SessionProvider.saveAuthState(_:): func saveAuthState(_ state: AuthState) throws
+SessionProvider: protocol SessionProvider
+SignInCustomerResponse.accessToken: var accessToken: String
+SignInCustomerResponse.customMirror: var customMirror: Mirror { get }
+SignInCustomerResponse.init(accessToken:tokenExpiresIn:tokenType:scope:refreshToken:user:newUser:): init(accessToken: String = "", tokenExpiresIn: Int = 0, tokenType: String = "", scope: String = "", refreshToken: String? = "", user: User? = User(), newUser: Bool? = nil)
+SignInCustomerResponse.init(from:): init(from decoder: Decoder) throws
+SignInCustomerResponse.newUser: var newUser: Bool?
+SignInCustomerResponse.refreshToken: var refreshToken: String?
+SignInCustomerResponse.scope: var scope: String
+SignInCustomerResponse.tokenExpiresIn: var tokenExpiresIn: Int
+SignInCustomerResponse.tokenType: var tokenType: String
+SignInCustomerResponse.user: var user: User?
+SignInCustomerResponse: conforms to CustomReflectable
+SignInCustomerResponse: conforms to Decodable
+SignInCustomerResponse: conforms to Encodable
+SignInCustomerResponse: struct SignInCustomerResponse
+Stats.company: let company: CompanyStats?
+Stats.init(company:ratings:): init(company: CompanyStats? = nil, ratings: Ratings? = nil)
+Stats.init(from:): init(from decoder: Decoder) throws
+Stats.ratings: let ratings: Ratings?
+Stats: conforms to Decodable
+Stats: conforms to Encodable
+Stats: struct Stats
+StorageProvider.clear(): func clear() throws
+StorageProvider.delete(forKey:): func delete(forKey key: String) throws
+StorageProvider.retrieve(forKey:): func retrieve(forKey key: String) -> String?
+StorageProvider.save(_:forKey:): func save(_ value: String, forKey key: String) throws
+StorageProvider: protocol StorageProvider
+StoreReviewRepositoryType.fetchStoreReview(forceRefresh:): func fetchStoreReview(forceRefresh: Bool = false) async throws -> StoreReviewResponse
+StoreReviewRepositoryType.fetchStoreReview(forceRefresh:cacheTTL:): func fetchStoreReview(forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> StoreReviewResponse
+StoreReviewRepositoryType.fetchStoreReviewResult(forceRefresh:): func fetchStoreReviewResult(forceRefresh: Bool = false) async -> RepositoryResult<StoreReviewResponse?>
+StoreReviewRepositoryType.fetchStoreReviewResult(forceRefresh:cacheTTL:): func fetchStoreReviewResult(forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<StoreReviewResponse?>
+StoreReviewRepositoryType.invalidateCache(): func invalidateCache() async
+StoreReviewRepositoryType: protocol StoreReviewRepositoryType
+StoreReviewResponse.averageRating: let averageRating: String?
+StoreReviewResponse.init(from:): init(from decoder: Decoder) throws
+StoreReviewResponse.init(reviews:stats:storeName:verdict:reviewCount:resultsCount:averageRating:): init(reviews: [Review]? = nil, stats: Stats? = nil, storeName: String? = nil, verdict: String? = nil, reviewCount: Int? = nil, resultsCount: Int? = nil, averageRating: String? = nil)
+StoreReviewResponse.resultsCount: let resultsCount: Int?
+StoreReviewResponse.reviewCount: let reviewCount: Int?
+StoreReviewResponse.reviews: let reviews: [Review]?
+StoreReviewResponse.stats: let stats: Stats?
+StoreReviewResponse.storeName: let storeName: String?
+StoreReviewResponse.verdict: let verdict: String?
+StoreReviewResponse: conforms to Decodable
+StoreReviewResponse: conforms to Encodable
+StoreReviewResponse: struct StoreReviewResponse
+SupportedCountry.countryCode: let countryCode: String
+SupportedCountry.countryName: let countryName: String
+SupportedCountry.init(countryName:countryCode:): init(countryName: String = "", countryCode: String)
+SupportedCountry.init(from:): init(from decoder: Decoder) throws
+SupportedCountry: conforms to Decodable
+SupportedCountry: conforms to Encodable
+SupportedCountry: conforms to Equatable
+SupportedCountry: conforms to Hashable
+SupportedCountry: struct SupportedCountry
+SupportedCurrency.code: let code: String
+SupportedCurrency.init(code:name:symbol:): init(code: String, name: String? = nil, symbol: String? = nil)
+SupportedCurrency.init(from:): init(from decoder: Decoder) throws
+SupportedCurrency.name: let name: String?
+SupportedCurrency.symbol: let symbol: String?
+SupportedCurrency: conforms to Decodable
+SupportedCurrency: conforms to Encodable
+SupportedCurrency: conforms to Equatable
+SupportedCurrency: conforms to Hashable
+SupportedCurrency: conforms to Sendable
+SupportedCurrency: struct SupportedCurrency
+SupportedLanguage.code: let code: String
+SupportedLanguage.init(code:name:): init(code: String, name: String? = nil)
+SupportedLanguage.init(from:): init(from decoder: Decoder) throws
+SupportedLanguage.name: let name: String?
+SupportedLanguage: conforms to Decodable
+SupportedLanguage: conforms to Encodable
+SupportedLanguage: conforms to Equatable
+SupportedLanguage: conforms to Hashable
+SupportedLanguage: conforms to Sendable
+SupportedLanguage: struct SupportedLanguage
+ThemeDestination.countryCode: let countryCode: String?
+ThemeDestination.gallery: let gallery: [String]?
+ThemeDestination.image: let image: ThemeImage?
+ThemeDestination.init(from:): init(from decoder: Decoder) throws
+ThemeDestination.init(image:gallery:countryCode:): init(image: ThemeImage? = nil, gallery: [String]? = nil, countryCode: String? = nil)
+ThemeDestination: conforms to Decodable
+ThemeDestination: conforms to Encodable
+ThemeDestination: conforms to Equatable
+ThemeDestination: conforms to Hashable
+ThemeDestination: conforms to Sendable
+ThemeDestination: struct ThemeDestination
+ThemeImage.accent: let accent: String?
+ThemeImage.init(from:): init(from decoder: Decoder) throws
+ThemeImage.init(url:accent:): init(url: String = "", accent: String? = nil)
+ThemeImage.url: let url: String
+ThemeImage: conforms to Decodable
+ThemeImage: conforms to Encodable
+ThemeImage: conforms to Equatable
+ThemeImage: conforms to Hashable
+ThemeImage: conforms to Sendable
+ThemeImage: struct ThemeImage
+ThemePage.color: let color: String?
+ThemePage.featuredImage: let featuredImage: ThemeImage?
+ThemePage.init(from:): init(from decoder: Decoder) throws
+ThemePage.init(urlPath:featuredImage:color:): init(urlPath: String? = nil, featuredImage: ThemeImage? = nil, color: String? = nil)
+ThemePage.urlPath: let urlPath: String?
+ThemePage: conforms to Decodable
+ThemePage: conforms to Encodable
+ThemePage: conforms to Equatable
+ThemePage: conforms to Hashable
+ThemePage: conforms to Sendable
+ThemePage: struct ThemePage
+ThemeRepositoryType.fetchDestinationTheme(countryCode:forceRefresh:): func fetchDestinationTheme(countryCode: String, forceRefresh: Bool = false) async throws -> ThemeDestination?
+ThemeRepositoryType.fetchDestinationTheme(countryCode:forceRefresh:cacheTTL:): func fetchDestinationTheme(countryCode: String, forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> ThemeDestination?
+ThemeRepositoryType.fetchDestinationThemeResult(countryCode:forceRefresh:): func fetchDestinationThemeResult(countryCode: String, forceRefresh: Bool = false) async -> RepositoryResult<ThemeDestination?>
+ThemeRepositoryType.fetchDestinationThemeResult(countryCode:forceRefresh:cacheTTL:): func fetchDestinationThemeResult(countryCode: String, forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<ThemeDestination?>
+ThemeRepositoryType.fetchPageTheme(page:forceRefresh:): func fetchPageTheme(page: String, forceRefresh: Bool = false) async throws -> ThemePage?
+ThemeRepositoryType.fetchPageTheme(page:forceRefresh:cacheTTL:): func fetchPageTheme(page: String, forceRefresh: Bool, cacheTTL: TimeInterval) async throws -> ThemePage?
+ThemeRepositoryType.fetchPageThemeResult(page:forceRefresh:): func fetchPageThemeResult(page: String, forceRefresh: Bool = false) async -> RepositoryResult<ThemePage?>
+ThemeRepositoryType.fetchPageThemeResult(page:forceRefresh:cacheTTL:): func fetchPageThemeResult(page: String, forceRefresh: Bool, cacheTTL: TimeInterval) async -> RepositoryResult<ThemePage?>
+ThemeRepositoryType.invalidateCache(): func invalidateCache() async
+ThemeRepositoryType: protocol ThemeRepositoryType
+TokenRefresher.refreshTokens(): func refreshTokens() async throws -> RefreshedTokens
+TokenRefresher: protocol TokenRefresher
+TrackedOrderResponse.conversionTracked: var conversionTracked: Bool
+TrackedOrderResponse.detail: var detail: String?
+TrackedOrderResponse.init(detail:conversionTracked:): init(detail: String? = nil, conversionTracked: Bool = false)
+TrackedOrderResponse.init(from:): init(from decoder: Decoder) throws
+TrackedOrderResponse: conforms to Decodable
+TrackedOrderResponse: conforms to Encodable
+TrackedOrderResponse: struct TrackedOrderResponse
+TransactionType.buy: case buy
+TransactionType.init(rawValue:): init?(rawValue: String)
+TransactionType.topUp: case topUp
+TransactionType: conforms to Decodable
+TransactionType: conforms to Encodable
+TransactionType: conforms to Equatable
+TransactionType: conforms to Hashable
+TransactionType: conforms to RawRepresentable
+TransactionType: enum TransactionType
+UpdateCustomerPreferencesRequest.init(preferredLanguage:preferredCurrency:): init(preferredLanguage: String? = nil, preferredCurrency: String? = nil)
+UpdateCustomerPreferencesRequest.preferredCurrency: var preferredCurrency: String?
+UpdateCustomerPreferencesRequest.preferredLanguage: var preferredLanguage: String?
+UpdateCustomerPreferencesRequest: conforms to Encodable
+UpdateCustomerPreferencesRequest: struct UpdateCustomerPreferencesRequest
+UpdateCustomerRequest.customMirror: var customMirror: Mirror { get }
+UpdateCustomerRequest.email: var email: String?
+UpdateCustomerRequest.encode(to:): func encode(to encoder: Encoder) throws
+UpdateCustomerRequest.firstName: var firstName: String?
+UpdateCustomerRequest.init(firstName:lastName:email:phoneNumber:password:): init(firstName: String? = nil, lastName: String? = nil, email: String? = nil, phoneNumber: String? = nil, password: String? = nil)
+UpdateCustomerRequest.lastName: var lastName: String?
+UpdateCustomerRequest.password: var password: String?
+UpdateCustomerRequest.phoneNumber: var phoneNumber: String?
+UpdateCustomerRequest: conforms to CustomReflectable
+UpdateCustomerRequest: conforms to Encodable
+UpdateCustomerRequest: struct UpdateCustomerRequest
+UpdateCustomerResponse.customer: var customer: User?
+UpdateCustomerResponse.init(from:): init(from decoder: Decoder) throws
+UpdateCustomerResponse.init(updated:customer:): init(updated: Bool? = nil, customer: User? = User())
+UpdateCustomerResponse.updated: var updated: Bool?
+UpdateCustomerResponse: conforms to Decodable
+UpdateCustomerResponse: conforms to Encodable
+UpdateCustomerResponse: struct UpdateCustomerResponse
+UpdateEsimResponse.init(from:): init(from decoder: Decoder) throws
+UpdateEsimResponse.init(message:): init(message: String? = nil)
+UpdateEsimResponse.message: var message: String?
+UpdateEsimResponse: conforms to Decodable
+UpdateEsimResponse: conforms to Encodable
+UpdateEsimResponse: struct UpdateEsimResponse
+User.acquisitionSource: var acquisitionSource: String?
+User.customerId: var customerId: String?
+User.email: var email: String?
+User.encode(to:): func encode(to encoder: Encoder) throws
+User.externalReference: var externalReference: String?
+User.firstName: var firstName: String?
+User.fullName: var fullName: String?
+User.init(email:phoneNumber:phoneVerified:firstName:lastName:fullName:referralCode:externalReference:acquisitionSource:customerId:receiveMarketingEmail:receiveMarketingPush:receiveAccountEmail:receiveAccountSms:receiveAccountPush:receivePurchaseEmail:receivePurchasePush:receiveViberMessages:preferredLanguage:preferredCurrency:signedInWithProvider:loyaltyProvider:mokafaaEnrollment:): init(email: String? = "", phoneNumber: String? = "", phoneVerified: Bool? = nil, firstName: String? = "", lastName: String? = "", fullName: String? = "", referralCode: String? = "", externalReference: String? = "", acquisitionSource: String? = nil, customerId: String? = "", receiveMarketingEmail: Bool? = nil, receiveMarketingPush: Bool? = nil, receiveAccountEmail: Bool? = nil, receiveAccountSms: Bool? = nil, receiveAccountPush: Bool? = nil, receivePurchaseEmail: Bool? = nil, receivePurchasePush: Bool? = nil, receiveViberMessages: Bool? = nil, preferredLanguage: String? = nil, preferredCurrency: String? = nil, signedInWithProvider: Bool? = nil, loyaltyProvider: LoyaltyProvider? = nil, mokafaaEnrollment: MokafaaEnrollment? = nil)
+User.init(from:): init(from decoder: Decoder) throws
+User.lastName: var lastName: String?
+User.loyaltyProvider: var loyaltyProvider: LoyaltyProvider?
+User.mokafaaEnrollment: var mokafaaEnrollment: MokafaaEnrollment?
+User.phoneNumber: var phoneNumber: String?
+User.phoneVerified: var phoneVerified: Bool?
+User.preferredCurrency: var preferredCurrency: String?
+User.preferredLanguage: var preferredLanguage: String?
+User.receiveAccountEmail: var receiveAccountEmail: Bool?
+User.receiveAccountPush: var receiveAccountPush: Bool?
+User.receiveAccountSms: var receiveAccountSms: Bool?
+User.receiveMarketingEmail: var receiveMarketingEmail: Bool?
+User.receiveMarketingPush: var receiveMarketingPush: Bool?
+User.receivePurchaseEmail: var receivePurchaseEmail: Bool?
+User.receivePurchasePush: var receivePurchasePush: Bool?
+User.receiveViberMessages: var receiveViberMessages: Bool?
+User.referralCode: var referralCode: String?
+User.signedInWithProvider: var signedInWithProvider: Bool?
+User: conforms to Decodable
+User: conforms to Encodable
+User: conforms to Equatable
+User: struct User
+UserLocationResponse.init(from:): init(from decoder: Decoder) throws
+UserLocationResponse.init(location:): init(location: LocationDetails? = nil)
+UserLocationResponse.location: var location: LocationDetails?
+UserLocationResponse: conforms to Decodable
+UserLocationResponse: conforms to Encodable
+UserLocationResponse: struct UserLocationResponse
+UserRegistrationRequest.customMirror: var customMirror: Mirror { get }
+UserRegistrationRequest.email: let email: String
+UserRegistrationRequest.firstName: let firstName: String
+UserRegistrationRequest.init(firstName:lastName:email:mobileNumber:password:marketingOptIn:): init(firstName: String, lastName: String, email: String, mobileNumber: String, password: String, marketingOptIn: Bool)
+UserRegistrationRequest.lastName: let lastName: String
+UserRegistrationRequest.marketingOptIn: let marketingOptIn: Bool
+UserRegistrationRequest.mobileNumber: let mobileNumber: String
+UserRegistrationRequest.password: let password: String
+UserRegistrationRequest: conforms to CustomReflectable
+UserRegistrationRequest: struct UserRegistrationRequest
+UserRepositoryType.fetchProfile(): func fetchProfile() async throws -> User
+UserRepositoryType.fetchUserLocation(): func fetchUserLocation() async throws -> UserLocationResponse
+UserRepositoryType.updatePreferences(_:): func updatePreferences(_ request: UpdateCustomerPreferencesRequest) async throws -> User
+UserRepositoryType.updateProfile(_:): func updateProfile(_ request: UpdateCustomerRequest) async throws -> UpdateCustomerResponse
+UserRepositoryType: protocol UserRepositoryType
+VerifyEmailResponse.email: var email: String?
+VerifyEmailResponse.email_verified: var email_verified: Bool
+VerifyEmailResponse.init(email:email_verified:): init(email: String? = nil, email_verified: Bool = false)
+VerifyEmailResponse.init(email:email_verified:newlyVerified:): init(email: String?, email_verified: Bool, newlyVerified: Bool?)
+VerifyEmailResponse.init(from:): init(from decoder: Decoder) throws
+VerifyEmailResponse.newlyVerified: var newlyVerified: Bool?
+VerifyEmailResponse: conforms to Decodable
+VerifyEmailResponse: conforms to Encodable
+VerifyEmailResponse: struct VerifyEmailResponse
+VisaRewardResponse.aliasId: var aliasId: String?
+VisaRewardResponse.correlationId: var correlationId: String?
+VisaRewardResponse.created: var created: Bool?
+VisaRewardResponse.eligible: var eligible: Bool?
+VisaRewardResponse.iframeURL: var iframeURL: String?
+VisaRewardResponse.init(created:token:iframeURL:correlationId:aliasId:eligible:status:): init(created: Bool? = false, token: String? = nil, iframeURL: String? = "", correlationId: String? = "", aliasId: String? = "", eligible: Bool? = false, status: Int? = 0)
+VisaRewardResponse.init(from:): init(from decoder: Decoder) throws
+VisaRewardResponse.status: var status: Int?
+VisaRewardResponse.token: var token: String?
+VisaRewardResponse: conforms to Decodable
+VisaRewardResponse: conforms to Encodable
+VisaRewardResponse: conforms to Equatable
+VisaRewardResponse: conforms to Hashable
+VisaRewardResponse: struct VisaRewardResponse
+VisaRewardsRepositoryType.fetchVisaReward(isEU:): func fetchVisaReward(isEU: Bool) async throws -> VisaRewardResponse
+VisaRewardsRepositoryType.fetchVisaValidation(token:): func fetchVisaValidation(token: String) async throws -> VisaValidateResponse
+VisaRewardsRepositoryType.redeemVisaReward(token:rewardCode:iccid:): func redeemVisaReward(token: String, rewardCode: String, iccid: String?) async throws -> RedeemVisaResponse
+VisaRewardsRepositoryType: protocol VisaRewardsRepositoryType
+VisaValidateResponse.RewardType.discount: case discount
+VisaValidateResponse.RewardType.global: case global
+VisaValidateResponse.RewardType.init(from:): init(from decoder: Decoder) throws
+VisaValidateResponse.RewardType.init(rawValue:): init?(rawValue: String)
+VisaValidateResponse.RewardType.unknown: case unknown
+VisaValidateResponse.RewardType: conforms to Decodable
+VisaValidateResponse.RewardType: conforms to Encodable
+VisaValidateResponse.RewardType: conforms to Equatable
+VisaValidateResponse.RewardType: conforms to Hashable
+VisaValidateResponse.RewardType: conforms to RawRepresentable
+VisaValidateResponse.RewardType: enum RewardType
+VisaValidateResponse.allowedCount: var allowedCount: Int?
+VisaValidateResponse.dataGB: var dataGB: Int?
+VisaValidateResponse.detail: var detail: String?
+VisaValidateResponse.eligible: var eligible: Bool
+VisaValidateResponse.encode(to:): func encode(to encoder: Encoder) throws
+VisaValidateResponse.init(eligible:usedCount:rewardType:allowedCount:remainingCount:redeemed:detail:validityDays:dataGB:rewardTypeValue:): init(eligible: Bool = false, usedCount: Int? = 0, rewardType: RewardType? = .unknown, allowedCount: Int? = 0, remainingCount: Int? = 0, redeemed: Bool? = false, detail: String? = "", validityDays: Int? = nil, dataGB: Int? = nil, rewardTypeValue: String? = nil)
+VisaValidateResponse.init(from:): init(from decoder: Decoder) throws
+VisaValidateResponse.redeemed: var redeemed: Bool?
+VisaValidateResponse.remainingCount: var remainingCount: Int?
+VisaValidateResponse.rewardType: var rewardType: RewardType?
+VisaValidateResponse.rewardTypeValue: var rewardTypeValue: String?
+VisaValidateResponse.usedCount: var usedCount: Int?
+VisaValidateResponse.validityDays: var validityDays: Int?
+VisaValidateResponse: conforms to Decodable
+VisaValidateResponse: conforms to Encodable
+VisaValidateResponse: conforms to Equatable
+VisaValidateResponse: conforms to Hashable
+VisaValidateResponse: struct VisaValidateResponse
+VoucherRedeemRequest.init(from:): init(from decoder: Decoder) throws
+VoucherRedeemRequest.init(voucherCode:): init(voucherCode: String)
+VoucherRedeemRequest.voucherCode: let voucherCode: String
+VoucherRedeemRequest: conforms to Decodable
+VoucherRedeemRequest: conforms to Encodable
+VoucherRedeemRequest: struct VoucherRedeemRequest
+VoucherRedeemResponse.init(from:): init(from decoder: Decoder) throws
+VoucherRedeemResponse.init(redeemed:redirectUrl:): init(redeemed: Bool? = nil, redirectUrl: String? = nil)
+VoucherRedeemResponse.orderUUID: var orderUUID: String? { get }
+VoucherRedeemResponse.redeemed: let redeemed: Bool?
+VoucherRedeemResponse.redirectUrl: let redirectUrl: String?
+VoucherRedeemResponse: conforms to Decodable
+VoucherRedeemResponse: conforms to Encodable
+VoucherRedeemResponse: struct VoucherRedeemResponse
+VouchersRepositoryType.previewGiftCard(pin:): func previewGiftCard(pin: String) async throws -> GiftCardPreviewResponse
+VouchersRepositoryType.redeemGiftCard(request:): func redeemGiftCard(request: GiftCardRedeemRequest) async throws -> GiftCardRedeemResponse
+VouchersRepositoryType.redeemVoucher(code:): func redeemVoucher(code: String) async throws -> VoucherRedeemResponse
+VouchersRepositoryType: protocol VouchersRepositoryType

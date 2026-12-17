@@ -9,7 +9,7 @@ import Foundation
 
 // MARK: User Registration Request
 
-public struct UserRegistrationRequest {
+public struct UserRegistrationRequest: CustomReflectable {
     public let firstName: String
     public let lastName: String
     public let email: String
@@ -24,5 +24,16 @@ public struct UserRegistrationRequest {
         self.mobileNumber = mobileNumber
         self.password = password
         self.marketingOptIn = marketingOptIn
+    }
+
+    public var customMirror: Mirror {
+        Mirror(self, children: [
+            "firstName": firstName,
+            "lastName": lastName,
+            "email": email,
+            "mobileNumber": mobileNumber,
+            "password": Redaction.placeholder,
+            "marketingOptIn": marketingOptIn,
+        ], displayStyle: .struct)
     }
 }

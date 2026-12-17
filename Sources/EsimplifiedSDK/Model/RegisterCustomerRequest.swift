@@ -7,7 +7,7 @@
 
 import Foundation
 
-public struct RegisterCustomerRequest: Codable {
+public struct RegisterCustomerRequest: Codable, CustomReflectable {
     public let firstName: String
     public let lastName: String
     public let email: String
@@ -48,5 +48,18 @@ public struct RegisterCustomerRequest: Codable {
         self.password = password
         self.marketingOptIn = marketingOptIn
         self.loyaltyElection = loyaltyElection
+    }
+
+    public var customMirror: Mirror {
+        Mirror(self, children: [
+            "firstName": firstName,
+            "lastName": lastName,
+            "email": email,
+            "mobileNumber": mobileNumber,
+            "referredBy": referredBy as Any,
+            "password": Redaction.placeholder,
+            "marketingOptIn": marketingOptIn as Any,
+            "loyaltyElection": loyaltyElection as Any,
+        ], displayStyle: .struct)
     }
 }

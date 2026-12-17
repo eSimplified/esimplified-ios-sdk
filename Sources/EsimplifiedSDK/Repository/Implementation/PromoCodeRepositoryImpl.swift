@@ -29,7 +29,7 @@ final class PromoCodeRepositoryImpl: PromoCodeRepositoryType {
         )
     }
 
-    func deletePromocode(code: String) async throws -> PromoCodeResponse {
+    func deletePromocode() async throws -> PromoCodeResponse {
         try await client.fetch(
             endpoint: .promoCode,
             method: .DELETE

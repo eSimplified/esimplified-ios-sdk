@@ -84,6 +84,30 @@ struct SdkCacheTests {
         #expect(c == "z")
     }
 
+    @Test("removeWithPrefix stops a read that started before it from being stored")
+    func removeByPrefixStopsReadsOnTheirWay() async {
+        let cache = SdkCache()
+        let startedIn = await cache.generation()
+
+        await cache.removeWithPrefix("esims_")
+        await cache.set("esims_false", value: "read before the removal", ttl: 600, ifStill: startedIn)
+
+        let kept: String? = await cache.get("esims_false")
+        #expect(kept == nil)
+    }
+
+    @Test("A read that starts after removeWithPrefix is stored")
+    func readAfterRemoveByPrefixIsStored() async {
+        let cache = SdkCache()
+
+        await cache.removeWithPrefix("esims_")
+        let startedIn = await cache.generation()
+        await cache.set("esims_false", value: "read after the removal", ttl: 600, ifStill: startedIn)
+
+        let kept: String? = await cache.get("esims_false")
+        #expect(kept == "read after the removal")
+    }
+
     @Test("clear deletes all keys")
     func clearAll() async {
         let cache = SdkCache()

@@ -65,13 +65,13 @@ extension NetworkSuite {
         MockURLProtocol.handler = contentHandler(language: "ar")
 
         let (repo, _) = makeContentRepo(language: "ar")
-        let document = await repo.fetchTerms(language: "ar")
+        let document = try await repo.fetchTerms(language: "ar")
 
         assertGet(path: "/api/v2/terms/")
         assertAcceptLanguage("ar")
-        #expect(document?.language == "ar")
-        #expect(document?.children.count == 1)
-        #expect(document?.title?.isEmpty == false)
+        #expect(document.language == "ar")
+        #expect(document.children.count == 1)
+        #expect(document.title?.isEmpty == false)
     }
 
     @Test("Content: fetchPrivacy GETs /api/v2/privacy/ and forwards accept-language")
@@ -80,12 +80,12 @@ extension NetworkSuite {
         MockURLProtocol.handler = contentHandler()
 
         let (repo, _) = makeContentRepo(language: "en")
-        let document = await repo.fetchPrivacy(language: "en")
+        let document = try await repo.fetchPrivacy(language: "en")
 
         assertGet(path: "/api/v2/privacy/")
         assertAcceptLanguage("en")
-        #expect(document?.children.count == 1)
-        #expect(document?.updatedAt == "Last updated: 28 April 2025")
+        #expect(document.children.count == 1)
+        #expect(document.updatedAt == "Last updated: 28 April 2025")
     }
 
     @Test("Content: fetchFaqs GETs /api/v2/faqs/ and forwards accept-language")
@@ -94,12 +94,12 @@ extension NetworkSuite {
         MockURLProtocol.handler = contentHandler()
 
         let (repo, _) = makeContentRepo(language: "en")
-        let document = await repo.fetchFaqs(language: "en")
+        let document = try await repo.fetchFaqs(language: "en")
 
         assertGet(path: "/api/v2/faqs/")
         assertAcceptLanguage("en")
-        #expect(document?.children.count == 1)
-        #expect(document?.children.first?.blocks == [.paragraph("Body.")])
+        #expect(document.children.count == 1)
+        #expect(document.children.first?.blocks == [.paragraph("Body.")])
     }
 
     // MARK: Caching
@@ -110,7 +110,7 @@ extension NetworkSuite {
         MockURLProtocol.handler = contentHandler()
 
         let (repo, cache) = makeContentRepo()
-        _ = await repo.fetchFaqs(language: "en")
+        _ = try await repo.fetchFaqs(language: "en")
         let again = await repo.fetchFaqsResult(language: "en")
 
         #expect(MockURLProtocol.capturedRequests.count == 1)
@@ -127,11 +127,11 @@ extension NetworkSuite {
         MockURLProtocol.handler = contentHandler()
 
         let (repo, cache) = makeContentRepo()
-        _ = await repo.fetchTerms(language: "en")
-        _ = await repo.fetchTerms(language: "en")
+        _ = try await repo.fetchTerms(language: "en")
+        _ = try await repo.fetchTerms(language: "en")
         #expect(MockURLProtocol.capturedRequests.count == 1)
 
-        _ = await repo.fetchTerms(language: "en", forceRefresh: true)
+        _ = try await repo.fetchTerms(language: "en", forceRefresh: true)
         #expect(MockURLProtocol.capturedRequests.count == 2)
         let cached: ContentDocument? = await cache.get("terms_en")
         #expect(cached?.children.count == 1)
@@ -143,7 +143,7 @@ extension NetworkSuite {
         MockURLProtocol.handler = contentHandler()
 
         let (repo, cache) = makeContentRepo()
-        _ = await repo.fetchPrivacy(language: "en")
+        _ = try await repo.fetchPrivacy(language: "en")
 
         let cached: ContentDocument? = await cache.get("privacy_en")
         #expect(cached?.children.count == 1)
@@ -164,8 +164,8 @@ extension NetworkSuite {
         #expect(result.value == nil)
         #expect(result.isStale == false)
         #expect(result.didFail)
-        guard case .networkError(let statusCode, let message, _)? = result.failure else {
-            Issue.record("expected networkError, got \(String(describing: result.failure))")
+        guard case .apiError(let statusCode, let message, _)? = result.failure else {
+            Issue.record("expected apiError, got \(String(describing: result.failure))")
             return
         }
         #expect(statusCode == 503)
@@ -185,15 +185,15 @@ extension NetworkSuite {
         let result = await repo.fetchTermsResult(language: "en")
         #expect(result.value?.title == "Old")
         #expect(result.isStale)
-        guard case .networkError(let statusCode, let message, _)? = result.failure else {
-            Issue.record("expected networkError, got \(String(describing: result.failure))")
+        guard case .apiError(let statusCode, let message, _)? = result.failure else {
+            Issue.record("expected apiError, got \(String(describing: result.failure))")
             return
         }
         #expect(statusCode == 503)
         #expect(message == Self.unavailableMessage)
 
-        let plain = await repo.fetchTerms(language: "en")
-        #expect(plain?.title == "Old")
+        let plain = try await repo.fetchTerms(language: "en")
+        #expect(plain.title == "Old")
     }
 
     @Test("Content: 503 on privacy yields nil value and the failure")

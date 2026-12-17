@@ -26,7 +26,7 @@ public struct PaymentResponse: Codable {
 
 // MARK: Payment Data Model
 
-public struct PaymentData: Codable {
+public struct PaymentData: Codable, CustomReflectable {
     public let uri: String?
     public let orderID: String?
     public let isIntent: Bool?
@@ -43,6 +43,18 @@ public struct PaymentData: Codable {
         self.ephemeralKey = ephemeralKey
         self.publishableKey = publishableKey
         self.zeroCharge = zeroCharge
+    }
+
+    public var customMirror: Mirror {
+        Mirror(self, children: [
+            "uri": Redaction.hide(uri),
+            "orderID": orderID as Any,
+            "isIntent": isIntent as Any,
+            "customerRef": Redaction.hide(customerRef),
+            "ephemeralKey": Redaction.hide(ephemeralKey),
+            "publishableKey": Redaction.hide(publishableKey),
+            "zeroCharge": zeroCharge as Any,
+        ], displayStyle: .struct)
     }
 
     enum CodingKeys: String, CodingKey {

@@ -95,8 +95,7 @@ extension NetworkSuite {
     @Test("Only noInternetConnection reports isOffline")
     func onlyNoInternetConnectionIsOffline() {
         #expect(SdkError.noInternetConnection.isOffline)
-        #expect(!SdkError.serverError("nope").isOffline)
-        #expect(!SdkError.networkError(statusCode: 500, message: "nope").isOffline)
+        #expect(!SdkError.apiError(statusCode: 500, message: "nope").isOffline)
         #expect(!SdkError.authenticationRequired.isOffline)
     }
 }

@@ -31,8 +31,12 @@ final class VisaRewardsRepositoryImpl: VisaRewardsRepositoryType {
         )
     }
 
-    func redeemVisaReward(token: String, body: [String: String]) async throws -> RedeemVisaResponse {
-        try await client.fetch(
+    func redeemVisaReward(token: String, rewardCode: String, iccid: String?) async throws -> RedeemVisaResponse {
+        var body = ["reward_type": rewardCode]
+        if let iccid {
+            body["iccid"] = iccid
+        }
+        return try await client.fetch(
             endpoint: .validateVisa,
             method: .PATCH,
             body: body,

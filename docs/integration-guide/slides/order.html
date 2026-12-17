@@ -1,0 +1,18 @@
+<section id="order" data-transition="fade">
+<p class="eyebrow">STORE · STEP 5</p>
+<h2>Wait for the order to be ready</h2>
+<div class="row">
+<div class="col wide">
+<p class="code"><span class="cm">// After Stripe reports success</span><br>let order = try await sdk.ordersRepository<br>&#160;&#160;.fetchOrder(<br>&#160;&#160;&#160;&#160;orderUUID: payment.orderID!,<br>&#160;&#160;&#160;&#160;forceRefresh: true)&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="mk">// 1</span><br><br><span class="cm">// Ready when both are present</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<span class="mk">// 2</span><br><span class="cm">// order.smDpAddress, order.activationCode</span><br><br>try? await sdk.ordersRepository<br>&#160;&#160;.trackedOrder(orderUUID: payment.orderID!)&#160;<span class="mk">// 3</span></p>
+</div>
+<div class="col">
+<div class="note"><p class="num">1</p><p class="ntxt">The eSIM is prepared in the background. Straight after payment the order is still “pending”.</p></div>
+<div class="note"><p class="num">2</p><p class="ntxt">Read the order again every few seconds until both install details are there. Give the wait a time limit.</p></div>
+<div class="note"><p class="num">3</p><p class="ntxt">Tells the platform the sale has been counted, so it is never counted twice.</p></div>
+<p class="callout">If the limit runs out, say “we are still confirming your order”. The payment is safe.</p>
+</div>
+</div>
+<p class="foot">eSimplified iOS SDK · Integration guide</p>
+<img class="logo" src="images/logo.png" alt="eSimplified">
+<aside>Preparing an eSIM usually takes seconds, but not zero. Show a short “getting your eSIM ready” state rather than sending the customer to an install that cannot work yet. The two values in note 2 are what the phone needs to install the eSIM. For a hosted SmartPay checkout, awaitSettlement does this waiting for you and returns fulfilled, failed or pending.</aside>
+</section>

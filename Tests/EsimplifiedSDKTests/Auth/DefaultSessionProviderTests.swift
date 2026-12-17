@@ -65,8 +65,9 @@ struct DefaultSessionProviderTests {
         try provider.saveAuthState(.authenticated(
             accessToken: "tok", refreshToken: "ref", expiresAt: Date().addingTimeInterval(3600)
         ))
-        #expect(storage.store["sdk_access_token"] == "tok")
-        #expect(storage.store["sdk_refresh_token"] == "ref")
-        #expect(storage.store["sdk_token_expires_at"] != nil)
+        #expect(storage.store.count == 1)
+        #expect(storage.store["sdk_session"]?.contains("tok") == true)
+        #expect(storage.store["sdk_session"]?.contains("ref") == true)
+        #expect(DefaultSessionProvider(storage: storage).getAccessToken() == "tok")
     }
 }

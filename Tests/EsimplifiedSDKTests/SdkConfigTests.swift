@@ -110,10 +110,27 @@ struct AuthStateTests {
 @Suite("SdkError")
 struct SdkErrorTests {
 
-    @Test("Network error has description")
-    func networkError() {
-        let error = SdkError.networkError(statusCode: 404, message: "Not Found")
+    @Test("API error has the server's message as its description")
+    func apiErrorDescription() {
+        let error = SdkError.apiError(statusCode: 404, message: "Not Found")
         #expect(error.errorDescription == "Not Found")
+    }
+
+    @Test("API error carries status, message and apiCode")
+    func apiErrorFields() {
+        let error = SdkError.apiError(statusCode: 400, message: "Wrong code", apiCode: "invalid_code")
+        #expect(error.statusCode == 400)
+        #expect(error.apiCode == "invalid_code")
+        #expect(error.hasApiCode(.invalidCode))
+        #expect(error.errorDescription == "Wrong code")
+    }
+
+    @Test("Only apiError carries a status code and apiCode")
+    func otherCasesCarryNoStatus() {
+        for error in [SdkError.authenticationRequired, .noInternetConnection, .invalidURL, .decodingError(URLError(.badURL)), .unknown(URLError(.badURL))] {
+            #expect(error.statusCode == nil)
+            #expect(error.apiCode == nil)
+        }
     }
 
     @Test("Authentication required has description")

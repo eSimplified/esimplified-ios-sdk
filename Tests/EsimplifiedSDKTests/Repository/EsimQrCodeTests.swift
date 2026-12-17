@@ -42,12 +42,12 @@ extension NetworkSuite {
     // MARK: The New Fields Decode
 
     @Test("An eSIM decodes the address, matching ID and QR code the API now returns")
-    func esimDecodesInstallFields() async {
+    func esimDecodesInstallFields() async throws {
         MockURLProtocol.reset()
         MockURLProtocol.handler = MockSession.jsonResponse(json: Self.esimWithQr)
 
         let (repo, _) = makeEsimsRepo()
-        let esim = await repo.fetchEsims(archivedEsims: false, includeBase64QrCode: true).first
+        let esim = try await repo.fetchEsims(archivedEsims: false, includeBase64QrCode: true).first
 
         #expect(esim?.smDpAddress == "test.esim.com")
         #expect(esim?.activationCode == "25011473")
@@ -56,24 +56,24 @@ extension NetworkSuite {
     }
 
     @Test("The eSIM's matching ID is its own, not the LPA string on the profile")
-    func theMatchingIdIsNotTheProfilesLpaString() async {
+    func theMatchingIdIsNotTheProfilesLpaString() async throws {
         MockURLProtocol.reset()
         MockURLProtocol.handler = MockSession.jsonResponse(json: Self.esimWithQr)
 
         let (repo, _) = makeEsimsRepo()
-        let esim = await repo.fetchEsims(archivedEsims: false, includeBase64QrCode: true).first
+        let esim = try await repo.fetchEsims(archivedEsims: false, includeBase64QrCode: true).first
 
         #expect(esim?.profile?.activationCode == "LPA:1$test.esim.com$TN226021414E0101F")
         #expect(esim?.activationCode != esim?.profile?.activationCode)
     }
 
     @Test("An eSIM carrying both halves reports that it can install on its own")
-    func anEsimWithBothHalvesCanInstall() async {
+    func anEsimWithBothHalvesCanInstall() async throws {
         MockURLProtocol.reset()
         MockURLProtocol.handler = MockSession.jsonResponse(json: Self.esimWithQr)
 
         let (repo, _) = makeEsimsRepo()
-        let esim = await repo.fetchEsims(archivedEsims: false, includeBase64QrCode: true).first
+        let esim = try await repo.fetchEsims(archivedEsims: false, includeBase64QrCode: true).first
 
         #expect(esim?.canInstallDirectly == true)
     }
@@ -104,12 +104,12 @@ extension NetworkSuite {
     // MARK: The Request Asks For It
 
     @Test("Asking for the QR sends include_base64_qr_code on the list read")
-    func listReadSendsTheFlag() async {
+    func listReadSendsTheFlag() async throws {
         MockURLProtocol.reset()
         MockURLProtocol.handler = MockSession.jsonResponse(json: Self.esimWithQr)
 
         let (repo, _) = makeEsimsRepo()
-        _ = await repo.fetchEsims(archivedEsims: false, isPrimary: true, includeBase64QrCode: true)
+        _ = try await repo.fetchEsims(archivedEsims: false, isPrimary: true, includeBase64QrCode: true)
 
         let query = MockURLProtocol.capturedRequests.first?.url?.query ?? ""
         #expect(query.contains("include_base64_qr_code=true"))
@@ -117,42 +117,42 @@ extension NetworkSuite {
     }
 
     @Test("Not asking for it leaves the parameter off entirely")
-    func notAskingOmitsTheFlag() async {
+    func notAskingOmitsTheFlag() async throws {
         MockURLProtocol.reset()
         MockURLProtocol.handler = MockSession.jsonResponse(json: Self.esimWithQr)
 
         let (repo, _) = makeEsimsRepo()
-        _ = await repo.fetchEsims(archivedEsims: false)
+        _ = try await repo.fetchEsims(archivedEsims: false)
 
         let query = MockURLProtocol.capturedRequests.first?.url?.query ?? ""
         #expect(!query.contains("include_base64_qr_code"))
     }
 
     @Test("Asking for the QR sends the flag on the details read too")
-    func detailsReadSendsTheFlag() async {
+    func detailsReadSendsTheFlag() async throws {
         MockURLProtocol.reset()
         MockURLProtocol.handler = MockSession.jsonResponse(json: #"{"iccid":"250700000031473","android_sha":false,"archived":false,"assigned_date":"","data_usage_remaining_bytes":-1,"data_usage_remaining_gigabytes":-1,"auto_top_up":false,"is_primary":true,"sm_dp_address":"test.esim.com","activation_code":"25011473","qr_code_image_base64":"aVZCT1J3MEtHZ28="}"#)
 
         let (repo, _) = makeEsimsRepo()
-        let esim = await repo.fetchEsimDetails(iccid: "250700000031473", includeBase64QrCode: true)
+        let esim = try await repo.fetchEsimDetails(iccid: "250700000031473", includeBase64QrCode: true)
 
         let query = MockURLProtocol.capturedRequests.first?.url?.query ?? ""
         #expect(query.contains("include_base64_qr_code=true"))
-        #expect(esim?.qrCodeImageBase64 == "aVZCT1J3MEtHZ28=")
+        #expect(esim.qrCodeImageBase64 == "aVZCT1J3MEtHZ28=")
     }
 
     // MARK: A QR-Less Response Is Never Served To A QR Request
 
     @Test("A read without the QR does not satisfy a later read that wants one")
-    func aQrLessCacheEntryIsNotReused() async {
+    func aQrLessCacheEntryIsNotReused() async throws {
         MockURLProtocol.reset()
         MockURLProtocol.handler = MockSession.jsonResponse(json: Self.esimWithQr)
 
         let (repo, _) = makeEsimsRepo()
-        _ = await repo.fetchEsims(archivedEsims: false)
+        _ = try await repo.fetchEsims(archivedEsims: false)
         let afterFirst = MockURLProtocol.capturedRequests.count
 
-        _ = await repo.fetchEsims(archivedEsims: false, includeBase64QrCode: true)
+        _ = try await repo.fetchEsims(archivedEsims: false, includeBase64QrCode: true)
 
         #expect(
             MockURLProtocol.capturedRequests.count == afterFirst + 1,

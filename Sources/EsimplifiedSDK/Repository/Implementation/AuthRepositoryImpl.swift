@@ -30,12 +30,7 @@ final class AuthRepositoryImpl: AuthRepositoryType {
             body: body,
             requiresAuth: false
         )
-        let expiresAt = Date().addingTimeInterval(TimeInterval(response.tokenExpiresIn))
-        try sessionProvider.saveAuthState(.authenticated(
-            accessToken: response.accessToken,
-            refreshToken: response.refreshToken ?? "",
-            expiresAt: expiresAt
-        ))
+        try startSession(response)
         return response
     }
 
@@ -65,12 +60,7 @@ final class AuthRepositoryImpl: AuthRepositoryType {
             body: body,
             requiresAuth: false
         )
-        let expiresAt = Date().addingTimeInterval(TimeInterval(response.tokenExpiresIn))
-        try sessionProvider.saveAuthState(.authenticated(
-            accessToken: response.accessToken,
-            refreshToken: response.refreshToken ?? "",
-            expiresAt: expiresAt
-        ))
+        try startSession(response)
         return response
     }
 
@@ -126,27 +116,7 @@ final class AuthRepositoryImpl: AuthRepositoryType {
     }
 
     func refreshSession() async throws -> SignInCustomerResponse {
-        guard let refreshToken = sessionProvider.getRefreshToken() else {
-            throw SdkError.authenticationRequired
-        }
-        let body: [String: String] = [
-            "grant_type": "refresh_token",
-            "refresh_token": refreshToken
-        ]
-        let response: SignInCustomerResponse = try await client.fetch(
-            endpoint: .auth,
-            method: .POST,
-            body: body,
-            requiresAuth: false
-        )
-        let expiresAt = Date().addingTimeInterval(TimeInterval(response.tokenExpiresIn))
-        try sessionProvider.saveAuthState(.authenticated(
-            accessToken: response.accessToken,
-            refreshToken: response.refreshToken ?? refreshToken,
-            expiresAt: expiresAt
-        ))
-        sessionProvider.onTokenRefreshed(response: response)
-        return response
+        try await client.refreshSession()
     }
 
     func deleteAccount() async throws -> DeleteAccountResponse {
@@ -155,12 +125,39 @@ final class AuthRepositoryImpl: AuthRepositoryType {
             method: .DELETE
         )
         if response.deleted {
-            try sessionProvider.clearSession()
+            try endSession()
         }
         return response
     }
 
     func logout() throws {
-        try sessionProvider.clearSession()
+        try endSession()
+    }
+
+    private func startSession(_ response: SignInCustomerResponse) throws {
+        let lifetime = TimeInterval(response.tokenExpiresIn)
+        do {
+            try sessionProvider.startSession(
+                .authenticated(
+                    accessToken: response.accessToken,
+                    refreshToken: response.refreshToken ?? "",
+                    expiresAt: Date().addingTimeInterval(lifetime)
+                ),
+                userEmail: response.customerEmail
+            )
+        } catch {
+            client.scope.sessionEnded()
+            throw SdkError.wrapping(error)
+        }
+        client.scope.sessionStarted(customer: response.customerKey, accessToken: response.accessToken, lifetime: lifetime)
+    }
+
+    private func endSession() throws {
+        defer { client.scope.sessionEnded() }
+        do {
+            try sessionProvider.clearSession()
+        } catch {
+            throw SdkError.wrapping(error)
+        }
     }
 }
