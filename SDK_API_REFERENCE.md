@@ -29,6 +29,7 @@ For the same journey as slides, see the [Integration guide (PDF)](docs/eSimplifi
 9. [Repository reference](#9-repository-reference)
 9b. [Supporting types](#9b-supporting-types)
 9c. [iOS and Android side by side](#9c-ios-and-android-side-by-side)
+9d. [HTTP endpoints behind each method](#9d-http-endpoints-behind-each-method)
 10. [Model reference](#10-model-reference)
 
 ---
@@ -852,6 +853,191 @@ The same features on both SDKs, iOS 4.0.0 and Android 5.0.0. Names follow each p
 | Content | `fetchStoreReview(forceRefresh:cacheTTL:)` / Result | `fetchStoreReview(forceRefresh, cacheTTL)` / Result | cached read |
 
 Every cached repository also has `invalidateCache()` on both. Model names differ by platform (`User` / `Customer`, `Esim` / `AssignedEsim`, `Package` / `PackagePlan`).
+
+## 9d. HTTP endpoints behind each method
+
+Which request each repository method sends. Use it to match SDK calls to your API logs, firewall rules and the backend's own documentation.
+
+<!-- endpoints:start -->
+
+Generated from the SDK source by `scripts/endpoints.py`. Every path is relative to the base URL for your environment.
+A method with no row here makes no request of its own.
+
+### AuthRepository endpoints
+
+| Method | Request |
+|---|---|
+| `login` | `POST /auth/token/` |
+| `loginWithProvider` | `POST /auth/token/` |
+| `register` | `POST /api/v2/register/` |
+| `forgotPassword` | `POST /api/v2/forgot-password/` |
+| `resetPassword` | `POST /api/v2/customer/reset-password/` |
+| `changePassword` | `POST /api/v2/customer/reset-password/` |
+| `verifyEmail` | `POST /api/v2/verify-email/` |
+| `refreshSession` | `POST /auth/token/` |
+| `deleteAccount` | `DELETE /api/v2/customer/delete/` |
+
+### CountriesRepository endpoints
+
+| Method | Request |
+|---|---|
+| `fetchAllCountriesResult` | `GET /api/v2/countries/` |
+| `fetchAllCountries` | `GET /api/v2/countries/` |
+| `fetchPopularCountriesResult` | `GET /api/v2/countries/` |
+| `fetchPopularCountries` | `GET /api/v2/countries/` |
+| `searchCountries` | `GET /api/v2/search/` |
+
+### EsimsRepository endpoints
+
+| Method | Request |
+|---|---|
+| `fetchEsimsResult` | `GET /api/v2/customer/esims/` |
+| `fetchEsims` | `GET /api/v2/customer/esims/` |
+| `fetchEsimDetailsResult` | `GET /api/v2/customer/esims/{id}/details/` |
+| `fetchEsimDetails` | `GET /api/v2/customer/esims/{id}/details/` |
+| `updateEsimName` | `PUT /api/v2/customer/esims/{id}/` |
+| `updateEsimAutoTopUpStatus` | `PUT /api/v2/customer/esims/{id}/` |
+| `updateEsimArchivedStatus` | `PUT /api/v2/customer/esims/{id}/` |
+| `updateEsimPrimaryStatus` | `PUT /api/v2/customer/esims/{id}/` |
+
+### FaqAndSupportRepository endpoints
+
+| Method | Request |
+|---|---|
+| `fetchDestinationFaqsResult` | `GET /api/v2/faqs/destinations/{id}/` |
+| `fetchDestinationFaqs` | `GET /api/v2/faqs/destinations/{id}/` |
+| `fetchTermsResult` | `GET /api/v2/terms/` |
+| `fetchTerms` | `GET /api/v2/terms/` |
+| `fetchPrivacyResult` | `GET /api/v2/privacy/` |
+| `fetchPrivacy` | `GET /api/v2/privacy/` |
+| `fetchFaqsResult` | `GET /api/v2/faqs/` |
+| `fetchFaqs` | `GET /api/v2/faqs/` |
+
+### LocalizationRepository endpoints
+
+| Method | Request |
+|---|---|
+| `fetchLocalizationResult` | `GET /api/v2/localization/` |
+| `fetchLocalization` | `GET /api/v2/localization/` |
+
+### LoyaltyRepository endpoints
+
+| Method | Request |
+|---|---|
+| `fetchKredsBalanceResult` | `GET /api/v2/customer/loyalty/` |
+| `fetchKredsBalance` | `GET /api/v2/customer/loyalty/` |
+| `initiateOtp` | `POST /api/v2/loyalty/mokafaa/otp/initiate/` |
+| `validateOtp` | `POST /api/v2/loyalty/mokafaa/otp/validate/` |
+
+### MarketingRepository endpoints
+
+| Method | Request |
+|---|---|
+| `fetchPromosResult` | `GET /api/v2/marketing/` |
+| `fetchPromos` | `GET /api/v2/marketing/` |
+
+### NotificationRepository endpoints
+
+| Method | Request |
+|---|---|
+| `fetchNotificationSettings` | `GET /api/v2/customer/notifications/` |
+| `updateNotificationSettings` | `PATCH /api/v2/customer/notifications/` |
+
+### OrdersRepository endpoints
+
+| Method | Request |
+|---|---|
+| `fetchOrdersResult` | `GET /api/v2/customer/orders/` |
+| `fetchOrders` | `GET /api/v2/customer/orders/` |
+| `fetchOrdersPageResult` | `GET /api/v2/customer/orders/` |
+| `fetchOrdersPage` | `GET /api/v2/customer/orders/` |
+| `fetchInvoice` | `GET /api/v2/orders/{id}/invoice/` |
+| `fetchOrderResult` | `GET /api/v2/customer/orders/{id}/` |
+| `fetchOrder` | `GET /api/v2/customer/orders/{id}/` |
+| `awaitSettlement` | `GET /api/v2/customer/orders/{id}/` |
+| `trackedOrder` | `POST /api/v2/customer/orders/{id}/` |
+
+### PackagesRepository endpoints
+
+| Method | Request |
+|---|---|
+| `fetchPackagesForCountryResult` | `GET /api/v2/packages/` |
+| `fetchPackagesForCountry` | `GET /api/v2/packages/` |
+| `fetchPackagesForTopUpEsimResult` | `GET /api/v2/customer/esims/{id}/top-up/packages/` |
+| `fetchPackagesForTopUpEsim` | `GET /api/v2/customer/esims/{id}/top-up/packages/` |
+| `fetchCheckStockForPackageResult` | `GET /api/v2/check-stock/` |
+| `fetchCheckStockForPackage` | `GET /api/v2/check-stock/` |
+
+### PaymentsRepository endpoints
+
+| Method | Request |
+|---|---|
+| `fetchPayment` | `POST /api/v2/payments/` |
+| `startSmartPayPayment` | `POST /api/v2/payments/` |
+| `sendKredsQuote` | `POST /api/v2/payments/quote/` |
+| `fetchPaymentMethods` | `GET /api/v2/customer/payment-methods/` |
+| `deletePaymentMethod` | `DELETE /api/v2/customer/payment-methods/{id}/` |
+| `createPaymentMethodSetupIntent` | `POST /api/v2/customer/payment-methods/setup-intent/` |
+| `verifyPaymentMethod` | `POST /api/v2/customer/payment-methods/verify/` |
+| `payWithStoredPaymentMethod` | `POST /api/v2/payments/` |
+
+### PhoneVerificationRepository endpoints
+
+| Method | Request |
+|---|---|
+| `sendCode` | `POST /api/v2/customer/phone/otp/` |
+| `verifyCode` | `POST /api/v2/customer/phone/otp/verify/` |
+
+### PromoCodeRepository endpoints
+
+| Method | Request |
+|---|---|
+| `fetchPromocode` | `GET /api/v2/customer/promotions/promo_code/` |
+| `applyPromocode` | `POST /api/v2/customer/promotions/promo_code/` |
+| `deletePromocode` | `DELETE /api/v2/customer/promotions/promo_code/` |
+
+### StoreReviewRepository endpoints
+
+| Method | Request |
+|---|---|
+| `fetchStoreReviewResult` | `GET /api/v2/reviews/` |
+| `fetchStoreReview` | `GET /api/v2/reviews/` |
+
+### ThemeRepository endpoints
+
+| Method | Request |
+|---|---|
+| `fetchPageThemeResult` | `GET /api/v2/theme/` |
+| `fetchPageTheme` | `GET /api/v2/theme/` |
+| `fetchDestinationThemeResult` | `GET /api/v2/theme/` |
+| `fetchDestinationTheme` | `GET /api/v2/theme/` |
+
+### UserRepository endpoints
+
+| Method | Request |
+|---|---|
+| `fetchProfile` | `GET /api/v2/customer/` |
+| `updateProfile` | `PATCH /api/v2/customer/edit/` |
+| `updatePreferences` | `PATCH /api/v2/customer/preferences/` |
+| `fetchUserLocation` | `GET /api/v2/get_country/` |
+
+### VisaRewardsRepository endpoints
+
+| Method | Request |
+|---|---|
+| `fetchVisaReward` | `POST /api/v2/customer/promotions/iframe/` |
+| `fetchVisaValidation` | `GET /api/v2/customer/promotions/validate/{id}/` |
+| `redeemVisaReward` | `PATCH /api/v2/customer/promotions/validate/{id}/` |
+
+### VouchersRepository endpoints
+
+| Method | Request |
+|---|---|
+| `redeemVoucher` | `POST /api/v2/customer/promotions/voucher/` |
+| `previewGiftCard` | `POST /api/v2/customer/promotions/gift-card/preview/` |
+| `redeemGiftCard` | `POST /api/v2/customer/promotions/gift-card/redeem/` |
+
+<!-- endpoints:end -->
 
 ## 10. Model reference
 

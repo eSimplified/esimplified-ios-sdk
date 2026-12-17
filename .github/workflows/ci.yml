@@ -109,6 +109,9 @@ jobs:
       - name: The public API list matches the code
         run: python3 scripts/public-api.py
 
+      - name: The endpoint tables match the code
+        run: python3 scripts/endpoints.py
+
       - name: README, reference and integration guide match the SDK
         env:
           BASE_REF: ${{ github.base_ref }}
